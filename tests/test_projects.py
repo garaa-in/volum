@@ -16,3 +16,5 @@ def test_project_routes():
     body['name']='Edited'
     assert a.patch(url,json=body).json()['name']=='Edited'
     assert a.post(url+'/export').json()['name']=='Edited'
+    update=dict(walls=[dict(h=2.9,c='#abcdef')]*4,floors=['walnut'],light=.9,furniture=[])
+    assert a.post(url+'/versions',json=update).json()['rooms'][0]['f']=='walnut'

@@ -1,4 +1,4 @@
-import json
+from .edits import Edits,apply_edits
 from uuid import UUID
 from fastapi import APIRouter, Request, HTTPException
 from fastapi.responses import JSONResponse
@@ -47,3 +47,9 @@ async def update(project_id:UUID,plan:Plan,request:Request):
 @router.post('/{project_id}/export')
 async def export(project_id:UUID,request:Request):
     return JSONResponse((await find(request,project_id))['geometry'],headers={'Content-Disposition':'attachment; filename="volum.json"'})
+
+@router.post('/{project_id}/versions')
+async def version(project_id:UUID,changes:Edits,request:Request):
+    row=await find(request,project_id)
+    model=apply_edits(row['geometry'],changes)
+    return await store(request,model,Plan.model_validate(row['review']),True)

@@ -12,7 +12,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 ROOT = Path(__file__).resolve().parents[2]
 LOCAL = os.getenv('VOLUM_MODE','local') == 'local'
-ORIGIN = os.getenv('PUBLIC_ORIGIN','').rstrip('/')
+ORIGIN = (os.getenv('PUBLIC_ORIGIN') or os.getenv('RENDER_EXTERNAL_URL','')).rstrip('/')
 if not LOCAL and not ORIGIN.startswith('https://'):
     raise RuntimeError('Configure HTTPS PUBLIC_ORIGIN')
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -48,7 +48,9 @@ async def access(req:Request, call_next):
                 return fail('Reload the studio to renew your local session',401)
             req.state.owner=sid
         else:
-            return fail('Cloud credentials not configured',503)
+            from .cloud import verify
+            try:await verify(req)
+            except HTTPException as e:return fail(e.detail,e.status_code)
         owner=req.state.owner
         if req.method!='GET':
             q=rates.setdefault(owner,deque())
@@ -59,9 +61,30 @@ async def access(req:Request, call_next):
     res.headers.update({'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY'})
     return res
 
+def bundle():
+    import re
+    html=(ROOT/'index.html').read_text('utf8')
+    if not LOCAL:
+        from .cloud import URL,KEY
+        html=re.sub(r' src="data:audio/mpeg;base64,[^"]+"','',html)
+        html=html.replace('id="musicToggle"','id="musicToggle" hidden style="display:none"')
+        html=html.replace('<label>Music volume','<label hidden style="display:none">Music volume')
+        html=html.replace('localStorage.', 'volumSession.')
+        html=html.replace('<body>', '<body><script>const volumSession={m:new Map(),setItem(k,v){this.m.set(k,v)},getItem(k){return this.m.get(k)},removeItem(k){this.m.delete(k)}}</script>',1)
+        html=html.replace('<head>', '<head><meta name="cloud" content="enabled">',1)
+    return html.replace('</body>', '<script src="/studio.js"></script><script src="/build.js"></script></body>')
+
+SITE=bundle()
+
+@app.get('/settings')
+def settings():
+    if LOCAL:return {'mode':'local'}
+    from .cloud import URL,KEY
+    return {'mode':'cloud','url':URL,'key':KEY}
+
 @app.get('/')
 async def home(req:Request):
-    response=HTMLResponse((ROOT/'index.html').read_text('utf8').replace('</body>', '<script src="/studio.js"></script><script src="/build.js"></script></body>'))
+    response=HTMLResponse(SITE)
     if LOCAL:
         now=time.monotonic()
         for key in list(sessions):
@@ -84,7 +107,10 @@ def expire():
     for key,row in list(jobs.items()):
         if time.monotonic()-row['created']>900:jobs.pop(key,None)
 
-async def process(row,data):
+async def process(row,data,key,token):
+    if token:
+        from .cloud import record
+        await record(token,key,'received')
     proc=None
     try:
         proc=await asyncio.create_subprocess_exec(sys.executable,'-m','backend.app.worker',cwd=ROOT,
@@ -110,6 +136,7 @@ async def process(row,data):
             proc.kill()
             await proc.wait()
         row['running']=False
+        if token:await record(token,key,row['stage'])
 
 tasks=set()
 @app.post('/api/blueprints/analyze',status_code=202)
@@ -124,7 +151,7 @@ async def analyze(req:Request):
     if len(jobs)>=8:jobs.pop(next(iter(jobs)))
     key=str(uuid4())
     jobs[key]=dict(owner=req.state.owner,created=time.monotonic(),stage='received',running=True)
-    task=asyncio.create_task(process(jobs[key],data))
+    task=asyncio.create_task(process(jobs[key],data,key,getattr(req.state,'token',None)))
     tasks.add(task)
     task.add_done_callback(tasks.discard)
     return {'job_id':key}

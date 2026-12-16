@@ -1,1 +1,1 @@
-Apply supabase/migrations/202612170001_residential.sql on empty volum project only. Implement per-request authenticated PostgREST storage and browser login.
+Add GLB, report and PNG export in frontend module, test file round trips and prepare Render free deployment. Check workspace overage constraints.
