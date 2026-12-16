@@ -20,3 +20,4 @@ VØRA 3–5. Scene controls, scoped memory, compound edits and cloud version fie
 VØRA 8 predeploy. Enabled same-origin mic permission with explicit user activation. VØRA is served by FastAPI, offline standalone HTML is unchanged.
 VØRA live on existing free Render service at ce96556. No new subscriptions. User-owned public repo retained. No hosted LLM. Real account saves and microphone quality still need verification.
 Studio account form removed. Cloud access remains under Projects.
+Live revision bf69dc0 removes the inline form.
