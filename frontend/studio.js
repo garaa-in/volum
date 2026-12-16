@@ -231,7 +231,7 @@ val('gen').onclick=async()=>{
  try{
   const id=revision,p=await api('projects/generate',plan())
   if(id!==revision)return
-  p.cost=clone(SAMPLE.cost);PM.put(p);loadProject(p,true);go('work');toast('Generated from your reviewed floor plan.')
+  p.cost=clone(SAMPLE.cost);PM.put(p);loadProject(p,false);go('work');if(!reduced)window.replayBuild();toast('Generated from your reviewed floor plan.')
  }catch(e){toast(e.message)}finally{val('gen').disabled=!preview}
 }
 val('compare').onclick=()=>{
@@ -242,3 +242,4 @@ val('compare').onclick=()=>{
  zoom=z;c.toBlob(blob=>dl('review.png',blob,'image/png'))
 }
 })();
+

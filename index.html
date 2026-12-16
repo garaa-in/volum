@@ -532,7 +532,7 @@ function polygonMesh(pts,x,z,depth=0){
  for(let i=0;i<uv.count;i++)uv.setXY(i,(uv.getX(i)-box.min.x)/size.x,(uv.getY(i)-box.min.y)/size.y)
  return g
 }
-function build(){
+function build(){window.endBuild?.();
  if(root){scene.remove(root);disp(root)}
  root=new T.Group();scene.add(root);
  P.rooms.forEach((r,i)=>{const m=new T.Mesh(r.polygon?polygonMesh(r.polygon,r.x+r.w/2,r.z+r.d/2):new T.PlaneGeometry(r.w,r.d),new T.MeshStandardMaterial({map:roomSurface(r),color:r.f==='oak'?'#bc9169':FLOORS[r.f]||'#cccccc',roughness:.8}));m.rotation.x=-Math.PI/2;m.position.set(r.x+r.w/2,.01,r.z+r.d/2);m.userData={k:'room',i};root.add(m)});
@@ -713,7 +713,7 @@ $('#gen').onclick=()=>{for(let input of [$('#ss'),$('#sh'),$('#st')])if(!input.r
  PM.put(p);loadProject(p,true);go('work');toast('3D model generated from '+(S.src==='sample'?'sample data.':'your traced walls.'))};
 
 /* ---------- Navigation and wiring ---------- */
-function go(v){if(opening)return;clearDetail();walkOut=null;if(walking)view('reset');resume();returning=false;walkOut=null;Object.assign(free,zero);scrollPose=0;let home=v==='home';if(!home)story?.disable();if($('#v-work').classList.contains('on'))snapThumb();document.body.classList.toggle('work',v==='work');$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#nav').classList.remove('open');
+function go(v){window.endBuild?.();if(opening)return;clearDetail();walkOut=null;if(walking)view('reset');resume();returning=false;walkOut=null;Object.assign(free,zero);scrollPose=0;let home=v==='home';if(!home)story?.disable();if($('#v-work').classList.contains('on'))snapThumb();document.body.classList.toggle('work',v==='work');$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#nav').classList.remove('open');
  if(v!=='work')sel=null;
 if(v==='work'){host($('#vp'));fitCam();rp();flags()}if(home){story?.enable();story?.refresh();homeDirty=true;update(0)}if(!reduced&&window.gsap)gsap.fromTo('#v-'+v,{opacity:.2},{opacity:1,duration:.28});
  if(v==='studio')drawBP();if(v==='intel')intel();if(v==='proj')projView();scrollTo(0,0)}
@@ -1450,9 +1450,9 @@ function displayLayers(){
 }
 function focusRoom(i){
  let r=P.rooms[i];if(!r)return
- G.x=r.x+r.w/2;G.z=r.z+r.d/2;G.r=Math.max(6,Math.max(r.w,r.d)*1.75);G.ph=.56;V.roof=false;flags()
+ G.x=r.center?.[0]??r.x+r.w/2;G.z=r.center?.[1]??r.z+r.d/2;G.r=Math.max(6,Math.max(r.w,r.d)*1.75);G.ph=.56;V.roof=false;flags()
 }
-function walk(){
+function walk(){window.endBuild?.();
  if(!P.rooms.length)return
  styleView('solid');choose('walk');walking=true;keys.clear();$('#walkPad').hidden=false
  const r=P.rooms[sel?.k==='room'?sel.i:0],pos=safePoint(r);if(!pos){view('reset');return toast('No clear walking space in this room.')}inertia.x=inertia.z=0;Object.assign(G,{...pos,ph:1.68,th:.45,walk:1,lens:69});soundFx('door')
