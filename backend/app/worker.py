@@ -31,7 +31,8 @@ def run(data):
     except Exception:
         emit('failed',detail='Use one readable PDF page or a single PNG/JPEG, at least 120 pixels per side and up to 16 megapixels.')
         return
-    result={'walls':[],'warnings':['Manual tracing required.']}
+    from .ai.vision import analyze
+    im,result=analyze(im,emit)
     out=io.BytesIO()
     im.save(out,'JPEG',quality=94)
     emit('review',result=dict(result,width=im.width,height=im.height,image='data:image/jpeg;base64,'+base64.b64encode(out.getvalue()).decode()))

@@ -1,1 +1,1 @@
-Finish scripts/prepare_model.py, convert pinned weights to ONNX, benchmark CPU fixtures and connect worker.py. Run .venv/Scripts/python -m pytest -q.
+Build versioned review schema and metric Shapely polygonization in backend/app/geometry.py. Run pytest, then connect canvas in index.html.
