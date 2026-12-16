@@ -61,7 +61,7 @@ async def access(req:Request, call_next):
 
 @app.get('/')
 async def home(req:Request):
-    response=HTMLResponse((ROOT/'index.html').read_text('utf8').replace('</body>', '<script src="/studio.js"></script></body>'))
+    response=HTMLResponse((ROOT/'index.html').read_text('utf8').replace('</body>', '<script src="/studio.js"></script><script src="/build.js"></script></body>'))
     if LOCAL:
         now=time.monotonic()
         for key in list(sessions):
@@ -139,3 +139,7 @@ async def status(job_id:UUID,req:Request):
 @app.get('/studio.js')
 def studio_js():
     return FileResponse(ROOT/'frontend/studio.js',media_type='text/javascript')
+
+@app.get('/build.js')
+def build_js():
+    return FileResponse(ROOT/'frontend/build.js',media_type='text/javascript')
