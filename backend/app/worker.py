@@ -26,6 +26,9 @@ def decode(data):
     return white
 
 def run(data):
+    if sys.platform=='linux':
+        import resource
+        resource.setrlimit(resource.RLIMIT_CPU,(85,90))
     emit('decoding')
     try:im=decode(data)
     except Exception:

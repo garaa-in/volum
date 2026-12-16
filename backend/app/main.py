@@ -38,6 +38,7 @@ async def access(req:Request, call_next):
     if origin and origin != (str(req.base_url).rstrip('/') if LOCAL else ORIGIN):
         return fail('Use the application origin',403)
     if req.method not in ('GET','HEAD'):
+        if req.headers.get('transfer-encoding'):return fail('Content length required',411)
         size=req.headers.get('content-length','')
         if not size.isdigit() or len(size)>9 or int(size)> (MAX if req.url.path=='/api/blueprints/analyze' else 512000):
             return fail('File or request too large. Maximum plan size is 10 MiB.',413)
@@ -52,6 +53,10 @@ async def access(req:Request, call_next):
             try:await verify(req)
             except HTTPException as e:return fail(e.detail,e.status_code)
         owner=req.state.owner
+        if len(rates)>1000:
+            for k in list(rates):
+                if not rates[k] or now-rates[k][-1]>60:rates.pop(k,None)
+            if len(rates)>1000:return fail('Busy. Retry in one minute.',429)
         if req.method!='GET':
             q=rates.setdefault(owner,deque())
             while q and now-q[0]>60:q.popleft()
@@ -59,6 +64,10 @@ async def access(req:Request, call_next):
             q.append(now)
     res=await call_next(req)
     res.headers.update({'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY'})
+    if not LOCAL:
+        from .cloud import URL
+        res.headers['Content-Security-Policy']=f"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' {URL}; media-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+        res.headers['Permissions-Policy']='camera=(), microphone=(), geolocation=()'
     return res
 
 def bundle():
@@ -101,7 +110,7 @@ async def home(req:Request):
 
 @app.get('/health')
 def health():
-    return {'status':'ok','mode':'local' if LOCAL else 'cloud'}
+    return {'status':'ok','mode':'local' if LOCAL else 'cloud','segmentation':(ROOT/'weights/residential.onnx').is_file()}
 
 def expire():
     for key,row in list(jobs.items()):
@@ -115,9 +124,9 @@ async def process(row,data,key,token):
     try:
         proc=await asyncio.create_subprocess_exec(sys.executable,'-m','backend.app.worker',cwd=ROOT,
             stdin=asyncio.subprocess.PIPE,stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.DEVNULL,
-            env={k:v for k,v in os.environ.items() if k.upper() in ('SYSTEMROOT','PATH','TEMP','TMP','WINDIR','LANG','LOCALAPPDATA')},
+            env={**{k:v for k,v in os.environ.items() if k.upper() in ('SYSTEMROOT','PATH','TEMP','TMP','WINDIR','LANG','LOCALAPPDATA','LD_LIBRARY_PATH')},'OPENBLAS_NUM_THREADS':'1','OMP_NUM_THREADS':'1'},
             limit=8*1024*1024)
-        async with asyncio.timeout(60):
+        async with asyncio.timeout(60 if LOCAL else 100):
             proc.stdin.write(data)
             await proc.stdin.drain()
             proc.stdin.close()
@@ -142,13 +151,14 @@ tasks=set()
 @app.post('/api/blueprints/analyze',status_code=202)
 async def analyze(req:Request):
     expire()
+    if any(j['running'] for j in jobs.values()):raise HTTPException(429,'Another plan is processing. Retry shortly.')
     data=await req.body()
     fmt='image/png' if data.startswith(b'\x89PNG\r\n\x1a\n') else 'image/jpeg' if data.startswith(b'\xff\xd8\xff') else 'application/pdf' if data.startswith(b'%PDF-') else None
     if not fmt or req.headers.get('content-type','').split(';')[0]!=fmt:
         raise HTTPException(415,'Select a PNG, JPEG or PDF with a matching file format.')
     if any(j['running'] for j in jobs.values()):
         raise HTTPException(429,'Another plan is processing. Retry shortly.')
-    if len(jobs)>=8:jobs.pop(next(iter(jobs)))
+    if len(jobs)>=(8 if LOCAL else 3):jobs.pop(next(iter(jobs)))
     key=str(uuid4())
     jobs[key]=dict(owner=req.state.owner,created=time.monotonic(),stage='received',running=True)
     task=asyncio.create_task(process(jobs[key],data,key,getattr(req.state,'token',None)))

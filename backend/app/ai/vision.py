@@ -66,7 +66,7 @@ def vectorize(mask,pred):
                 if abs(near-s[i])<=max(reach,h):s[i]=near
     symbols=[]
     for c in (2,3):
-        for x,y,w,h,_ in cv.connectedComponentsWithStats((pred==c).astype('uint8'))[2][1:].tolist():
+        for x,y,w,h,_ in cv.connectedComponentsWithStats((pred==c).astype('uint8'))[2][1:301].tolist():
             if n*.02<max(w,h)<n*.38:
                 symbols.append((x+w/2,y+h/2,w,h,'d' if c==2 else 'w'))
     walls=[]

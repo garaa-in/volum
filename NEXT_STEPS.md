@@ -1,1 +1,1 @@
-Configure Render single process free service. Run tests, verify local cloud shell omits song, confirm remote Git linkage and check public health and auth.
+Create Render web service volum-residential, plan free, My Workspace, Singapore using render.yaml settings. Verify deploy, health, auth and uploads once live.

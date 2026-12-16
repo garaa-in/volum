@@ -138,7 +138,7 @@ takeFile=async file=>{
   const {job_id}=await api('blueprints/analyze',file)
   let job
   do{
-   await new Promise(r=>setTimeout(r,500))
+   await new Promise(r=>setTimeout(r,config?.mode==="cloud"?1500:500))
    if(id!==revision)return
    job=await api('jobs/'+job_id,null,'GET')
    if(id!==revision)return
