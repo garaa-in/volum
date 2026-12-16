@@ -1,1 +1,1 @@
-Finish opt-in audio lifecycle, test generated model and deploy to existing Render. No new service or paid APIs.
+Deploy verified code manually to existing free Render volum-residential. Verify vora.js, permissions policy, live command and record deployment.

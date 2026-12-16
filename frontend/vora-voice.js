@@ -15,7 +15,7 @@
  #vora[data-state=listening]:before{content:'';position:fixed;inset:0;box-shadow:inset 0 0 46px #91b88561;pointer-events:none}
  #vora[data-state=error] #voAnswer{color:#94472c}
  #voPanel{background:#f8f7f1;color:#252a23;border:1px solid #aeb4aa;box-shadow:0 14px 48px #16221b24;width:min(346px,92vw);max-height:65dvh;overflow:auto;padding:16px;margin-bottom:9px;border-radius:12px;animation:voReveal .2s ease-out}
- #voPanel[hidden]{display:none}
+ #voPanel[hidden]{display:none!important}#voPanel button{font-weight:500}
  #voPanel header,#voPanel form,#voPanel .vrow{display:flex;gap:8px;align-items:center;justify-content:space-between}
  #voPanel .vrow b{font-size:13px;letter-spacing:.1em}
  #voPanel small{font-size:11px;line-height:1.4;color:#525d4d;display:block}
@@ -87,12 +87,12 @@
  }
  const resumeLater=id=>{if(loop&&id===session&&el('Loop').checked&&!panel.hidden)setTimeout(()=>{if(session===id)listen()},440)}
  function reply(text,id){
-  if(!el('Speak').checked||(!synth&&!v.voiceOutput)||id!==session)return resumeLater(id)
+  if(!el('Speak').checked||song.muted||(!synth&&!v.voiceOutput)||id!==session)return resumeLater(id)
   const previous=host.dataset.state
   speaking=true;duck(true);state('speaking')
   const done=()=>{if(id!==session||!speaking)return;speaking=false;duck(false);state(previous);resumeLater(id)}
   const options={rate:+el('Speed').value,volume:+el('Volume').value,lang:el('Lang').value,voice:el('Voice').value}
-  if(v.voiceOutput){Promise.resolve(v.voiceOutput.speak(text,options)).finally(done);return}
+  if(v.voiceOutput){Promise.resolve().then(()=>v.voiceOutput.speak(text,options)).then(done,done);return}
   const u=new SpeechSynthesisUtterance(text)
   u.voice=synth.getVoices().find(x=>x.voiceURI===options.voice)||null
   u.rate=options.rate;u.volume=options.volume;u.lang=u.voice?.lang||'en-US'
@@ -100,6 +100,7 @@
  }
  async function run(s,spoken=false){
   if(!s.trim())return
+  if(v.busy&&!/^(stop|cancel( that)?|stop listening)[.!]?$/i.test(s.trim())){el('Answer').textContent='Say Stop to cancel the current action.';return}
   if(!spoken){loop=false;if(rec||speaking)halt()}
   const id=++session
   el('Heard').textContent=s;input.value=''
@@ -127,8 +128,10 @@
   state('listening','Listening…');el('Heard').textContent='';duck(true)
   try{
    if(el('Source').value==='local'){
-    rec=await v.capture(el('Lang').value,txt=>{final=txt;end()},()=>{err='Local transcription failed. Try typing.';end()},()=>state('understanding','Transcribing locally…'))
-    if(id!==session){rec.abort();rec=null}return
+    let finishEarly=false
+    rec={stop(){finishEarly=true},abort(){}}
+    const capture=await v.capture(el('Lang').value,txt=>{final=txt;end()},()=>{err='Local transcription failed. Try typing.';end()},()=>{if(id===session)state('understanding','Transcribing locally…')})
+    if(id!==session){capture.abort();return}rec=capture;if(finishEarly)rec.stop();return
    }
    const r=rec=new Recognition()
    r.lang=el('Lang').value;r.interimResults=true;r.continuous=false
@@ -142,7 +145,7 @@
    r.onend=end;r.start()
   }catch(e){err='Microphone unavailable. Check permission or type instead.';end()}
  }
- const toggle=()=>{if(rec){loop=false;rec.stop()}else{if(speaking)halt();listen()}}
+ const toggle=()=>{if(v.busy){halt();return}if(rec){loop=false;rec.stop()}else{if(speaking)halt();listen()}}
  mic.onpointerdown=e=>{if(e.button!==0)return;press=performance.now();mic.setPointerCapture(e.pointerId);suppress=true;toggle()}
  mic.onpointerup=()=>{if(performance.now()-press>380)rec?.stop()}
  mic.onpointercancel=halt
@@ -155,13 +158,17 @@
  host.querySelector('form').onsubmit=e=>{e.preventDefault();run(input.value)}
  function open(on){
   panel.hidden=!on;el('Orb').setAttribute('aria-expanded',String(on));el('Orb').setAttribute('aria-label',(on?'Close':'Open')+' VØRA')
-  if(!on)halt();else{sync();input.focus({preventScroll:true})}
+  if(!on){halt();el('Heard').textContent='';el('Answer').textContent='What would you like to change?'}else{sync();input.focus({preventScroll:true})}
  }
  el('Orb').onclick=()=>open(panel.hidden);el('Close').onclick=()=>open(false)
  host.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')open(false)})
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&(rec||speaking||loop))halt()})
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&(rec||speaking||loop||v.busy))halt()})
  document.addEventListener('fullscreenchange',()=>{(document.fullscreenElement||document.body).append(host)})
- const watch=new MutationObserver(()=>{if(!panel.hidden)sync()});for(const page of $$('.view'))watch.observe(page,{attributes:true,attributeFilter:['class']})
+ let activeId=P.id
+ const watch=new MutationObserver(()=>{
+  if(activeId!==P.id){activeId=P.id;el('Heard').textContent='';el('Answer').textContent='Project changed.'}
+  if(!panel.hidden)sync()
+ });watch.observe($('#projectName'),{childList:true});for(const page of $$('.view'))watch.observe(page,{attributes:true,attributeFilter:['class']})
  v.rule(/^(open settings|close (this |the )?panel)$/,m=>['ui.panel',m[1]==='open settings'])
  v.register('ui.panel',v.one(true,false),on=>{if(on)el('Options').open=true;else if(el('Options').open)el('Options').open=false;else if(!$('#mix').hidden)$('#mix').hidden=true;else open(false);return on?'Settings open.':'Closed.'})
  function voices(){const select=el('Voice'),prev=select.value;select.length=1

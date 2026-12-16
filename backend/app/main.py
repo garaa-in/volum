@@ -68,7 +68,7 @@ async def access(req:Request, call_next):
     if not LOCAL:
         from .cloud import URL
         res.headers['Content-Security-Policy']=f"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' {URL}; media-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
-        res.headers['Permissions-Policy']='camera=(), microphone=(), geolocation=()'
+        res.headers['Permissions-Policy']='camera=(), microphone=(self), geolocation=()'
     return res
 
 def bundle():

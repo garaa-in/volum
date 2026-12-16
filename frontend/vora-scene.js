@@ -48,7 +48,7 @@
   if(ref.includes('previous'))return recent.find(f=>f!==chosen)||fail('No previous matching item.')
   if(ref.includes('just added'))return recent[0]||fail('No recent item here.')
   if(chosen)return chosen
-  if(!type&&ref.startsWith('it')&&recent.length)return recent[0]
+  if(!type&&/^(it|this|that)/.test(ref)&&recent.length)return recent[0]
   if(type&&options.length===1)return options[0]
   fail('Select which '+(type||'object')+' to edit.')
  }
@@ -225,7 +225,7 @@
   const k=pickColor(s)
   const q=s.match(/(?:in|of) (?:the )?(.+)$/)?.[1]||s.replace(' the ',' ').match(/^(?:make|change|turn off|paint) (.+?) (?:walls?|flooring|lights?|lighting)/)?.[1]||''
   if(/glass/.test(s)&&/dark/.test(s))return ['scene.glass',true]
-  if(/light|warm|glow|led |brightness/.test(s)&&!s.includes('light beige')){
+  if(/\b(?:lights?|lighting|warm|warmer|glow|led|brightness)\b/.test(s)&&!s.includes('light beige')){
    const effect=s.includes('brightness')?(s.startsWith('decrease')?'dim':'bright'):s.includes('off')?'off':s.includes('evening')?'evening':k||'warm'
    return ['scene.light',[effect,q]]
   }
@@ -288,7 +288,10 @@
     const mat=new T.MeshStandardMaterial({color:accent,emissive:accent,emissiveIntensity:1.2})
     for(const {a,b,x,z,L} of edges(r)){
      const strip=new T.Mesh(new T.BoxGeometry(L,.045,.045),mat)
-     strip.position.set((a[0]+b[0])/2,y,(a[1]+b[1])/2);strip.rotation.y=-Math.atan2(z,x)
+     const mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2
+     const side=inRoom(r,mx-z/L*.04,mz+x/L*.04)?1:-1
+     const inset=side*(.06+(P.walls[0]?.t||.2)*.5)
+     strip.position.set(mx-z/L*inset,y,mz+x/L*inset);strip.rotation.y=-Math.atan2(z,x)
      group.add(strip)
     }
     if(budget-->0){
@@ -323,6 +326,11 @@
   const oldBrightness=amb.intensity
   build()
   if(!reduced){
+   for(const m of root.children){
+    if(m.userData.k==='room'&&P.rooms[m.userData.i]?.accent!==old.rooms[m.userData.i]?.accent){
+     m.traverse(node=>{if(node.isPointLight)gsap.from(node,{intensity:0,duration:.45,onUpdate:()=>workDirty=true})})
+    }
+   }
    const to=amb.intensity
    gsap.fromTo(amb,{intensity:oldBrightness},{intensity:to,duration:.35,overwrite:true,onUpdate:()=>workDirty=true})
    if(sel?.k==='f'){

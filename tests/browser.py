@@ -39,6 +39,8 @@ def run():
             else:assert ev("P.rooms.length===2")
             assert ev("!document.querySelector('#vp input').parentNode.hidden")
             p.click('#bSave')
+        assert ev("async()=>{await Vora.execute('Add a subtle green glow around the ceiling');return P.rooms.every(r=>r.accent)}")
+        assert ev("async()=>{await Vora.execute('Undo the last change');return P.rooms.every(r=>!r.accent)}")
         assert ev("P.walls.some(w=>w.o.some(o=>o.k==='d'&&clearAt(P,w.a[0],w.a[1]+o.p)&&!clearAt(P,w.a[0],w.a[1]+.25)))")
         ev("view('top');view('outside');walk()");p.wait_for_timeout(650)
         assert ev("walking && G.ph===1.68")

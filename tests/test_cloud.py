@@ -4,6 +4,7 @@ def test_cloud_bundle():
 from backend.app.main import app,SITE
 from fastapi.testclient import TestClient
 c=TestClient(app,base_url='https://volum.invalid')
+assert 'microphone=(self)' in c.get('/').headers['permissions-policy']
 assert 'data:audio/mpeg;base64,' not in SITE
 assert 'volumSession=' in SITE and 'volumSession.getItem' in SITE
 assert c.get('/api/projects/00000000-0000-0000-0000-000000000000').status_code==401

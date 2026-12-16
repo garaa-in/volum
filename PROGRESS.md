@@ -17,3 +17,4 @@ Render live at https://volum-residential.onrender.com after owner made GitHub re
 VØRA 1. Registry module, planner boundary and local app commands implemented. Existing origin owner changed to public. Explicit request to push VØRA there, no raw inputs.
 VØRA 2 and interface: HTTP edition includes browser recognition and optional loopback Whisper Tiny, speech synthesis and text. No raw microphone storage.
 VØRA 3–5. Scene controls, scoped memory, compound edits and cloud version fields implemented. VØRA 6 supports an optional planner interface only. No language model configured.
+VØRA 8 predeploy. Enabled same-origin mic permission with explicit user activation. VØRA is served by FastAPI, offline standalone HTML is unchanged.

@@ -54,7 +54,10 @@
    if(plan.includes(undefined)){
     if(!provider)fail('Which action or object do you mean?')
     const t=performance.now(),owner=P.id
-    try{plan=await provider.plan(s,compact(),AbortSignal.any([signal,AbortSignal.timeout(3500)]))}
+    try{plan=await (async()=>{
+      const timeout=AbortSignal.any([signal,AbortSignal.timeout(3500)])
+      return Promise.race([provider.plan(s,compact(),timeout),new Promise((_,reject)=>timeout.addEventListener('abort',reject,{once:true}))])
+     })()}
     catch{fail('Planner unavailable. Try a shorter command.')}
     timing.provider=performance.now()-t
     if(P.id!==owner||!Array.isArray(plan)||plan.some(a=>!Array.isArray(a)||!a[0]?.match?.(/^(camera|scene|query)\./)||a[0]==='scene.remove'))fail('I need a more specific instruction.')
@@ -75,7 +78,7 @@
     if(msg?.then)msg=await msg
     if(msg)done.push(msg)
    }
-   if(dirty&&before!==snap()){
+   if(dirty&&before===snap())fail('Already set.');if(dirty&&before!==snap()){
     Vora.render?.(JSON.parse(before));commit()
    }
    timing.execution=performance.now()-exec
@@ -89,7 +92,7 @@
   }finally{running=null;Vora.metrics={...timing,total:performance.now()-start}}
   return result
  }
- const Vora=window.Vora={execute,stop,register,rule,number,one,fail,studio,nav,page,memory,compact,emit,history:false,
+ const Vora=window.Vora={get busy(){return !!running},execute,stop,register,rule,number,one,fail,studio,nav,page,memory,compact,emit,history:false,
   clearHistory:()=>memories.forEach(m=>m.log=[]),listen:fn=>listeners.add(fn),setPlanner:p=>{provider=p},metrics:{}}
  const pages={home:'home',homepage:'home','blueprint studio':'studio','blueprint upload section':'studio','blueprint upload':'studio',studio:'work',workspace:'work',projects:'proj','my saved projects':'proj',intelligence:'intel','my project':'work'}
  rule(/^(?:open|show|return to|go to|take me to) (?:the )?(.+)$/,m=>Object.hasOwn(pages,m[1])?['navigate.page',pages[m[1]]]:null)
@@ -108,6 +111,7 @@
  rule(/^save( my| the)? project$|^save$/,()=>['project.save',true])
  register('project.save',one(true),async()=>{
   if(window.volumCloudSave)return window.volumCloudSave()
+  if(document.querySelector('meta[name=cloud]'))fail('Wait for cloud sign-in.')
   persist();if(PM.failed||!PM.all().some(p=>p.id===P.id))fail('Storage unavailable. Export JSON.')
   return 'Saved in this browser.'
  })
