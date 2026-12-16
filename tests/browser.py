@@ -1,5 +1,7 @@
 """Smoke test launched from repo root with system Python, Playwright and Chrome."""
 from pathlib import Path
+import json,struct
+from PIL import Image
 import io,time,subprocess,sys,urllib.request
 sys.path.insert(0,str(Path.cwd()))
 from playwright.sync_api import sync_playwright
@@ -43,6 +45,22 @@ def run():
         p.keyboard.down('w');p.wait_for_timeout(350);p.keyboard.up('w')
         ev("view('reset');CM.run('Change the flooring to walnut wood.')")
         assert ev("!walking && P.rooms.every(r=>r.f==='walnut')")
+        for selector in ['#bJson','#saveGlb','#savePreview','#saveReport','#bObj']:
+            with p.expect_download(timeout=12000) as download:p.click(selector)
+            data=Path(download.value.path()).read_bytes()
+            if selector=='#bJson':assert json.loads(data)['schemaVersion']==1
+            if selector=='#saveGlb':
+                magic,version,length,n,typ=struct.unpack('<5I',data[:20])
+                assert magic==0x46546c67 and version==2 and len(data)==length
+                gltf=json.loads(data[20:20+n])
+                assert gltf['meshes'] and gltf['accessors'] and gltf['buffers']
+            if selector=='#savePreview':Image.open(io.BytesIO(data)).verify()
+            if selector=='#saveReport':assert 'Floor area' in data.decode()
+            if selector=='#bObj':assert b'v ' in data and b'f ' in data
+            print(selector,len(data))
+        ev("go('studio')")
+        with p.expect_download() as download:p.click('#compare')
+        Image.open(download.value.path()).verify()
         p.set_viewport_size({'width':390,'height':844})
         ev("go('studio')")
         p.wait_for_timeout(400)

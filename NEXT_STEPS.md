@@ -1,1 +1,1 @@
-Add GLB, report and PNG export in frontend module, test file round trips and prepare Render free deployment. Check workspace overage constraints.
+Configure Render single process free service. Run tests, verify local cloud shell omits song, confirm remote Git linkage and check public health and auth.

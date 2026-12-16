@@ -72,7 +72,7 @@ def bundle():
         html=html.replace('localStorage.', 'volumSession.')
         html=html.replace('<body>', '<body><script>const volumSession={m:new Map(),setItem(k,v){this.m.set(k,v)},getItem(k){return this.m.get(k)},removeItem(k){this.m.delete(k)}}</script>',1)
         html=html.replace('<head>', '<head><meta name="cloud" content="enabled">',1)
-    return html.replace('</body>', '<script src="/studio.js"></script><script src="/build.js"></script></body>')
+    return html.replace('</body>', '<script src="/studio.js"></script><script src="/build.js"></script><script src="/GLTFExporter.js"></script><script src="/exports.js"></script></body>')
 
 SITE=bundle()
 
@@ -170,3 +170,11 @@ def studio_js():
 @app.get('/build.js')
 def build_js():
     return FileResponse(ROOT/'frontend/build.js',media_type='text/javascript')
+
+@app.get('/GLTFExporter.js')
+def gltf():
+    return FileResponse(ROOT/'frontend/GLTFExporter.js',media_type='text/javascript')
+
+@app.get('/exports.js')
+def exports_js():
+    return FileResponse(ROOT/'frontend/exports.js',media_type='text/javascript')

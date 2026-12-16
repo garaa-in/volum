@@ -7,3 +7,4 @@ Phase 3 geometry tests passed. Overlay and rendered meshes pending. Dedicated fr
 Phases 3–5 local path functional. Browser with L PNG and apartment PDF generated different polygon models and saved them. Extra review paths, animation and hosted tests remain.
 Phases 6–7 partially verified. Existing controls plus project-specific illustrative playback and local structured commands. Missing comprehensive resize, replacement and natural language placement.
 Phase 8 migration deployed. Public tables and private bucket verified. Auth UI, temporary in-memory login, opt-in original upload, jobs and version records implemented. Live sign-in and object transfers not verified. Cloud excludes music.
+Phase 9 export smoke verified on synthetic apartment. Free-only workspace and no overage eligibility confirmed by user. Phase 10 and deployment pending.
