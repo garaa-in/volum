@@ -7,6 +7,7 @@ from uuid import uuid4, UUID
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, HTMLResponse
 from .projects import router
+from typing import Literal
 from fastapi.exceptions import RequestValidationError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -81,13 +82,13 @@ def bundle():
         html=html.replace('localStorage.', 'volumSession.')
         html=html.replace('<body>', '<body><script>const volumSession={m:new Map(),setItem(k,v){this.m.set(k,v)},getItem(k){return this.m.get(k)},removeItem(k){this.m.delete(k)}}</script>',1)
         html=html.replace('<head>', '<head><meta name="cloud" content="enabled">',1)
-    return html.replace('</body>', '<script src="/studio.js"></script><script src="/build.js"></script><script src="/GLTFExporter.js"></script><script src="/exports.js"></script></body>')
+    return html.replace('</body>', '<script src="/studio.js"></script><script src="/build.js"></script><script src="/GLTFExporter.js"></script><script src="/exports.js"></script><script src="/vora.js"></script></body>')
 
 SITE=bundle()
 
 @app.get('/settings')
 def settings():
-    if LOCAL:return {'mode':'local'}
+    if LOCAL:return {'mode':'local','whisper':WHISPER}
     from .cloud import URL,KEY
     return {'mode':'cloud','url':URL,'key':KEY}
 
@@ -188,3 +189,30 @@ def gltf():
 @app.get('/exports.js')
 def exports_js():
     return FileResponse(ROOT/'frontend/exports.js',media_type='text/javascript')
+
+
+@app.get('/vora.js')
+def assistant():
+    from fastapi.responses import Response
+    modules=['vora','vora-scene','vora-local','vora-voice']
+    return Response('\n'.join((ROOT/'frontend'/f'{m}.js').read_text('utf8') for m in modules),media_type='text/javascript')
+
+WHISPER=LOCAL and (Path.home()/'.cache/whisper/tiny.pt').is_file() and (Path(sys._base_executable).parent/'Lib/site-packages/whisper').is_dir()
+voice_lock=asyncio.Lock()
+if WHISPER:
+    @app.post('/api/voice/{lang}')
+    async def transcribe(lang:Literal['en','hi'],req:Request):
+        if voice_lock.locked():return fail('Busy',429)
+        pcm=await req.body()
+        if req.headers.get('content-type')!='application/octet-stream' or len(pcm)%2 or not 9600<=len(pcm)<=320000:
+            return fail('Invalid audio',422)
+        async with voice_lock:
+            proc=await asyncio.create_subprocess_exec(sys._base_executable,'-I',str(ROOT/'backend/app/speech.py'),lang,
+                stdin=asyncio.subprocess.PIPE,stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.DEVNULL)
+            try:
+                out,_=await asyncio.wait_for(proc.communicate(pcm),timeout=45)
+                if proc.returncode:return fail('Local recognition unavailable',503)
+                return {'text':out.decode('utf8')[:450]}
+            except TimeoutError:return fail('Local recognition timed out',504)
+            finally:
+                if proc.returncode is None:proc.kill();await proc.wait()

@@ -90,7 +90,7 @@
   return result
  }
  const Vora=window.Vora={execute,stop,register,rule,number,one,fail,studio,nav,page,memory,compact,emit,history:false,
-  listen:fn=>listeners.add(fn),setPlanner:p=>{provider=p},metrics:{}}
+  clearHistory:()=>memories.forEach(m=>m.log=[]),listen:fn=>listeners.add(fn),setPlanner:p=>{provider=p},metrics:{}}
  const pages={home:'home',homepage:'home','blueprint studio':'studio','blueprint upload section':'studio','blueprint upload':'studio',studio:'work',workspace:'work',projects:'proj','my saved projects':'proj',intelligence:'intel','my project':'work'}
  rule(/^(?:open|show|return to|go to|take me to) (?:the )?(.+)$/,m=>Object.hasOwn(pages,m[1])?['navigate.page',pages[m[1]]]:null)
  rule(/^go back$/,()=>['navigate.page','back'])
@@ -146,3 +146,4 @@
   focused.click();return 'Button activated.'
  })
 })();
+

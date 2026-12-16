@@ -14,3 +14,4 @@ After connector installation: verified clean main at 55e1443, private repo and r
 
 Render live commit 4e1d199. HTTPS health, home, studio script, settings, auth settings all 200. Cloud segmentation file present. Guest upload 401. Chrome sign-in and drop controls visible without page errors. Five synthetic PNGs validated locally, three-room fixture corrected to avoid junction overlap. No signed-in cloud inference test.
 node tests/vora-core.cjs passed after supplying missing scene mock. Tested scrolling, ambiguity, failed planner and disallowed action. No hosted language model enabled.
+Chrome: typed Scroll down executed. Permission denied handled. Unsupported browser fell back to local/typed. Panel fit 375px. Local Whisper Tiny transcribed synthetic Show the living room correctly via loopback API in 12.71 s including interpreter and model startup. No real microphone or audible reply test.

@@ -1,1 +1,1 @@
-Add voice and text controls, project editing adapters and camera navigation. Connect in server bundle and exercise in Chrome.
+Add camera, scene, transaction and persistence actions to frontend/vora-scene.js. Test on real sample and generated project.
