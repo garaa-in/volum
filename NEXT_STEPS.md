@@ -1,1 +1,1 @@
-Verify git push -u origin main and gh repo view --json visibility. Create .venv with python -m venv .venv and implement backend/app/main.py. Use synthetic inputs. See phase 1 gate.
+Finish scripts/prepare_model.py, convert pinned weights to ONNX, benchmark CPU fixtures and connect worker.py. Run .venv/Scripts/python -m pytest -q.

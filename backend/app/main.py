@@ -1,0 +1,135 @@
+import asyncio, json, logging, os, secrets, sys, time
+from pathlib import Path
+from collections import deque
+from urllib.parse import urlsplit
+from uuid import uuid4, UUID
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.exceptions import RequestValidationError
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+ROOT = Path(__file__).resolve().parents[2]
+LOCAL = os.getenv('VOLUM_MODE','local') == 'local'
+ORIGIN = os.getenv('PUBLIC_ORIGIN','').rstrip('/')
+if not LOCAL and not ORIGIN.startswith('https://'):
+    raise RuntimeError('Configure HTTPS PUBLIC_ORIGIN')
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=['localhost','127.0.0.1'] if LOCAL else [urlsplit(ORIGIN).hostname])
+sessions, jobs, rates = {}, {}, {}
+MAX = 10 * 1024 * 1024
+log = logging.getLogger('volum')
+
+def fail(message, status):
+    return JSONResponse({'detail':message},status_code=status)
+
+@app.exception_handler(RequestValidationError)
+async def invalid(req,exc):
+    return fail('Invalid field: ' + '.'.join(map(str,exc.errors()[0]['loc'][:4])),422)
+
+@app.middleware('http')
+async def access(req:Request, call_next):
+    now=time.monotonic()
+    if LOCAL and req.client.host not in ('127.0.0.1','::1'):
+        return fail('Loopback access only',403)
+    origin=req.headers.get('origin')
+    if origin and origin != (str(req.base_url).rstrip('/') if LOCAL else ORIGIN):
+        return fail('Use the application origin',403)
+    if req.method not in ('GET','HEAD'):
+        size=req.headers.get('content-length','')
+        if not size.isdigit() or len(size)>9 or int(size)> (MAX if req.url.path=='/api/blueprints/analyze' else 512000):
+            return fail('File or request too large. Maximum plan size is 10 MiB.',413)
+    if req.url.path.startswith('/api/'):
+        if LOCAL:
+            sid=req.cookies.get('volum')
+            if sessions.get(sid,0)<=now:
+                return fail('Reload the studio to renew your local session',401)
+            req.state.owner=sid
+        else:
+            return fail('Cloud credentials not configured',503)
+        owner=req.state.owner
+        if req.method!='GET':
+            q=rates.setdefault(owner,deque())
+            while q and now-q[0]>60:q.popleft()
+            if len(q)>=40:return fail('Please wait a minute before submitting more changes',429)
+            q.append(now)
+    res=await call_next(req)
+    res.headers.update({'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY'})
+    return res
+
+@app.get('/')
+async def home(req:Request):
+    response=FileResponse(ROOT/'index.html')
+    if LOCAL:
+        now=time.monotonic()
+        for key in list(sessions):
+            if sessions[key]<=now:
+                sessions.pop(key)
+                rates.pop(key,None)
+        sid=req.cookies.get('volum')
+        if sid not in sessions:
+            if len(sessions)>=100:return fail('Local session capacity reached',503)
+            sid=secrets.token_urlsafe(32)
+        sessions[sid]=now+28800
+        response.set_cookie('volum',sid,httponly=True,samesite='strict',max_age=28800)
+    return response
+
+@app.get('/health')
+def health():
+    return {'status':'ok','mode':'local' if LOCAL else 'cloud'}
+
+def expire():
+    for key,row in list(jobs.items()):
+        if time.monotonic()-row['created']>900:jobs.pop(key,None)
+
+async def process(row,data):
+    proc=None
+    try:
+        proc=await asyncio.create_subprocess_exec(sys.executable,'-m','backend.app.worker',cwd=ROOT,
+            stdin=asyncio.subprocess.PIPE,stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.DEVNULL,
+            env={k:v for k,v in os.environ.items() if k.upper() in ('SYSTEMROOT','PATH','TEMP','TMP','WINDIR','LANG','LOCALAPPDATA')},
+            limit=8*1024*1024)
+        async with asyncio.timeout(60):
+            proc.stdin.write(data)
+            await proc.stdin.drain()
+            proc.stdin.close()
+            while line:=await proc.stdout.readline():
+                msg=json.loads(line)
+                row.update(msg)
+                log.info(json.dumps({'event':'plan','stage':row['stage']}))
+            if await proc.wait() or row['stage'] not in ('review','failed'):
+                raise ValueError()
+    except TimeoutError:
+        row.update(stage='failed',detail='Processing timed out. Crop the plan and try again.')
+    except Exception:
+        row.update(stage='failed',detail='Plan processing failed. Use a clean single-floor plan or trace manually.')
+    finally:
+        if proc and proc.returncode is None:
+            proc.kill()
+            await proc.wait()
+        row['running']=False
+
+tasks=set()
+@app.post('/api/blueprints/analyze',status_code=202)
+async def analyze(req:Request):
+    expire()
+    data=await req.body()
+    fmt='image/png' if data.startswith(b'\x89PNG\r\n\x1a\n') else 'image/jpeg' if data.startswith(b'\xff\xd8\xff') else 'application/pdf' if data.startswith(b'%PDF-') else None
+    if not fmt or req.headers.get('content-type','').split(';')[0]!=fmt:
+        raise HTTPException(415,'Select a PNG, JPEG or PDF with a matching file format.')
+    if any(j['running'] for j in jobs.values()):
+        raise HTTPException(429,'Another plan is processing. Retry shortly.')
+    if len(jobs)>=8:jobs.pop(next(iter(jobs)))
+    key=str(uuid4())
+    jobs[key]=dict(owner=req.state.owner,created=time.monotonic(),stage='received',running=True)
+    task=asyncio.create_task(process(jobs[key],data))
+    tasks.add(task)
+    task.add_done_callback(tasks.discard)
+    return {'job_id':key}
+
+@app.get('/api/jobs/{job_id}')
+async def status(job_id:UUID,req:Request):
+    expire()
+    j=jobs.get(str(job_id))
+    if not j or j['owner']!=req.state.owner:raise HTTPException(404,'Job unavailable')
+    return {k:v for k,v in j.items() if k in ('stage','result','detail')}
