@@ -44,10 +44,12 @@ async def access(req:Request, call_next):
         if not size.isdigit() or len(size)>9 or int(size)> (MAX if req.url.path=='/api/blueprints/analyze' else 512000):
             return fail('File or request too large. Maximum plan size is 10 MiB.',413)
     if req.url.path.startswith('/api/'):
-        if LOCAL:
+        guest_route=(req.method=='POST' and req.url.path in ('/api/blueprints/analyze','/api/projects/validate','/api/projects/generate')) or (req.method=='GET' and req.url.path.startswith('/api/jobs/'))
+        if LOCAL or (guest_route and 'authorization' not in req.headers):
+            req.state.guest=not LOCAL
             sid=req.cookies.get('volum')
             if sessions.get(sid,0)<=now:
-                return fail('Reload the studio to renew your local session',401)
+                return fail('Reload the studio to renew your session',401)
             req.state.owner=sid
         else:
             from .cloud import verify
@@ -95,6 +97,16 @@ def settings():
 @app.get('/')
 async def home(req:Request):
     response=HTMLResponse(SITE)
+    if not LOCAL:
+        now=time.monotonic()
+        sid=req.cookies.get('volum')
+        if sessions.get(sid,0)<=now:
+            for key in list(sessions):
+                if sessions[key]<=now:sessions.pop(key,None)
+            if len(sessions)>=4000:sessions.pop(next(iter(sessions)))
+            sid=secrets.token_urlsafe(32)
+        sessions[sid]=now+7200
+        response.set_cookie('volum',sid,secure=True,httponly=True,samesite='strict',max_age=7200)
     if LOCAL:
         now=time.monotonic()
         for key in list(sessions):
@@ -160,6 +172,12 @@ async def analyze(req:Request):
     if any(j['running'] for j in jobs.values()):
         raise HTTPException(429,'Another plan is processing. Retry shortly.')
     if len(jobs)>=(8 if LOCAL else 3):jobs.pop(next(iter(jobs)))
+    if getattr(req.state,'guest',False):
+        now=time.monotonic()
+        recent=rates.setdefault('analysis:'+req.state.owner,deque())
+        while recent and now-recent[0]>60:recent.popleft()
+        if len(recent)>=4:raise HTTPException(429,'Please wait a minute before analyzing another plan.')
+        recent.append(now)
     key=str(uuid4())
     jobs[key]=dict(owner=req.state.owner,created=time.monotonic(),stage='received',running=True)
     task=asyncio.create_task(process(jobs[key],data,key,getattr(req.state,'token',None)))

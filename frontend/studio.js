@@ -150,7 +150,7 @@ function guide(){
 }
 takeFile=async file=>{
  if(!file)return
- if(config?.mode==='cloud'&&!token)return status('Sign in under Projects to analyze a floor plan, then upload it again.')
+
  if(file.size>10485760)return status('Maximum upload size is 10 MiB.')
  if(!/^(image\/(png|jpeg)|application\/pdf)$/.test(file.type))return status('Select PNG, JPEG or PDF.')
  const id=++revision
@@ -319,7 +319,7 @@ val('gen').onclick=async()=>{
  try{
   const id=revision,p=await api('projects/generate',plan())
   if(id!==revision)return
-  p.cost=clone(SAMPLE.cost);PM.put(p);loadProject(p,false);go('work');if(!reduced)window.replayBuild();toast('Generated from your reviewed floor plan.');if(token){keepOriginal(p,original).catch(()=>toast('Model saved. Original file upload was not confirmed.'));listCloud().catch(()=>{})}
+  p.cost=clone(SAMPLE.cost);PM.put(p);loadProject(p,false);go('work');if(!reduced)window.replayBuild();toast(config?.mode==='cloud'&&!token?'Guest model ready. Export before reloading.':'Generated from your reviewed floor plan.');if(token){keepOriginal(p,original).catch(()=>toast('Model saved. Original file upload was not confirmed.'));listCloud().catch(()=>{})}
  }catch(e){toast(e.message)}finally{val('gen').disabled=!preview}
 }
 val('compare').onclick=()=>{

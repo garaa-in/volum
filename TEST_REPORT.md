@@ -20,3 +20,4 @@ python tests/vora_browser.py scene passed on Chrome after fixing texture initial
 Render deploy dep-dchegmuq1p3s73ah8r10 reached live. HTTPS 200, cloud health OK, same-origin mic permitted. Chrome live typed commands opened sample, focused living room, placed table, changed to walnut, lit ceiling, undid it and reported sign-in required on save. No page errors. tests/voice_loopback.py synthetic Chrome microphone to Whisper to room focus passed. 11716 ms recording and local transcription, 0.9 ms plan, 30.2 ms execution, 31.3 ms total after transcript. No physical microphone test, hosted audio recognition, audible playback, or signed-in cloud version round trip.
 Chrome with updated studio.js verified clear uploader, collapsed account access and explicit open.
 Unmodified live HTTPS site in Chrome passed Studio and Projects visibility checks.
+4 tests passed for upload, projects and guest cloud routes. Guest generation does not persist projects on server.

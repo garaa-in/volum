@@ -10,6 +10,7 @@ local={}
 
 async def store(req,model,plan,replace=False):
     model=Model.model_validate(model).model_dump(mode='json',exclude_none=True)
+    if getattr(req.state,'guest',False):return model
     row=dict(id=model['id'],name=model['name'],geometry=model,review=plan.model_dump(mode='json'))
     if hasattr(req.state,'token'):
         from .cloud import save_row

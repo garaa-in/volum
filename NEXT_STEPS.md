@@ -1,1 +1,1 @@
-No pending Studio form changes. Verify real signed-in project round trip with an authorized account when available.
+Verify deployed guest upload and generation in Chrome.

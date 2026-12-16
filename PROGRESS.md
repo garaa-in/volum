@@ -21,3 +21,4 @@ VØRA 8 predeploy. Enabled same-origin mic permission with explicit user activat
 VØRA live on existing free Render service at ce96556. No new subscriptions. User-owned public repo retained. No hosted LLM. Real account saves and microphone quality still need verification.
 Studio account form removed. Cloud access remains under Projects.
 Live revision bf69dc0 removes the inline form.
+Guest sessions allow processing without signup. Private cloud storage still requires login.
