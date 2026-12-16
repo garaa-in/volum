@@ -1,1 +1,1 @@
-Deploy verified code manually to existing free Render volum-residential. Verify vora.js, permissions policy, live command and record deployment.
+VØRA deployed. For the next validation use authorized account to reload a saved reviewed cloud project, verify voice in target browser and optional Hindi commands. See docs/VORA.md and TEST_REPORT.md. Do not reprovision Render or Supabase.

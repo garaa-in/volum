@@ -29,3 +29,4 @@ python tests/browser.py uses system Python with Pillow, Playwright and installed
 
 ## Handoff
 Read AGENTS.md, PROJECT_CONTEXT.md, PROGRESS.md and NEXT_STEPS.md, then DEPLOYMENT.md. Never deploy VOLUM_MODE=local. No paid services. The hosted edition removes the music track. Check licensing before commercial use.
+VØRA is available in the HTTP studio and homepage. See [voice and text commands](docs/VORA.md).
