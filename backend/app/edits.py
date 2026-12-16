@@ -7,6 +7,7 @@ class Finish(Strict):
     c:Hex
 class Piece(Strict):
     id:str=Field(pattern=r'^[a-zA-Z0-9_-]{1,80}$')
+    finish:str=Field(default="",pattern=r"^[a-z ]{0,24}$")
     size:float=Field(default=1,ge=.55,le=1.6)
     x:Coord
     z:Coord
@@ -14,6 +15,8 @@ class Piece(Strict):
     c:Hex
     r:float=Field(ge=-10000,le=10000)
 class Edits(Strict):
+    accents:list[Hex | None]=Field(default_factory=list,max_length=80)
+    glassTint:float=Field(default=.35,ge=.1,le=.9)
     walls:list[Finish]=Field(max_length=180)
     furniture:list[Piece]=Field(max_length=200)
     floors:list[Literal['oak','walnut','tile','marble','concrete','tatami']]=Field(max_length=80)
@@ -24,5 +27,9 @@ def apply_edits(model,edits):
         check(all(o['top']<=change.h for o in wall['o']),'Opening above wall height.')
         wall.update(change.model_dump())
     for room,finish in zip(model['rooms'],edits.floors):room['f']=finish
+    if edits.accents:
+        check(len(edits.accents)==len(model['rooms']),'Check room lighting.')
+        for room,color in zip(model['rooms'],edits.accents):room['accent']=color
+    model['glassTint']=edits.glassTint
     model.update(light=edits.light,furniture=[f.model_dump() for f in edits.furniture],edits=edits.model_dump())
     return model

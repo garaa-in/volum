@@ -3,7 +3,7 @@ from typing import Literal
 from uuid import UUID
 from pydantic import Field
 from .geometry import Strict, Point2
-from .edits import Piece,Finish,Edits
+from .edits import Hex,Piece,Finish,Edits
 
 class Opening(Strict):
     k:Literal['w','d']
@@ -21,6 +21,7 @@ class Wall(Finish):
     o:list[Opening]=Field(max_length=16)
 
 class Room(Strict):
+    accent:Hex|None=None
     n:str=Field(max_length=48)
     f:Literal['oak','walnut','concrete','tile','marble','tatami']
     polygon:list[Point2]=Field(min_length=3,max_length=700)
@@ -51,4 +52,5 @@ class Model(Strict):
     light:float=Field(ge=.3,le=1.6)
     warnings:list[str]=Field(max_length=12)
     notes:str=Field(max_length=600)
+    glassTint:float=Field(default=.35,ge=.1,le=.9)
     edits:Edits|None=None

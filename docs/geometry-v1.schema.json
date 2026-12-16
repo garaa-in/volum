@@ -3,6 +3,29 @@
     "Edits": {
       "additionalProperties": false,
       "properties": {
+        "accents": {
+          "items": {
+            "anyOf": [
+              {
+                "pattern": "^#[a-fA-F0-9]{6}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maxItems": 80,
+          "title": "Accents",
+          "type": "array"
+        },
+        "glassTint": {
+          "default": 0.35,
+          "maximum": 0.9,
+          "minimum": 0.1,
+          "title": "Glasstint",
+          "type": "number"
+        },
         "walls": {
           "items": {
             "$ref": "#/$defs/Finish"
@@ -136,6 +159,12 @@
           "title": "Id",
           "type": "string"
         },
+        "finish": {
+          "default": "",
+          "pattern": "^[a-z ]{0,24}$",
+          "title": "Finish",
+          "type": "string"
+        },
         "size": {
           "default": 1,
           "maximum": 1.6,
@@ -194,6 +223,19 @@
     "Room": {
       "additionalProperties": false,
       "properties": {
+        "accent": {
+          "anyOf": [
+            {
+              "pattern": "^#[a-fA-F0-9]{6}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Accent"
+        },
         "n": {
           "maxLength": 48,
           "title": "N",
@@ -511,6 +553,13 @@
       "maxLength": 600,
       "title": "Notes",
       "type": "string"
+    },
+    "glassTint": {
+      "default": 0.35,
+      "maximum": 0.9,
+      "minimum": 0.1,
+      "title": "Glasstint",
+      "type": "number"
     },
     "edits": {
       "anyOf": [

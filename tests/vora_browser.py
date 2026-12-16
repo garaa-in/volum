@@ -1,3 +1,4 @@
+from scene_checks import scene
 import browser,time,subprocess,urllib.request,statistics
 from playwright.sync_api import sync_playwright
 
@@ -41,3 +42,4 @@ if __name__=='__main__':
         except OSError:time.sleep(.3)
     check()
  finally:p.terminate();p.wait()
+

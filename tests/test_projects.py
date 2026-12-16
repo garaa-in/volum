@@ -20,3 +20,10 @@ def test_project_routes():
     assert a.post(url+'/export').json()['name']=='Edited'
     update=dict(walls=[dict(h=2.9,c='#abcdef')]*4,floors=['walnut'],light=.9,furniture=[])
     assert a.post(url+'/versions',json=update).json()['rooms'][0]['f']=='walnut'
+
+    update.update(accents=['#82d593'],glassTint=.55,furniture=[dict(id='piece1',x=3,z=2,c='#815534',t='table',r=0,finish='walnut')])
+    saved=a.post(url+'/versions',json=update).json()
+    assert saved['rooms'][0]['accent']=='#82d593'
+    assert saved['furniture'][0]['finish']=='walnut'
+    assert b.get(url).status_code==404
+    assert a.get(url).json()['geometry']['glassTint']==.55

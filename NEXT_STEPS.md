@@ -1,1 +1,1 @@
-Add camera, scene, transaction and persistence actions to frontend/vora-scene.js. Test on real sample and generated project.
+Finish opt-in audio lifecycle, test generated model and deploy to existing Render. No new service or paid APIs.

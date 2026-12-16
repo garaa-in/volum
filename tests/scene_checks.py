@@ -1,0 +1,55 @@
+def scene(p):
+    ev=p.evaluate
+    def do(cmd):
+        t=p.evaluate("""async cmd=>{const result=await Vora.execute(cmd);return [result,Vora.metrics.total]}""",cmd)
+        print(cmd,t[0],round(t[1],2),flush=True)
+        return t[0]
+    do('Open my project.')
+    assert ev('document.body.classList.contains("work")')
+    do('Show the living room.')
+    assert ev("sel?.k==='room'&&sel.i===0")
+    n=ev('P.furniture.length')
+    do('Add a wooden table.')
+    assert ev('P.furniture.length')==n+1
+    x=ev('P.furniture.at(-1).x')
+    do('Move it slightly left.')
+    assert abs(ev('P.furniture.at(-1).x')-x+.2)<.001
+    do('Make it smaller.')
+    assert ev('P.furniture.at(-1).size')==.9
+    do('Change its material to walnut.')
+    assert ev("P.furniture.at(-1).finish==='walnut'&&!!selObj().children[0].material.map")
+    do('Add a subtle green glow around the ceiling.')
+    assert ev("P.rooms[0].accent&&root.children[0].children.length>0")
+    do('Take me inside the house.')
+    assert ev("walking")
+    start=ev('[G.x,G.z]')
+    do('Walk forward.')
+    assert ev('[G.x,G.z]')!=start
+    do('Exit walkthrough')
+    do('Undo the last change.')
+    assert ev('!P.rooms[0].accent')
+    do('Save my project.')
+    p.reload()
+    assert ev("P.furniture.at(-1).finish==='walnut'")
+    do('Undo the last change')
+    do('Open my project')
+    before=ev('snap()')
+    do('Open the living room, add a wooden table, move it slightly left, change the flooring to walnut and add a subtle green glow around the ceiling.')
+    assert ev("P.rooms[0].f==='walnut'&&!!P.rooms[0].accent")
+    do('Undo everything I just asked.')
+    assert ev('snap()')==before
+    do('Make the walls white and move the chair left')
+    assert ev('snap()')==before
+    do('Show the top view')
+    assert ev('G.ph<.01')
+    do('Show the exterior')
+    assert ev('V.roof')
+    do('Hide the roof')
+    assert not ev('V.roof')
+    do('Enable X-ray mode')
+    assert ev("styleMode==='xray'")
+    do('What is the area of the living room?')
+    do('Bedroom ki lighting green kar do.')
+    assert ev('!!P.rooms[1].accent')
+    do('Thoda zoom in karo.')
+    print('camera p50/p95',ev("async()=>{let a=[];for(let j=0;j<24;j++){await Vora.execute(j%2?'Zoom out':'Zoom in');a.push(Vora.metrics.total)}a.sort((a,b)=>a-b);return [a[12],a[22]]}"))

@@ -85,13 +85,28 @@ async function connect(){
  val('logout').onclick=async()=>{try{await service('/auth/v1/logout','POST')}finally{location.reload()}}
  const save=val('bSave'),saveLocal=save.onclick
  save.dataset.tip='Save reviewed project to cloud'
+ window.volumLatest=async signal=>{
+  if(!token)throw Error('Sign in through Blueprint Studio first.')
+  const list=await service('/rest/v1/projects?select=id&order=updated_at.desc&limit=1')
+  if(!list.length)throw Error('No cloud projects found.')
+  const {geometry:p}=await api('projects/'+list[0].id,null,'GET')
+  if(signal.aborted)return
+  p.cost=clone(SAMPLE.cost);PM.put(p);loadProject(p,false)
+ }
+ window.volumCloudSave=async()=>{
+  if(!token||!P.footprint)throw Error('Sign in and generate a reviewed plan to save in the cloud.')
+  const project=P,fields={
+   walls:P.walls.map(({h,c})=>({h,c})),floors:P.rooms.map(r=>r.f),light:P.light||1,
+   accents:P.rooms.map(r=>r.accent||null),glassTint:P.glassTint||.35,
+   furniture:P.furniture.map(({id,t,x,z,c,r,size,finish})=>({id,t,x,z,c,r,size,finish}))
+  }
+  const saved=await api('projects/'+project.id+'/versions',fields)
+  if(saved.id!==project.id)throw Error('Save was not confirmed.')
+  PM.put(project);return 'Private version saved.'
+ }
  save.onclick=async()=>{
   if(!token||!P.footprint){saveLocal();return toast('Session only. Sign in and generate a reviewed plan for cloud storage.')}
-  try{
-   const fields={walls:P.walls.map(({h,c})=>({h,c})),floors:P.rooms.map(r=>r.f),light:P.light||1,furniture:P.furniture.map(({id,t,x,z,c,r,size})=>({id,t,x,z,c,r,size}))}
-   await api('projects/'+P.id+'/versions',fields)
-   PM.put(P);toast('Private version saved.')
-  }catch(e){toast(e.message)}
+  try{toast(await window.volumCloudSave())}catch(e){toast(e.message)}
  }
 }
 async function keepOriginal(p,file){
