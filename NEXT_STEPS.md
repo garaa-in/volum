@@ -1,1 +1,1 @@
-Account owner must enable Render Git Deployment Credentials for GitHub and grant the Render GitHub App access to garaa-in/volum. After grant follow DEPLOYMENT.md steps 2–4. Check for an existing service before creating one. Do not reapply the Supabase migration.
+Check existing live service, then verify sign-in, cloud processing and version restore with an authorized test account. Do not duplicate infrastructure. Review public repository music distribution with owner.

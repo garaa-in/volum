@@ -12,3 +12,5 @@ Phase 10 local functional controls verified. Independent security assurance, clo
 Follow-up 7 and 12. Guarded placement near windows, replacement and resizing with scale-aware collision. Start-VOLUM.cmd and setup guide added. Phase 11 blocked on Render Git Deployment Credentials for private repo. No public service created.
 Final local checkpoint • Backend and browser functional on synthetic plans. Private origin in sync. No Render service or public URL. Phase 11 blocked on private repo permission. Live Supabase authentication, object transfer and fully independent security review remain unverified. See DEPLOYMENT.md for the free-only handoff.
 Render connector verified after installation. Workspace accessible. Phase 11 remains blocked by separate Render-to-GitHub repository access. No alternate public mirror or paid service.
+
+Render live at https://volum-residential.onrender.com after owner made GitHub repository public. Authenticated conversion pending.
