@@ -1,1 +1,1 @@
-Build versioned review schema and metric Shapely polygonization in backend/app/geometry.py. Run pytest, then connect canvas in index.html.
+Connect Plan to validate/generate in backend/app/main.py and review controls in index.html. Run tests/test_geometry.py and browser fixtures.

@@ -1,0 +1,242 @@
+{
+  "$defs": {
+    "Gap": {
+      "additionalProperties": false,
+      "properties": {
+        "k": {
+          "enum": [
+            "d",
+            "w"
+          ],
+          "title": "K",
+          "type": "string"
+        },
+        "p": {
+          "exclusiveMaximum": 10000,
+          "exclusiveMinimum": 0,
+          "title": "P",
+          "type": "number"
+        },
+        "w": {
+          "exclusiveMaximum": 10000,
+          "exclusiveMinimum": 0,
+          "title": "W",
+          "type": "number"
+        },
+        "source": {
+          "default": "manual",
+          "enum": [
+            "gap",
+            "segmentation",
+            "manual"
+          ],
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "k",
+        "p",
+        "w"
+      ],
+      "title": "Gap",
+      "type": "object"
+    },
+    "Stroke": {
+      "additionalProperties": false,
+      "properties": {
+        "a": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maximum": 5000,
+              "minimum": -5000,
+              "type": "number"
+            },
+            {
+              "maximum": 5000,
+              "minimum": -5000,
+              "type": "number"
+            }
+          ],
+          "title": "A",
+          "type": "array"
+        },
+        "b": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maximum": 5000,
+              "minimum": -5000,
+              "type": "number"
+            },
+            {
+              "maximum": 5000,
+              "minimum": -5000,
+              "type": "number"
+            }
+          ],
+          "title": "B",
+          "type": "array"
+        },
+        "o": {
+          "items": {
+            "$ref": "#/$defs/Gap"
+          },
+          "maxItems": 16,
+          "title": "O",
+          "type": "array"
+        }
+      },
+      "required": [
+        "a",
+        "b"
+      ],
+      "title": "Stroke",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1,
+      "default": 1,
+      "title": "Version",
+      "type": "integer"
+    },
+    "name": {
+      "default": "Residential plan",
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    },
+    "walls": {
+      "items": {
+        "$ref": "#/$defs/Stroke"
+      },
+      "maxItems": 180,
+      "minItems": 3,
+      "title": "Walls",
+      "type": "array"
+    },
+    "scale": {
+      "maximum": 5000,
+      "minimum": 1,
+      "title": "Scale",
+      "type": "number"
+    },
+    "units": {
+      "default": "m",
+      "enum": [
+        "m",
+        "ft"
+      ],
+      "title": "Units",
+      "type": "string"
+    },
+    "height": {
+      "default": 2.8,
+      "maximum": 6,
+      "minimum": 2,
+      "title": "Height",
+      "type": "number"
+    },
+    "thickness": {
+      "default": 0.2,
+      "maximum": 0.6,
+      "minimum": 0.06,
+      "title": "Thickness",
+      "type": "number"
+    },
+    "ceiling": {
+      "default": 2.8,
+      "maximum": 6,
+      "minimum": 2,
+      "title": "Ceiling",
+      "type": "number"
+    },
+    "door": {
+      "default": 2.1,
+      "maximum": 4,
+      "minimum": 1.9,
+      "title": "Door",
+      "type": "number"
+    },
+    "window": {
+      "default": 1.2,
+      "maximum": 4,
+      "minimum": 0.2,
+      "title": "Window",
+      "type": "number"
+    },
+    "sill": {
+      "default": 0.9,
+      "maximum": 3,
+      "minimum": 0,
+      "title": "Sill",
+      "type": "number"
+    },
+    "floor": {
+      "default": "oak",
+      "enum": [
+        "oak",
+        "walnut",
+        "concrete",
+        "tile",
+        "marble",
+        "tatami"
+      ],
+      "title": "Floor",
+      "type": "string"
+    },
+    "names": {
+      "items": {
+        "maxLength": 48,
+        "type": "string"
+      },
+      "maxItems": 80,
+      "title": "Names",
+      "type": "array"
+    },
+    "warnings": {
+      "items": {
+        "maxLength": 260,
+        "type": "string"
+      },
+      "maxItems": 12,
+      "title": "Warnings",
+      "type": "array"
+    },
+    "notes": {
+      "default": "",
+      "maxLength": 600,
+      "title": "Notes",
+      "type": "string"
+    },
+    "furnish": {
+      "default": false,
+      "title": "Furnish",
+      "type": "boolean"
+    },
+    "confirmed": {
+      "default": false,
+      "title": "Confirmed",
+      "type": "boolean"
+    },
+    "floors": {
+      "const": 1,
+      "default": 1,
+      "title": "Floors",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "walls",
+    "scale"
+  ],
+  "title": "Plan",
+  "type": "object"
+}
