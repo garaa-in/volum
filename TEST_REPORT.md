@@ -13,3 +13,4 @@ python tests/review_browser.py passed JPEG ClipboardEvent paste, recognized KITC
 After connector installation: verified clean main at 55e1443, private repo and remote render.yaml. Render service list had no VØLUM service. Free web-service creation returned HTTP 400 for unfetchable https://github.com/garaa-in/volum. No deployment ID or public URL issued.
 
 Render live commit 4e1d199. HTTPS health, home, studio script, settings, auth settings all 200. Cloud segmentation file present. Guest upload 401. Chrome sign-in and drop controls visible without page errors. Five synthetic PNGs validated locally, three-room fixture corrected to avoid junction overlap. No signed-in cloud inference test.
+node tests/vora-core.cjs passed after supplying missing scene mock. Tested scrolling, ambiguity, failed planner and disallowed action. No hosted language model enabled.

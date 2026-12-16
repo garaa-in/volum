@@ -13,3 +13,4 @@
 11. Validate free capacity, deploy HTTPS and repeat real upload, access and health tests on production.
 12. Reconcile docs, limitations, clean checkout test, deployment URLs and final private push.
 Multi-storey and other domains wait for single-floor reliability.
+VØRA gates 1–8: validated registry, opt-in speech and text, navigation and cameras, real furniture and lighting, isolated transactions, optional planner, compact UI, browser tests and existing Render deployment.

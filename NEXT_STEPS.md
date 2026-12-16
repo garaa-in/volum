@@ -1,1 +1,1 @@
-Check existing live service, then verify sign-in, cloud processing and version restore with an authorized test account. Do not duplicate infrastructure. Review public repository music distribution with owner.
+Add voice and text controls, project editing adapters and camera navigation. Connect in server bundle and exercise in Chrome.
