@@ -88,7 +88,7 @@ async function connect(){
  save.onclick=async()=>{
   if(!token||!P.footprint){saveLocal();return toast('Session only. Sign in and generate a reviewed plan for cloud storage.')}
   try{
-   const fields={walls:P.walls.map(({h,c})=>({h,c})),floors:P.rooms.map(r=>r.f),light:P.light||1,furniture:P.furniture.map(({id,t,x,z,c,r})=>({id,t,x,z,c,r}))}
+   const fields={walls:P.walls.map(({h,c})=>({h,c})),floors:P.rooms.map(r=>r.f),light:P.light||1,furniture:P.furniture.map(({id,t,x,z,c,r,size})=>({id,t,x,z,c,r,size}))}
    await api('projects/'+P.id+'/versions',fields)
    PM.put(P);toast('Private version saved.')
   }catch(e){toast(e.message)}

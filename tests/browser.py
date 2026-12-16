@@ -45,6 +45,8 @@ def run():
         p.keyboard.down('w');p.wait_for_timeout(350);p.keyboard.up('w')
         ev("view('reset');CM.run('Change the flooring to walnut wood.')")
         assert ev("!walking && P.rooms.every(r=>r.f==='walnut')")
+        assert ev("CM.run('Add a sofa near the window.')==='Placed beside a window.'")
+        assert ev("changePiece({size:.8});changePiece({t:'chair'});P.furniture.some(f=>f.size===.8&&f.t==='chair')")
         for selector in ['#bJson','#saveGlb','#savePreview','#saveReport','#bObj']:
             with p.expect_download(timeout=12000) as download:p.click(selector)
             data=Path(download.value.path()).read_bytes()

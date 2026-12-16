@@ -1,1 +1,1 @@
-Create Render web service volum-residential, plan free, My Workspace, Singapore using render.yaml settings. Verify deploy, health, auth and uploads once live.
+Unblock Render Git Deployment Credentials and grant Render GitHub app access specifically to garaa-in/volum. Confirm with user, then list Render services to avoid duplication and deploy render.yaml on free Singapore web instance. Remote must stay private. Check /health, cloud /settings, verify sign-in, synthetic upload and model save. Local launch Start-VOLUM.cmd.

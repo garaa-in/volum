@@ -9,3 +9,4 @@ Phases 6–7 partially verified. Existing controls plus project-specific illustr
 Phase 8 migration deployed. Public tables and private bucket verified. Auth UI, temporary in-memory login, opt-in original upload, jobs and version records implemented. Live sign-in and object transfers not verified. Cloud excludes music.
 Phase 9 export smoke verified on synthetic apartment. Free-only workspace and no overage eligibility confirmed by user. Phase 10 and deployment pending.
 Phase 10 local functional controls verified. Independent security assurance, cloud end-to-end and production readiness still pending. Phase 11 deploy free preview only.
+Follow-up 7 and 12. Guarded placement near windows, replacement and resizing with scale-aware collision. Start-VOLUM.cmd and setup guide added. Phase 11 blocked on Render Git Deployment Credentials for private repo. No public service created.

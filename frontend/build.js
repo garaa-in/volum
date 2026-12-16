@@ -54,14 +54,14 @@
    for(const m of walls)m.scale.y=Math.max(.0001,step(t,.42,.66))
    for(const m of frames)m.scale.y=Math.max(.0001,step(t,.57,.71))
    for(const m of floors)m.position.y=-.2+.21*step(t,.67,.78)
-   for(const m of furniture)m.scale.y=Math.max(.0001,step(t,.76,.91))
+   for(const m of furniture)m.scale.y=m.scale.x*Math.max(.0001,step(t,.76,.91))
    amb.intensity=lamps[0]*(.5+.5*step(t,.86,1));dir.intensity=lamps[1]*(.38+.62*step(t,.86,1))
    workDirty=true
   }
   dispose=()=>{
    if(closed)return
    closed=true;tween?.kill();strip.hidden=true;scene.remove(tmp);disp(tmp)
-   for(const m of [...walls,...frames,...furniture])m.scale.y=1
+   for(const m of [...walls,...frames,...furniture])m.scale.y=m.scale.x
    for(const m of floors)m.position.y=.01
    amb.intensity=lamps[0];dir.intensity=lamps[1];workDirty=true
   }
@@ -89,7 +89,9 @@
    if(matches.length!==1)return 'Select one item and use Remove selected.'
    sel={k:'f',id:matches[0].id};delSel();return 'Removed '+drop[1]+'.'
   }
-  if(q.includes('near the window'))return 'Place the item manually beside the desired window.'
+  const win=q.match(/^add (?:a )?(sofa|lamp|plant|chair|table|cabinet|bed) near (?:the |a )?window$/)
+  if(win)return FM.add(win[1],null,true)?'Placed beside a window.':'No clear window position.'
+  if(q.includes('near the window'))return 'Specify one item to add beside a window.'
   return previous(q.replace(/\bthree metres\b/,'3 metres'))
  }
 })();

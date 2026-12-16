@@ -7,6 +7,7 @@ class Finish(Strict):
     c:Hex
 class Piece(Strict):
     id:str=Field(pattern=r'^[a-zA-Z0-9_-]{1,80}$')
+    size:float=Field(default=1,ge=.55,le=1.6)
     x:Coord
     z:Coord
     t:Literal['bed','sofa','chair','table','lamp','plant','cabinet']
