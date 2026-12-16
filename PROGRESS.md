@@ -10,3 +10,4 @@ Phase 8 migration deployed. Public tables and private bucket verified. Auth UI, 
 Phase 9 export smoke verified on synthetic apartment. Free-only workspace and no overage eligibility confirmed by user. Phase 10 and deployment pending.
 Phase 10 local functional controls verified. Independent security assurance, cloud end-to-end and production readiness still pending. Phase 11 deploy free preview only.
 Follow-up 7 and 12. Guarded placement near windows, replacement and resizing with scale-aware collision. Start-VOLUM.cmd and setup guide added. Phase 11 blocked on Render Git Deployment Credentials for private repo. No public service created.
+Final local checkpoint • Backend and browser functional on synthetic plans. Private origin in sync. No Render service or public URL. Phase 11 blocked on private repo permission. Live Supabase authentication, object transfer and fully independent security review remain unverified. See DEPLOYMENT.md for the free-only handoff.

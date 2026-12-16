@@ -1,3 +1,4 @@
+from .model import Model
 from .edits import Edits,apply_edits
 from uuid import UUID
 from fastapi import APIRouter, Request, HTTPException
@@ -8,6 +9,7 @@ router=APIRouter(prefix='/api/projects')
 local={}
 
 async def store(req,model,plan,replace=False):
+    model=Model.model_validate(model).model_dump(mode='json',exclude_none=True)
     row=dict(id=model['id'],name=model['name'],geometry=model,review=plan.model_dump(mode='json'))
     if hasattr(req.state,'token'):
         from .cloud import save_row
@@ -27,7 +29,7 @@ async def find(req,id):
 
 @router.post('/validate')
 def validate(plan:Plan):
-    return generate(plan)
+    return Model.model_validate(generate(plan)).model_dump(mode="json",exclude_none=True)
 
 @router.post('/generate')
 async def create(plan:Plan,request:Request):

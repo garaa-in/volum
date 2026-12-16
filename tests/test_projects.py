@@ -10,6 +10,8 @@ def test_project_routes():
     assert a.post(path+'generate',json=body).status_code==422
     body['confirmed']=True
     item=a.post(path+'generate',json=body).json()
+    from backend.app.model import Model
+    Model.model_validate(item)
     url=path+item['id']
     assert b.get(url).status_code==404
     assert a.get(url).json()['geometry']==item

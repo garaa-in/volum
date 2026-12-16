@@ -1,0 +1,550 @@
+{
+  "$defs": {
+    "Edits": {
+      "additionalProperties": false,
+      "properties": {
+        "walls": {
+          "items": {
+            "$ref": "#/$defs/Finish"
+          },
+          "maxItems": 180,
+          "title": "Walls",
+          "type": "array"
+        },
+        "furniture": {
+          "items": {
+            "$ref": "#/$defs/Piece"
+          },
+          "maxItems": 200,
+          "title": "Furniture",
+          "type": "array"
+        },
+        "floors": {
+          "items": {
+            "enum": [
+              "oak",
+              "walnut",
+              "tile",
+              "marble",
+              "concrete",
+              "tatami"
+            ],
+            "type": "string"
+          },
+          "maxItems": 80,
+          "title": "Floors",
+          "type": "array"
+        },
+        "light": {
+          "maximum": 1.6,
+          "minimum": 0.3,
+          "title": "Light",
+          "type": "number"
+        }
+      },
+      "required": [
+        "walls",
+        "furniture",
+        "floors",
+        "light"
+      ],
+      "title": "Edits",
+      "type": "object"
+    },
+    "Finish": {
+      "additionalProperties": false,
+      "properties": {
+        "h": {
+          "maximum": 6,
+          "minimum": 2,
+          "title": "H",
+          "type": "number"
+        },
+        "c": {
+          "pattern": "^#[a-fA-F0-9]{6}$",
+          "title": "C",
+          "type": "string"
+        }
+      },
+      "required": [
+        "h",
+        "c"
+      ],
+      "title": "Finish",
+      "type": "object"
+    },
+    "Opening": {
+      "additionalProperties": false,
+      "properties": {
+        "k": {
+          "enum": [
+            "w",
+            "d"
+          ],
+          "title": "K",
+          "type": "string"
+        },
+        "p": {
+          "exclusiveMinimum": 0,
+          "title": "P",
+          "type": "number"
+        },
+        "w": {
+          "maximum": 12,
+          "minimum": 0.2,
+          "title": "W",
+          "type": "number"
+        },
+        "sill": {
+          "maximum": 3,
+          "minimum": 0,
+          "title": "Sill",
+          "type": "number"
+        },
+        "top": {
+          "exclusiveMinimum": 0,
+          "maximum": 6,
+          "title": "Top",
+          "type": "number"
+        },
+        "source": {
+          "enum": [
+            "gap",
+            "segmentation",
+            "manual"
+          ],
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "k",
+        "p",
+        "w",
+        "sill",
+        "top",
+        "source"
+      ],
+      "title": "Opening",
+      "type": "object"
+    },
+    "Piece": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-zA-Z0-9_-]{1,80}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "size": {
+          "default": 1,
+          "maximum": 1.6,
+          "minimum": 0.55,
+          "title": "Size",
+          "type": "number"
+        },
+        "x": {
+          "maximum": 5000,
+          "minimum": -5000,
+          "title": "X",
+          "type": "number"
+        },
+        "z": {
+          "maximum": 5000,
+          "minimum": -5000,
+          "title": "Z",
+          "type": "number"
+        },
+        "t": {
+          "enum": [
+            "bed",
+            "sofa",
+            "chair",
+            "table",
+            "lamp",
+            "plant",
+            "cabinet"
+          ],
+          "title": "T",
+          "type": "string"
+        },
+        "c": {
+          "pattern": "^#[a-fA-F0-9]{6}$",
+          "title": "C",
+          "type": "string"
+        },
+        "r": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "title": "R",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "x",
+        "z",
+        "t",
+        "c",
+        "r"
+      ],
+      "title": "Piece",
+      "type": "object"
+    },
+    "Room": {
+      "additionalProperties": false,
+      "properties": {
+        "n": {
+          "maxLength": 48,
+          "title": "N",
+          "type": "string"
+        },
+        "f": {
+          "enum": [
+            "oak",
+            "walnut",
+            "concrete",
+            "tile",
+            "marble",
+            "tatami"
+          ],
+          "title": "F",
+          "type": "string"
+        },
+        "polygon": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "maximum": 5000,
+                "minimum": -5000,
+                "type": "number"
+              },
+              {
+                "maximum": 5000,
+                "minimum": -5000,
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "maxItems": 700,
+          "minItems": 3,
+          "title": "Polygon",
+          "type": "array"
+        },
+        "center": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maximum": 5000,
+              "minimum": -5000,
+              "type": "number"
+            },
+            {
+              "maximum": 5000,
+              "minimum": -5000,
+              "type": "number"
+            }
+          ],
+          "title": "Center",
+          "type": "array"
+        },
+        "x": {
+          "title": "X",
+          "type": "number"
+        },
+        "z": {
+          "title": "Z",
+          "type": "number"
+        },
+        "w": {
+          "exclusiveMinimum": 0,
+          "title": "W",
+          "type": "number"
+        },
+        "d": {
+          "exclusiveMinimum": 0,
+          "title": "D",
+          "type": "number"
+        },
+        "area": {
+          "exclusiveMinimum": 0,
+          "title": "Area",
+          "type": "number"
+        }
+      },
+      "required": [
+        "n",
+        "f",
+        "polygon",
+        "center",
+        "x",
+        "z",
+        "w",
+        "d",
+        "area"
+      ],
+      "title": "Room",
+      "type": "object"
+    },
+    "Wall": {
+      "additionalProperties": false,
+      "properties": {
+        "h": {
+          "maximum": 6,
+          "minimum": 2,
+          "title": "H",
+          "type": "number"
+        },
+        "c": {
+          "pattern": "^#[a-fA-F0-9]{6}$",
+          "title": "C",
+          "type": "string"
+        },
+        "a": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maximum": 5000,
+              "minimum": -5000,
+              "type": "number"
+            },
+            {
+              "maximum": 5000,
+              "minimum": -5000,
+              "type": "number"
+            }
+          ],
+          "title": "A",
+          "type": "array"
+        },
+        "b": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maximum": 5000,
+              "minimum": -5000,
+              "type": "number"
+            },
+            {
+              "maximum": 5000,
+              "minimum": -5000,
+              "type": "number"
+            }
+          ],
+          "title": "B",
+          "type": "array"
+        },
+        "role": {
+          "enum": [
+            "exterior",
+            "interior"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "t": {
+          "maximum": 0.6,
+          "minimum": 0.06,
+          "title": "T",
+          "type": "number"
+        },
+        "o": {
+          "items": {
+            "$ref": "#/$defs/Opening"
+          },
+          "maxItems": 16,
+          "title": "O",
+          "type": "array"
+        }
+      },
+      "required": [
+        "h",
+        "c",
+        "a",
+        "b",
+        "role",
+        "t",
+        "o"
+      ],
+      "title": "Wall",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1,
+      "title": "Schemaversion",
+      "type": "integer"
+    },
+    "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+    },
+    "name": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    },
+    "units": {
+      "const": "m",
+      "title": "Units",
+      "type": "string"
+    },
+    "axes": {
+      "const": "x-right z-down y-up",
+      "title": "Axes",
+      "type": "string"
+    },
+    "inputUnits": {
+      "enum": [
+        "m",
+        "ft"
+      ],
+      "title": "Inputunits",
+      "type": "string"
+    },
+    "pixelsPerMetre": {
+      "maximum": 5000,
+      "minimum": 1,
+      "title": "Pixelspermetre",
+      "type": "number"
+    },
+    "width": {
+      "exclusiveMinimum": 0,
+      "title": "Width",
+      "type": "number"
+    },
+    "depth": {
+      "exclusiveMinimum": 0,
+      "title": "Depth",
+      "type": "number"
+    },
+    "ceiling": {
+      "maximum": 6,
+      "minimum": 2,
+      "title": "Ceiling",
+      "type": "number"
+    },
+    "level": {
+      "const": 0,
+      "title": "Level",
+      "type": "integer"
+    },
+    "src": {
+      "const": "review",
+      "title": "Src",
+      "type": "string"
+    },
+    "footprint": {
+      "items": {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+          {
+            "maximum": 5000,
+            "minimum": -5000,
+            "type": "number"
+          },
+          {
+            "maximum": 5000,
+            "minimum": -5000,
+            "type": "number"
+          }
+        ],
+        "type": "array"
+      },
+      "maxItems": 700,
+      "minItems": 3,
+      "title": "Footprint",
+      "type": "array"
+    },
+    "walls": {
+      "items": {
+        "$ref": "#/$defs/Wall"
+      },
+      "maxItems": 180,
+      "minItems": 3,
+      "title": "Walls",
+      "type": "array"
+    },
+    "rooms": {
+      "items": {
+        "$ref": "#/$defs/Room"
+      },
+      "maxItems": 80,
+      "minItems": 1,
+      "title": "Rooms",
+      "type": "array"
+    },
+    "furniture": {
+      "items": {
+        "$ref": "#/$defs/Piece"
+      },
+      "maxItems": 200,
+      "title": "Furniture",
+      "type": "array"
+    },
+    "light": {
+      "maximum": 1.6,
+      "minimum": 0.3,
+      "title": "Light",
+      "type": "number"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 12,
+      "title": "Warnings",
+      "type": "array"
+    },
+    "notes": {
+      "maxLength": 600,
+      "title": "Notes",
+      "type": "string"
+    },
+    "edits": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Edits"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "units",
+    "axes",
+    "inputUnits",
+    "pixelsPerMetre",
+    "width",
+    "depth",
+    "ceiling",
+    "level",
+    "src",
+    "footprint",
+    "walls",
+    "rooms",
+    "furniture",
+    "light",
+    "warnings",
+    "notes"
+  ],
+  "title": "Model",
+  "type": "object"
+}
