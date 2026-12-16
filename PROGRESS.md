@@ -19,3 +19,4 @@ VØRA 2 and interface: HTTP edition includes browser recognition and optional lo
 VØRA 3–5. Scene controls, scoped memory, compound edits and cloud version fields implemented. VØRA 6 supports an optional planner interface only. No language model configured.
 VØRA 8 predeploy. Enabled same-origin mic permission with explicit user activation. VØRA is served by FastAPI, offline standalone HTML is unchanged.
 VØRA live on existing free Render service at ce96556. No new subscriptions. User-owned public repo retained. No hosted LLM. Real account saves and microphone quality still need verification.
+Studio account form removed. Cloud access remains under Projects.

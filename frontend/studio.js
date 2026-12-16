@@ -61,32 +61,39 @@ async function listCloud(){
 async function connect(){
  config=await fetch('/settings').then(r=>r.json())
  if(config.mode!=='cloud')return
- val('drop').parentNode.insertAdjacentHTML('afterbegin',`<form id="accountBox" class="stack">
- <b>Private projects</b><input id="accountEmail" autocomplete="email" type="email" placeholder="Email" required style="width:100%">
- <input id="accountPass" autocomplete="current-password" type="password" minlength="8" maxlength="128" placeholder="Password" required style="width:100%">
- <div><button class="pri">Sign in</button> <button id="join">Create account</button></div></form>
- <div id="connected" hidden><button id="logout">Sign out</button><button id="reloadPlans">My cloud projects</button><div id="remoteList"></div>
- <label><input type="checkbox" style="width:auto" id="keepFile">Keep original in private storage</label></div>`)
+ val('cards').insertAdjacentHTML('beforebegin',`
+ <div style="margin-bottom:24px">
+ <details id="cloudAccess" style="max-width:340px">
+ <summary style="cursor:pointer;padding:10px 0">Sign in to cloud projects</summary>
+ <form id="accountBox" class="stack">
+ <input id="accountEmail" aria-label="Email" autocomplete="email" type="email" placeholder="Email" required style="width:100%">
+ <input id="accountPass" aria-label="Password" autocomplete="current-password" type="password" minlength="8" maxlength="128" placeholder="Password" required style="width:100%">
+ <div><button type="submit" style="background:#252a23;color:white">Sign in</button> <button id="join">Create account</button></div></form>
+ </details>
+ <div id="connected" hidden><button id="logout">Sign out</button><button id="reloadPlans">My cloud projects</button><div id="remoteList"></div></div>
+ <div id="cloudStatus" role="status"></div></div>`)
+ val('drop').parentNode.insertAdjacentHTML('afterbegin','<label id="keepOption" hidden><input type="checkbox" style="width:auto" id="keepFile">Keep original in private storage</label>')
+ const accountStatus=message=>{val('cloudStatus').textContent=message}
  val('accountBox').onsubmit=async e=>{
   e.preventDefault()
   const join=e.submitter===val('join')
-  status('Connecting…')
+  accountStatus('Connecting…')
   try{
    const data=await service('/auth/v1/'+(join?'signup':'token?grant_type=password'),'POST',{email:val('accountEmail').value,password:val('accountPass').value})
    val('accountPass').value=''
-   if(!data.access_token)return status('Check your email for confirmation, then sign in here.')
-   token=data.access_token;account=data.user.id;val('accountBox').hidden=true;val('connected').hidden=false
-   status('Signed in. Reviewed models save privately. Sign in again after reloading.')
+   if(!data.access_token)return accountStatus('Check your email for confirmation, then sign in here.')
+   token=data.access_token;account=data.user.id;val('cloudAccess').hidden=true;val('keepOption').hidden=false;val('connected').hidden=false
+   accountStatus('Signed in. Reviewed models save privately. Sign in again after reloading.')
    await service('/rest/v1/profiles','POST',{user_id:account},'resolution=ignore-duplicates')
    await listCloud()
-  }catch(err){status(err.message)}
+  }catch(err){accountStatus(err.message)}
  }
- val('reloadPlans').onclick=()=>listCloud().catch(e=>status(e.message))
+ val('reloadPlans').onclick=()=>listCloud().catch(e=>accountStatus(e.message))
  val('logout').onclick=async()=>{try{await service('/auth/v1/logout','POST')}finally{location.reload()}}
  const save=val('bSave'),saveLocal=save.onclick
  save.dataset.tip='Save reviewed project to cloud'
  window.volumLatest=async signal=>{
-  if(!token)throw Error('Sign in through Blueprint Studio first.')
+  if(!token)throw Error('Sign in under Projects first.')
   const list=await service('/rest/v1/projects?select=id&order=updated_at.desc&limit=1')
   if(!list.length)throw Error('No cloud projects found.')
   const {geometry:p}=await api('projects/'+list[0].id,null,'GET')
@@ -143,7 +150,7 @@ function guide(){
 }
 takeFile=async file=>{
  if(!file)return
- if(config?.mode==='cloud'&&!token)return status('Sign in before uploading your floor plan.')
+ if(config?.mode==='cloud'&&!token)return status('Sign in under Projects to analyze a floor plan, then upload it again.')
  if(file.size>10485760)return status('Maximum upload size is 10 MiB.')
  if(!/^(image\/(png|jpeg)|application\/pdf)$/.test(file.type))return status('Select PNG, JPEG or PDF.')
  const id=++revision
