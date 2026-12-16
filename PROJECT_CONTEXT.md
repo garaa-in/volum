@@ -1,0 +1,3 @@
+# VØLUM • Beyond the Blueprint
+Convert an individual residential plan into editable, walkable three-dimensional architecture. Keep the demonstration separate. The root index.html is canonical, with embedded Three.js, GSAP, ScrollTrigger and user-provided music. VOLUM.html is an ignored local copy. Current frontend includes sample and manual editing with local browser storage. Speech narration was previously removed at user request.
+Target stack is Python 3.11, FastAPI, CPU vision, versioned metric geometry, Supabase Auth/Postgres/private Storage and Render. See DEVELOPMENT_PLAN.md and PROGRESS.md for implementation status.
