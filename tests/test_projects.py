@@ -1,0 +1,18 @@
+from tests.test_upload import client
+from tests.test_geometry import drawing
+
+def test_project_routes():
+    a,b=client(),client()
+    a.get('/');b.get('/')
+    body=dict(walls=drawing([(0,0),(600,0),(600,400),(0,400)]),scale=100)
+    path='/api/projects/'
+    assert a.post(path+'validate',json=body).json()['width']==6
+    assert a.post(path+'generate',json=body).status_code==422
+    body['confirmed']=True
+    item=a.post(path+'generate',json=body).json()
+    url=path+item['id']
+    assert b.get(url).status_code==404
+    assert a.get(url).json()['geometry']==item
+    body['name']='Edited'
+    assert a.patch(url,json=body).json()['name']=='Edited'
+    assert a.post(url+'/export').json()['name']=='Edited'

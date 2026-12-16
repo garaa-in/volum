@@ -4,3 +4,4 @@ Pending 1–12. No Supabase or Render tool access yet.
 0 verified including private push bc7dad4. 1 local upload and polling verified. Job results expire in memory. 2 in progress. Supabase and Render plugins requested.
 Phase 2 local inference verified on synthetic plans. New connections visible. Awaiting explicit workspace choices. Real-world accuracy and hosting headroom pending.
 Phase 3 geometry tests passed. Overlay and rendered meshes pending. Dedicated free Supabase project created, verified empty public schema. Online edition to omit song.
+Phases 3–5 local path functional. Browser with L PNG and apartment PDF generated different polygon models and saved them. Extra review paths, animation and hosted tests remain.

@@ -5,7 +5,8 @@ from urllib.parse import urlsplit
 from uuid import uuid4, UUID
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, HTMLResponse
+from .projects import router
 from fastapi.exceptions import RequestValidationError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -15,6 +16,7 @@ ORIGIN = os.getenv('PUBLIC_ORIGIN','').rstrip('/')
 if not LOCAL and not ORIGIN.startswith('https://'):
     raise RuntimeError('Configure HTTPS PUBLIC_ORIGIN')
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+app.include_router(router)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=['localhost','127.0.0.1'] if LOCAL else [urlsplit(ORIGIN).hostname])
 sessions, jobs, rates = {}, {}, {}
 MAX = 10 * 1024 * 1024
@@ -59,7 +61,7 @@ async def access(req:Request, call_next):
 
 @app.get('/')
 async def home(req:Request):
-    response=FileResponse(ROOT/'index.html')
+    response=HTMLResponse((ROOT/'index.html').read_text('utf8').replace('</body>', '<script src="/studio.js"></script></body>'))
     if LOCAL:
         now=time.monotonic()
         for key in list(sessions):
@@ -133,3 +135,7 @@ async def status(job_id:UUID,req:Request):
     j=jobs.get(str(job_id))
     if not j or j['owner']!=req.state.owner:raise HTTPException(404,'Job unavailable')
     return {k:v for k,v in j.items() if k in ('stage','result','detail')}
+
+@app.get('/studio.js')
+def studio_js():
+    return FileResponse(ROOT/'frontend/studio.js',media_type='text/javascript')

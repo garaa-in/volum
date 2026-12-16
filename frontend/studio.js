@@ -1,0 +1,244 @@
+'use strict';
+(()=>{
+const val=id=>document.getElementById(id)
+let token='',account='',revision=0,original,scan=null,selected=-1,tool='select',anchor=null,drag=null,preview=null,names=[],known=[]
+const cm=()=>val('unit').value==='ft'?.3048:1
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])
+const api=async(url,data,method='POST')=>{
+ const file=data instanceof File
+ const res=await fetch('/api/'+url,{method,headers:{...(token?{Authorization:'Bearer '+token}:{}),...(data?{'Content-Type':file?data.type:'application/json'}:{})},body:data?(file?data:JSON.stringify(data)):undefined})
+ const body=await res.json()
+ if(!res.ok)throw Error(typeof body.detail==='string'?body.detail:'Could not complete this request.')
+ return body
+}
+const status=s=>{val('analysisStatus').textContent=s}
+val('file').accept='image/png,image/jpeg,application/pdf'
+$('#drop small').textContent='PNG / JPEG / single-page PDF · Paste an image'
+$('#handoff p').textContent='Upload a residential floor plan, review the detected walls and explore your model.'
+val('drop').parentNode.insertAdjacentHTML('afterbegin','<p role="status" id="analysisStatus" style="white-space:pre-line;margin:0"></p>')
+bp.insertAdjacentHTML('afterend',`
+<div id="review" hidden>
+<div class="row" id="reviewTools"><button data-tool="select">Select / move</button><button data-tool="wall">Add wall</button><button data-tool="d">Door</button><button data-tool="w">Window</button><button data-tool="scale">Calibrate</button><button id="removeWall">Remove wall</button></div>
+<div class="row"><label>Known distance <input id="distance" type="number" min=".01" step="any" placeholder="Length"></label><select id="unit" aria-label="Distance unit"><option>m</option><option>ft</option></select><button id="spanX">Use as full width</button><button id="spanY">Use as full depth</button></div>
+<p id="calibration"></p><div id="wallDetails"></div>
+<button id="checkPlan">Review rooms</button> <button id="compare">Save comparison PNG</button>
+</div>`)
+const style=document.createElement('style')
+style.textContent='#review .row{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px;margin:8px 0}#review button.on{background:#263227;color:white}#review input{width:96px}#review p,#analysisStatus,#morePlan{font-size:13px;line-height:1.55}#morePlan label,#rooms label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}#morePlan textarea{width:100%;padding:8px}#review[hidden],#morePlan[hidden]{display:none}#rooms input{width:145px}#reviewTools button{font-size:13px}#bp{touch-action:none}'
+document.head.append(style)
+val('gen').insertAdjacentHTML('beforebegin',`<div id="morePlan" hidden><label>Project <input id="planName" maxlength="80" value="My home"></label>
+<details open><summary>Single floor · metric defaults</summary>
+<label>Ceiling height (m)<input type="number" id="ceil" step=".1" value="2.8"></label>
+<label>Door height (m)<input type="number" id="dh" step=".1" value="2.1"></label>
+<label>Window height (m)<input type="number" id="wh" step=".1" value="1.2"></label>
+<label>Window sill (m)<input type="number" id="sill" step=".1" value=".9"></label>
+<label>Flooring<select id="floorFinish">${Object.keys(FLOORS).map(k=>'<option>'+k+'</option>').join('')}</select></label>
+<label>Suggest furniture by room<input type="checkbox" id="furnish"></label>
+<textarea id="notes" maxlength="600" placeholder="Interior preferences and project notes (saved as text)"></textarea></details>
+<label><input id="confirmPlan" type="checkbox" style="width:auto">I checked the scale, walls, rooms and openings.</label></div>`)
+const oldSource=source,oldDraw=drawBP,oldGenerate=val('gen').onclick
+function reset(){
+ revision++;scan=preview=anchor=drag=null;known=[];names=[];selected=-1;original=null
+ val('morePlan').hidden=val('review').hidden=false
+ val('trace').hidden=val('undoTr').hidden=true
+ val('confirmPlan').checked=false;val('wallDetails').replaceChildren()
+ val('ss').min='1';val('ss').max='5000';val('ss').step='any';val('ss').value=''
+ val('calibration').textContent='Scale required. Enter a known length and choose Calibrate or a full dimension.'
+ val('gen').disabled=true
+}
+source=(img,sample=false)=>{
+ revision++;scan=preview=original=null;val('review').hidden=val('morePlan').hidden=true
+ val('trace').hidden=val('undoTr').hidden=false;val('gen').disabled=false
+ if(!+val('ss').value)val('ss').value=50
+ status('');oldSource(img,sample)
+}
+function invalidate(){preview=null;val('confirmPlan').checked=false;val('gen').disabled=true;drawBP()}
+function mode(t){
+ tool=t;anchor=null
+ for(const b of $$('#reviewTools [data-tool]'))b.classList.toggle('on',b.dataset.tool===tool)
+ drawBP()
+}
+function guide(){
+ val('bpHelp').textContent=({select:'Select a wall. Drag its endpoints to adjust connected lines. Drag empty space to pan.',wall:'Click two endpoints. Nearby corners snap together.',scale:'Enter the distance, then click both ends of the known length.',d:'Select the wall at the centre of the doorway. Adjust width below.',w:'Select the wall at the centre of the window. Adjust width below.'})[tool]+'   Olive walls · amber doors · blue windows.'
+}
+takeFile=async file=>{
+ if(!file)return
+ if(file.size>10485760)return status('Maximum upload size is 10 MiB.')
+ if(!/^(image\/(png|jpeg)|application\/pdf)$/.test(file.type))return status('Select PNG, JPEG or PDF.')
+ const id=++revision
+ val('gen').disabled=true
+ status('Uploading…')
+ try{
+  const {job_id}=await api('blueprints/analyze',file)
+  let job
+  do{
+   await new Promise(r=>setTimeout(r,500))
+   if(id!==revision)return
+   job=await api('jobs/'+job_id,null,'GET')
+   if(id!==revision)return
+   if(job.stage==='failed')throw Error(job.detail)
+   status('Plan · '+job.stage)
+  }while(job.stage!=='review')
+  const img=new Image();img.src=job.result.image;await img.decode()
+  if(id!==revision)return
+  reset();scan=job.result;original=file
+  Object.assign(S,{img,tr:[],pend:null,trace:false,src:'review'})
+  offset=[0,0];zoom=1
+  const k=scan.k=Math.min(bp.width/img.width,bp.height/img.height)
+  S.tr=scan.walls.map(w=>({a:w.a.map(x=>x*k),b:w.b.map(x=>x*k),o:w.o.map(o=>({...o,p:o.p*k,w:o.w*k}))}))
+  val('planName').value=file.name.replace(/\.[^.]+$/,'').slice(0,80)||'My home'
+  val('notes').value=''
+  status([scan.engine+' · '+S.tr.length+' wall proposals',...scan.warnings,scan.text.length?'Read from plan · '+scan.text.map(r=>r.text).join(', '):''].join('\n'))
+  mode('select')
+ }catch(e){status(e.message);val('gen').disabled=!!scan&&!preview}
+}
+document.addEventListener('paste',e=>{
+ if(!val('v-studio').classList.contains('on'))return
+ const file=[...e.clipboardData.files].find(x=>x.type.startsWith('image/'))
+ if(file){e.preventDefault();takeFile(file)}
+})
+function stroke(ctx,a,b,color,width){
+ ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.lineWidth=width/zoom;ctx.strokeStyle=color;ctx.stroke()
+}
+function paint(c){
+ if(preview)preview.rooms.forEach((r,i)=>{
+  const m=+val('ss').value
+  c.beginPath();r.polygon.forEach(([x,y])=>c.lineTo(x*m,y*m));c.closePath()
+  c.fillStyle='rgba(163,173,145,.25)';c.fill();c.fillStyle='#171917';c.font='bold 15px Arial'
+  c.fillText(String(i+1),r.center[0]*m,r.center[1]*m)
+ })
+ S.tr.forEach(({a,b,o},i)=>{
+  stroke(c,a,b,i===selected?'#161914':'#738449',4)
+  const length=dist(a,b)||1,at=t=>a.map((v,j)=>v+(b[j]-v)*t/length)
+  for(const g of o)stroke(c,at(g.p-g.w/2),at(g.p+g.w/2),g.k==='d'?'#bc6c25':'#4271ac',7)
+  if(i===selected)for(const pt of [a,b]){c.beginPath();c.arc(...pt,7/zoom,0,7);c.fillStyle='#171917';c.fill()}
+ })
+ if(anchor){c.beginPath();c.arc(...anchor,6/zoom,0,7);c.fillStyle='#be772e';c.fill()}
+}
+drawBP=()=>{
+ if(!scan)return oldDraw()
+ const c=bp.getContext('2d'),k=scan.k
+ c.fillStyle='#fff';c.fillRect(0,0,900,560)
+ c.save();c.translate(...offset);c.scale(zoom,zoom);c.globalAlpha=.7;c.drawImage(S.img,0,0,S.img.width*k,S.img.height*k);c.globalAlpha=1;paint(c);c.restore()
+ val('srcTag').textContent='Residential plan · review'
+ val('trace').hidden=val('undoTr').hidden=true
+ guide()
+ if(!preview)val('rooms').textContent='Calibrate, correct the plan and select Review rooms.'
+}
+function wallDetails(){
+ let w=S.tr[selected];const out=val('wallDetails');out.replaceChildren()
+ if(!w)return
+ const m=+val('ss').value
+ out.textContent='Wall '+(selected+1)+' · '+(m?r2(dist(w.a,w.b)/m)+' m':r2(dist(w.a,w.b))+' px')
+ w.o.forEach((o,i)=>{
+  const line=document.createElement('div');line.className='row'
+  line.innerHTML='<select aria-label="Opening"><option value="d">Door</option><option value="w">Window</option></select><label>Width <input type="number" step="any"></label><label>Centre <input type="number" step="any"></label><button>Remove</button>'
+  const sel=line.querySelector('select');sel.value=o.k;sel.onchange=()=>{o.k=sel.value;o.source='manual';invalidate()}
+  line.querySelectorAll('input').forEach((el,j)=>{const key=j?'p':'w';el.value=(o[key]/(m||1)).toFixed(3);el.onchange=()=>{o[key]=+el.value*(m||1);o.source='manual';invalidate()}})
+  line.querySelector('button').onclick=()=>{w.o.splice(i,1);wallDetails();invalidate()}
+  line.append(document.createTextNode((m?'m':'px')+' · '+o.source))
+  out.append(line)
+ })
+}
+function scale(px){
+ const length=+val('distance').value*cm()
+ if(!length||length<0||!(px/length>=1&&px/length<=5000))return toast('Enter a valid known distance first.')
+ val('ss').value=(px/length).toFixed(6);calibrated()
+}
+function calibrated(){
+ val('calibration').textContent='User scale · '+r2(+val('ss').value)+' preview pixels per metre'
+ wallDetails();invalidate()
+}
+val('ss').oninput=()=>scan?calibrated():drawBP()
+for(const [i,id] of ['spanX','spanY'].entries())val(id).onclick=()=>{
+ const coords=S.tr.flatMap(w=>[w.a[i],w.b[i]]);scale(Math.max(...coords)-Math.min(...coords))
+}
+for(const b of $$('#reviewTools [data-tool]'))b.onclick=()=>mode(b.dataset.tool)
+val('removeWall').onclick=()=>{if(selected<0)return;S.tr.splice(selected,1);selected=-1;wallDetails();invalidate()}
+const at=e=>pixel(e).map((x,i)=>(x-offset[i])/zoom)
+const near=(p,w)=>{
+ const l=dist(w.a,w.b)||1
+ const f=Math.min(1,Math.max(0,w.a.reduce((s,x,i)=>s+(p[i]-x)*(w.b[i]-x),0)/(l*l)))
+ return {q:w.a.map((x,i)=>x+(w.b[i]-x)*f),p:f*l}
+}
+function snapPoint(p){
+ const ends=S.tr.flatMap(w=>[w.a,w.b]).find(q=>dist(q,p)<11/zoom)
+ if(ends)return [...ends]
+ const w=S.tr.find(w=>dist(p,near(p,w).q)<8/zoom)
+ return w?near(p,w).q:p
+}
+bp.addEventListener('pointerdown',e=>{
+ if(!scan||tool!=='select')return
+ const p=at(e),q=S.tr.flatMap(w=>[w.a,w.b]).find(x=>dist(x,p)<11/zoom)
+ if(q){drag={q,points:S.tr.flatMap(w=>[w.a,w.b]).filter(v=>dist(v,q)<.01),start:p};bp.setPointerCapture(e.pointerId)}
+})
+bp.addEventListener('pointermove',e=>{
+ if(!scan||!drag)return
+ e.stopImmediatePropagation()
+ const q=at(e)
+ if(!drag.moved&&dist(q,drag.start)<4/zoom)return
+ drag.moved=true;panned=true
+ const dest=S.tr.flatMap(w=>[w.a,w.b]).find(v=>!drag.points.includes(v)&&dist(q,v)<11/zoom)||q
+ for(const p of drag.points)p.splice(0,2,...dest)
+ invalidate()
+},true)
+for(const ev of ['pointerup','pointercancel'])bp.addEventListener(ev,()=>{drag=null})
+bp.addEventListener('click',e=>{
+ if(!scan||panned)return
+ const p=at(e)
+ if(tool==='wall'||tool==='scale'){
+  const q=tool==='wall'?snapPoint(p):p
+  if(!anchor){anchor=q;drawBP();return}
+  if(tool==='scale'){scale(dist(q,anchor));mode('select')}
+  else if(dist(anchor,q)>2){S.tr.push({a:anchor,b:q,o:[]});selected=S.tr.length-1;anchor=null;invalidate();wallDetails()}
+  return
+ }
+ selected=S.tr.findIndex(w=>dist(near(p,w).q,p)<12/zoom)
+ if(selected>=0&&['d','w'].includes(tool)){
+  const w=S.tr[selected]
+  w.o.push({k:tool,p:near(p,w).p,w:(+val('ss').value||40)*(tool==='d'?.9:1.2),source:'manual'})
+  invalidate();mode('select')
+ }
+ wallDetails();drawBP()
+})
+const plan=()=>({name:val('planName').value,walls:S.tr,scale:+val('ss').value,height:+val('sh').value,thickness:+val('st').value,
+ ceiling:+val('ceil').value,door:+val('dh').value,window:+val('wh').value,sill:+val('sill').value,floor:val('floorFinish').value,
+ notes:val('notes').value,furnish:val('furnish').checked,units:val('unit').value,names,warnings:scan.warnings,confirmed:val('confirmPlan').checked})
+for(const id of ['sh','st','ceil','dh','wh','sill'])val(id).addEventListener('input',()=>{if(scan)invalidate()})
+val('checkPlan').onclick=async()=>{
+ if(!+val('ss').value)return toast('Calibrate a known distance first.')
+ try{
+  const payload=plan(),id=revision
+  const result=await api('projects/validate',payload)
+  if(id!==revision||JSON.stringify(payload)!==JSON.stringify(plan()))return
+  preview=result;val('gen').disabled=false
+  val('rooms').replaceChildren()
+  val('rooms').textContent=r2(preview.width)+' × '+r2(preview.depth)+' m · centre lines'
+  preview.rooms.forEach((r,i)=>{
+   const label=document.createElement('label'),input=document.createElement('input')
+   const text=scan.text.find(t=>/^[a-z ]+$/i.test(t.text)&&inRoom(r,...t.at.map(n=>n*scan.k/payload.scale)))
+   input.value=names[i]||text?.text||r.n;input.maxLength=48;names[i]=input.value
+   input.oninput=()=>{names[i]=input.value;val('confirmPlan').checked=false}
+   label.textContent=(i+1)+' · '+r.area.toFixed(2)+' m²';label.append(input);val('rooms').append(label)
+  })
+  drawBP();toast('Check room names and confirm the layout below.')
+ }catch(e){toast(e.message);val('calibration').textContent=e.message}
+}
+val('gen').onclick=async()=>{
+ if(!scan)return oldGenerate()
+ if(!preview||!val('confirmPlan').checked)return toast('Review and confirm the layout first.')
+ val('gen').disabled=true
+ try{
+  const id=revision,p=await api('projects/generate',plan())
+  if(id!==revision)return
+  p.cost=clone(SAMPLE.cost);PM.put(p);loadProject(p,true);go('work');toast('Generated from your reviewed floor plan.')
+ }catch(e){toast(e.message)}finally{val('gen').disabled=!preview}
+}
+val('compare').onclick=()=>{
+ const c=document.createElement('canvas');c.width=1800;c.height=560
+ const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,1800,560)
+ const z=zoom;zoom=1
+ for(let i=0;i<2;i++){g.drawImage(S.img,0,0,S.img.width*scan.k,S.img.height*scan.k);if(i)paint(g);g.translate(900,0)}
+ zoom=z;c.toBlob(blob=>dl('review.png',blob,'image/png'))
+}
+})();
