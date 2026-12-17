@@ -11,3 +11,4 @@ Deploy the verified main release on the existing Render service and run the clou
 
 GENESIS release verified. First next task is to add off-centre and partially occluded view fixtures to tests/genesis_browser.py and test feature alignment in frontend/genesis/kernel.js. Use node tests/kernel.mjs and the local server workflow in TEST_REPORT.md. Current fusion requires centred profiles. Keep test-plans/ untracked and keep the music out of hosted builds.
 Check sample previews on Render after manual deployment.
+Sample preview verification complete. Resume geometry fixtures when requested.
