@@ -42,3 +42,4 @@ townhouse-1.pdf | 6 | 6 | 9 | 6 | 3 | 18
 townhouse-2.pdf | 6 | 6 | 9 | 7 | 1 | 14
 penthouse-0.pdf | 10 | 10 | 17 | 10 | 7 | 11
 7 pytest tests, registry and local Chrome assistant passed. Gallery converted all sheets. Stack test initially targeted penthouse then read hidden text. Corrected test passed townhouse stack, switch and bed upstairs. Synthetic audio originally transcribed at table. Narrow parser fix passed local Whisper on generated PNG (8s). No real mic or installed language model tested.
+Render ce79924 Chrome tests/gallery.py first apartment 14 m eight rooms, tests/guest_flow.py PNG, JPEG drop, PDF and paste all generated reviewed models with neural segmentation. Vora furniture, chair set, roof, paint, ordinal, undo and walk passed on generated PNG. tests/voice_events.py local and live passed stub transcript deduplication, invalid signature recovery and width checks at 390/768. Physical microphone, on-device LLM and cloud account round-trip not tested.

@@ -43,3 +43,4 @@ data/
 supabase/.temp/
 dist/
 .cache/
+/VOLUM-residential-samples.zip

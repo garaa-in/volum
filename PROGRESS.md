@@ -25,3 +25,4 @@ Guest sessions allow processing without signup. Private cloud storage still requ
 Live PDF hit 512 MiB OOM. External tensors, reduced OCR, memory tuning and Studio reset. Owner authorized public pushes to garaa-in/volum.
 Numbered rooms need naming. Added naming, chair sets, roof finish, semantic lists, verified scrolling and scene checks in frontend/vora*.js.
 Added sample gallery, page selection, three-level session stack, optional browser planner, Vora controls and cloud edit fields. See README and tests. No automatic staircase, pool, balcony semantics or cross-level walking.
+ce79924 is live and verified. Samples zip saved locally. Guest session expires after restart or two hours. No paid services. Outstanding: installed model testing, full UI coverage, stair navigation, combined floor export, roof styles and robust semantic detection.
