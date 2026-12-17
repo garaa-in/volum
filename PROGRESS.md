@@ -29,3 +29,4 @@ ce79924 is live and verified. Samples zip saved locally. Guest session expires a
 Bungalow upload repair. Studio now offers explicit printed width acceptance, guides review before confirmation, preserves errors and renews expired guest validation/generation once. Vora uses the relevant message.
 950fa51 live on Render. Guest bungalow generation verified in Edge.
 Backup codex/pre-genesis-2e0224a. GENESIS SVG, DXF, raster outline and dimensional analysis use guest worker. Runtime Manifold 4 WASM bundled with license.
+GENESIS workstation and hosted hero active. 12 original vector samples plus dedicated architecture library. Offline HTML untouched.

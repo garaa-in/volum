@@ -1,0 +1,51 @@
+<section class="view" id="v-genesis" aria-label="GENESIS workspace">
+<div id="gx">
+ <aside id="gSource">
+  <h2>GENESIS</h2><p class="gsub">Drawing to solid</p>
+  <button id="gPick">＋ Upload drawing</button><input type="file" id="gFile" hidden multiple accept=".svg,.dxf,.pdf,image/png,image/jpeg,image/webp">
+  <p>Drop or paste a drawing. Choose up to four files for aligned views. PNG, JPEG, WebP, PDF, SVG or ASCII DXF.</p>
+  <div class="grow"><label>PDF page<input id="gPage" value="1" type="number" min="1" max="20"></label><button id="gCapture">Camera</button></div>
+  <input type="file" id="gCamera" hidden accept="image/*" capture="environment">
+  <div id="gViews"></div>
+  <label>Engine<select id="gEngine"><option value="auto">Auto</option><option value="solid">Parametric solid</option><option value="sketch">Sketch approximation</option><option value="architecture">Architecture</option></select></label>
+  <button id="gHouse">Open Blueprint Studio ↗</button>
+  <details open><summary>Example drawings</summary><div id="gLibrary"></div></details>
+ </aside>
+ <div id="gMain">
+  <div class="grow gbar"><button id="gUndo" title="Undo">↶ Undo</button><button id="gRedo">↷ Redo</button><button id="gReset">Reset</button><button id="gFit">Fit</button><button id="gFull">Fullscreen</button></div>
+  <div id="gViewport">
+   <div id="gEmpty"><svg viewBox="0 0 240 150" fill="none" stroke="currentColor"><path d="M16 96L120 35L224 96L120 145Z M55 72V37L120 1L185 37V72L120 110Z M55 37L120 73L185 37 M120 73V110"/><path stroke-dasharray="3 4" d="M55 72L120 35L185 72 M120 1V35 M120 110V145 M16 96H224"/></svg><h3>Start with an outline.</h3><p>Upload a drawing or open an example.</p></div>
+   <svg id="gDraft" aria-label="Extracted contours" hidden></svg><canvas id="gCanvas" hidden></canvas>
+   <div id="gScale"></div>
+  </div>
+  <div id="gTools" hidden>
+   <select id="gView" aria-label="Camera"><option>Isometric</option><option>Front</option><option>Top</option><option>Right</option><option>Rear</option><option>Bottom</option><option>Left</option></select>
+   <button id="gCameraMode">Ortho</button><button id="gWire">Wire</button><button id="gSection">Section</button><button id="gExplode">Explode</button><button id="gSolo">Isolate</button><button id="gMeasure">Measure</button>
+   <input id="gCut" type="range" min="0" max="100" value="50" aria-label="Section plane" hidden>
+  </div>
+  <div id="gStatus" role="status">Drawings stay separate from architectural projects.</div>
+ </div>
+ <aside id="gOptions">
+  <div class="gsub">01 / Interpretation</div>
+  <p id="gInfo">Dimensions require review. Single views can describe more than one solid.</p>
+  <div id="gEdit" hidden>
+   <div class="grow"><button id="gOriginal">Contours</button><button id="gRemove">Remove part</button></div>
+   <div id="gTree"></div>
+   <label>Construction<select id="gOp"></select></label>
+   <div id="gFields"></div>
+   <details id="gMore"><summary>Placement & machining</summary>
+    <div id="gTransforms"></div>
+    <label>Corner treatment<select id="gRound"><option value="round">Round</option><option value="bevel">Bevel</option></select></label>
+    <label>Combine<select id="gBool"><option value="assembly">Assembly</option><option value="union">Union</option><option value="subtract">First minus rest</option><option value="intersect">Intersection</option></select></label>
+   </details>
+   <label>Material<select id="gMat"><option>Aluminium</option><option>Graphite</option><option>Porcelain</option><option>Brass</option><option>Oak</option><option>Lavender</option></select></label>
+   <label>Opacity<input id="gAlpha" type="range" min=".1" max="1" step=".05" value="1"></label>
+   <button id="gBuild">Generate 3D ↗</button>
+   <div id="gResults" hidden><details open><summary>02 / Validation</summary><div id="gReport"></div></details>
+   <div class="grow"><select id="gFormat" aria-label="Format"></select><button id="gExport">Export ↗</button></div>
+   <button id="gDrawing">Technical drawing ↗</button></div>
+  </div>
+ </aside>
+</div>
+<dialog id="gSheet"><button id="gClose">Close ×</button><div></div></dialog>
+</section>

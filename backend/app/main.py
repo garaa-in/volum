@@ -86,7 +86,10 @@ def bundle():
         html=html.replace('localStorage.', 'volumSession.')
         html=html.replace('<body>', '<body><script>const volumSession={m:new Map(),setItem(k,v){this.m.set(k,v)},getItem(k){return this.m.get(k)},removeItem(k){this.m.delete(k)}}</script>',1)
         html=html.replace('<head>', '<head><meta name="cloud" content="enabled">',1)
-    return html.replace('</body>', '<script src="/studio.js"></script><script src="/build.js"></script><script src="/GLTFExporter.js"></script><script src="/exports.js"></script><script src="/vora.js"></script></body>')
+    html=html.replace('</head>', '<link rel="icon" href="data:,"><link href="/genesis/genesis.css" rel="stylesheet"></head>')
+    html=html.replace('<nav id="nav">','<nav id="nav"><button data-v="genesis">Genesis</button>')
+    html=html.replace('</body>',(ROOT/'frontend/genesis/page.html').read_text('utf8')+'</body>')
+    return html.replace('</body>', '<script src="/studio.js"></script><script src="/build.js"></script><script src="/GLTFExporter.js"></script><script src="/exports.js"></script><script src="/vora.js"></script><script src="/genesis/exports.js"></script><script src="/genesis/app.js"></script><script src="/genesis/hero.js"></script></body>')
 
 SITE=bundle()
 
@@ -198,6 +201,8 @@ async def status(job_id:UUID,req:Request):
     expire()
     j=jobs.get(str(job_id))
     if not j or j['owner']!=req.state.owner:raise HTTPException(404,'Job unavailable')
+    if j['running'] and j['stage'] in ('review','failed'):
+        return {'stage':'finalizing'}
     return {k:v for k,v in j.items() if k in ('stage','result','detail')}
 
 SHEETS=ROOT/'frontend/sheets'
@@ -212,7 +217,7 @@ def sheet(name:str):
 
 @app.get('/genesis/{asset}')
 def genesis_asset(asset:str):
-    if asset not in ('kernel.js','manifold.js','manifold.wasm','app.js','genesis.css','samples.json','exports.js'):
+    if asset not in ('kernel.js','manifold.js','manifold.wasm','app.js','genesis.css','samples.json','exports.js','hero.js'):
         raise HTTPException(404,'Unknown resource')
     return FileResponse(ROOT/'frontend/genesis'/asset,media_type={'.wasm':'application/wasm','.js':'application/javascript','.css':'text/css','.json':'application/json'}[Path(asset).suffix])
 

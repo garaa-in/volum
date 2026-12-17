@@ -31,6 +31,10 @@
  const studio=()=>nav('work')
  const stop=()=>{running?.abort();keys.clear();inertia.x=inertia.z=0;window.endBuild?.();window.scrollTo({top:scrollY,behavior:'instant'})}
  function parse(s){
+  if(page()==='genesis'&&Vora.geometryIntent){
+   const tool=Vora.geometryIntent(s)
+   if(tool)return tool
+  }
   for(const [re,fn] of rules){
    const m=s.match(re)
    if(m){const result=fn(m,s);if(result)return result}
@@ -101,10 +105,10 @@
  }
  const Vora=window.Vora={get busy(){return !!running},execute,stop,register,rule,number,one,fail,studio,nav,page,memory,compact,emit,history:false,
   clearHistory:()=>memories.forEach(m=>m.log=[]),listen:fn=>listeners.add(fn),setPlanner:p=>{provider=p},metrics:{}}
- const pages={home:'home',homepage:'home','blueprint studio':'studio','blueprint upload section':'studio','blueprint upload':'studio',studio:'work',workspace:'work',projects:'proj','my saved projects':'proj',intelligence:'intel','my project':'work'}
+ const pages={genesis:'genesis',home:'home',homepage:'home','blueprint studio':'studio','blueprint upload section':'studio','blueprint upload':'studio',studio:'work',workspace:'work',projects:'proj','my saved projects':'proj',intelligence:'intel','my project':'work'}
  rule(/^(?:open|show|return to|go to|take me to) (?:the )?(.+)$/,m=>Object.hasOwn(pages,m[1])?['navigate.page',pages[m[1]]]:null)
  rule(/^go back$/,()=>['navigate.page','back'])
- register('navigate.page',one(...Object.values(pages),'back'),v=>{nav(v==='back'?previous:v);return page()==='work'?P.name+' open.':'Opened '+({home:'overview',studio:'Blueprint Studio',proj:'projects',intel:'intelligence'})[page()]+'.'})
+ register('navigate.page',one(...Object.values(pages),'back'),v=>{nav(v==='back'?previous:v);return page()==='work'?P.name+' open.':'Opened '+({genesis:'GENESIS',home:'overview',studio:'Blueprint Studio',proj:'projects',intel:'intelligence'})[page()]+'.'})
  rule(/^(?:scroll|go) (?:to (?:the )?)?(up|down|top|bottom)( a little| slightly)?$/,m=>['ui.scroll',m[1]+(m[2]?' small':'')])
  register('ui.scroll',one('up','down','up small','down small','top','bottom','keep'),async(v,signal)=>{
   const dialog=document.querySelector?.('dialog[open], [aria-modal=true]:not([hidden]),.side.open')

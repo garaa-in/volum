@@ -6,3 +6,4 @@ Next run python -X utf8 tests/guest_flow.py against local server on port 8916 wi
 Verify deployment with $env:VOLUM_TEST_URL="https://volum-residential.onrender.com"; python -X utf8 tests/bungalow.py . The original user screenshot upload is unavailable, use the same bungalow-1 plan.
 Guest bungalow regression complete. For future reports capture the visible validation message and rerun python -X utf8 tests/bungalow.py with VOLUM_TEST_URL set to the site.
 Implement client kernel and review workspace in frontend/genesis, test multiview and exports.
+Finish mobile placement, training baseline, security and production smoke. Recheck deployment and all profile operations.
