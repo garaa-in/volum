@@ -35,3 +35,5 @@ tqdm==4.70.2
 typing-inspection==0.4.5
 typing_extensions==4.16.0
 uvicorn==0.58.0
+defusedxml==0.7.1
+svg.path==7.1

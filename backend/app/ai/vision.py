@@ -93,12 +93,12 @@ def vectorize(mask,pred):
     if len(walls)>180:return [],['Too many lines. Crop to one floor or trace manually.']
     return walls,warnings
 
-def read_text(rgb):
+def read_text(rgb,technical=False):
     from rapidocr_onnxruntime import RapidOCR
     reader=RapidOCR(intra_op_num_threads=1,inter_op_num_threads=1,max_side_len=800,rec_batch_num=2)
     rows,_=reader(cv.cvtColor(rgb,cv.COLOR_RGB2BGR),use_cls=False)
     return [dict(text=str(t)[:60],at=np.mean(box,axis=0).round(1).tolist()) for box,t,_ in (rows or [])[:80]
-            if re.search(r'[0-9]|kitchen|bed|liv|room|hall|bath|dining|study|office',t,re.I)]
+            if technical or re.search(r'[0-9]|kitchen|bed|liv|room|hall|bath|dining|study|office',t,re.I)]
 
 def analyze(im,emit):
     emit('normalizing')

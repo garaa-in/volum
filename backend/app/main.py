@@ -70,6 +70,8 @@ async def access(req:Request, call_next):
     if not LOCAL:
         from .cloud import URL
         res.headers['Content-Security-Policy']=f"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' {URL}; media-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+        if req.url.path=='/genesis/kernel.js':
+            res.headers['Content-Security-Policy']="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'"
         res.headers['Permissions-Policy']='camera=(), microphone=(self), geolocation=()'
     return res
 
@@ -129,13 +131,13 @@ def expire():
     for key,row in list(jobs.items()):
         if time.monotonic()-row['created']>900:jobs.pop(key,None)
 
-async def process(row,data,key,token,page):
+async def process(row,data,key,token,page,engine,fmt):
     if token:
         from .cloud import record
         await record(token,key,'received')
     proc=None
     try:
-        proc=await asyncio.create_subprocess_exec(sys.executable,'-m','backend.app.worker',str(page),cwd=ROOT,
+        proc=await asyncio.create_subprocess_exec(sys.executable,'-m','backend.app.worker',str(page),engine,fmt,cwd=ROOT,
             stdin=asyncio.subprocess.PIPE,stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.DEVNULL,
             env={**{k:v for k,v in os.environ.items() if k.upper() in ('SYSTEMROOT','PATH','TEMP','TMP','WINDIR','LANG','LOCALAPPDATA','LD_LIBRARY_PATH')},'OPENBLAS_NUM_THREADS':'1','OMP_NUM_THREADS':'1','MALLOC_ARENA_MAX':'2','MALLOC_TRIM_THRESHOLD_':'65536','MALLOC_MMAP_THRESHOLD_':'131072'},
             limit=8*1024*1024)
@@ -162,14 +164,19 @@ async def process(row,data,key,token,page):
 
 tasks=set()
 @app.post('/api/blueprints/analyze',status_code=202)
-async def analyze(req:Request,page:int=1):
+async def analyze(req:Request,page:int=1,engine:Literal['architecture','genesis']='architecture'):
     if not 1<=page<=20:raise HTTPException(422,'Select page 1 to 20.')
     expire()
     if any(j['running'] for j in jobs.values()):raise HTTPException(429,'Another plan is processing. Retry shortly.')
     data=await req.body()
     fmt='image/png' if data.startswith(b'\x89PNG\r\n\x1a\n') else 'image/jpeg' if data.startswith(b'\xff\xd8\xff') else 'application/pdf' if data.startswith(b'%PDF-') else None
+    if data[:4]==b'RIFF' and data[8:12]==b'WEBP':fmt='image/webp'
+    if engine=='genesis' and len(data)<=512000:
+        start=data[:2048].lstrip()
+        if start.startswith((b'<svg',b'<?xml',b'\xef\xbb\xbf<')):fmt='image/svg+xml'
+        elif start.startswith((b'0',b'999')) and b'SECTION' in start:fmt='application/dxf'
     if not fmt or req.headers.get('content-type','').split(';')[0]!=fmt:
-        raise HTTPException(415,'Select a PNG, JPEG or PDF with a matching file format.')
+        raise HTTPException(415,'Use a supported drawing with a matching file format.')
     if any(j['running'] for j in jobs.values()):
         raise HTTPException(429,'Another plan is processing. Retry shortly.')
     if len(jobs)>=(8 if LOCAL else 3):jobs.pop(next(iter(jobs)))
@@ -181,7 +188,7 @@ async def analyze(req:Request,page:int=1):
         recent.append(now)
     key=str(uuid4())
     jobs[key]=dict(owner=req.state.owner,created=time.monotonic(),stage='received',running=True)
-    task=asyncio.create_task(process(jobs[key],data,key,getattr(req.state,'token',None),page))
+    task=asyncio.create_task(process(jobs[key],data,key,getattr(req.state,'token',None),page,engine,fmt.split('/')[-1].split('+')[0]))
     tasks.add(task)
     task.add_done_callback(tasks.discard)
     return {'job_id':key}
@@ -202,6 +209,12 @@ def sheet(name:str):
     if name=='index.json':return catalog
     if name not in allowed_sheets:raise HTTPException(404,'Unknown sheet')
     return FileResponse(SHEETS/name)
+
+@app.get('/genesis/{asset}')
+def genesis_asset(asset:str):
+    if asset not in ('kernel.js','manifold.js','manifold.wasm','app.js','genesis.css','samples.json','exports.js'):
+        raise HTTPException(404,'Unknown resource')
+    return FileResponse(ROOT/'frontend/genesis'/asset,media_type={'.wasm':'application/wasm','.js':'application/javascript','.css':'text/css','.json':'application/json'}[Path(asset).suffix])
 
 @app.get('/studio.js')
 def studio_js():

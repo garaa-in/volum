@@ -19,8 +19,8 @@ const api=async(url,data,method='POST',renew=true)=>{
 }
 const status=s=>{val('analysisStatus').textContent=s}
 val('drop').after(Object.assign(document.createElement('div'),{innerHTML:'<label>PDF page <input id="sheetPage" type="number" min="1" max="20" value="1"></label> · one floor per upload'}))
-val('file').accept='image/png,image/jpeg,application/pdf'
-$('#drop small').textContent='PNG / JPEG / PDF · Paste an image'
+val('file').accept='image/png,image/jpeg,image/webp,application/pdf'
+$('#drop small').textContent='PNG / JPEG / WebP / PDF · Paste an image'
 $('#handoff p').textContent='Upload a residential floor plan, review the detected walls and explore your model.'
 val('drop').parentNode.insertAdjacentHTML('afterbegin','<p role="status" id="analysisStatus" style="white-space:pre-line;margin:0"></p>')
 bp.insertAdjacentHTML('afterend',`
@@ -230,7 +230,7 @@ takeFile=async file=>{
  if(!file)return
 
  if(file.size>10485760)return status('Maximum upload size is 10 MiB.')
- if(!/^(image\/(png|jpeg)|application\/pdf)$/.test(file.type))return status('Select PNG, JPEG or PDF.')
+ if(!/^(image\/(png|jpeg|webp)|application\/pdf)$/.test(file.type))return status('Select PNG, JPEG, WebP or PDF.')
  const id=++revision
  scan=preview=original=null
  val('review').hidden=val('morePlan').hidden=true
