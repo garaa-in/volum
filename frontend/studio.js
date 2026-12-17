@@ -4,9 +4,14 @@ const val=id=>document.getElementById(id)
 let token='',account='',revision=0,original,scan=null,selected=-1,tool='select',anchor=null,drag=null,preview=null,names=[],known=[]
 const cm=()=>val('unit').value==='ft'?.3048:1
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])
-const api=async(url,data,method='POST')=>{
+const api=async(url,data,method='POST',renew=true)=>{
  const file=data instanceof File
  const res=await fetch('/api/'+url,{method,headers:{...(token?{Authorization:'Bearer '+token}:{}),...(data?{'Content-Type':file?data.type:'application/json'}:{})},body:data?(file?data:JSON.stringify(data)):undefined})
+ // A sleeping or restarted instance may lose guest sessions. Never replay a signed-in save.
+ if(res.status===401&&renew&&!token&&method==='POST'&&['projects/validate','projects/generate'].includes(url)){
+  const home=await fetch('/',{cache:'no-store'})
+  if(home.ok){await home.body?.cancel();return api(url,data,method,false)}
+ }
  if(res.status>=500)throw Error('Server interrupted. Try a smaller crop or a single page again.')
  const body=await res.json()
  if(!res.ok)throw Error(typeof body.detail==='string'?body.detail:'Could not complete this request.')
@@ -20,13 +25,28 @@ $('#handoff p').textContent='Upload a residential floor plan, review the detecte
 val('drop').parentNode.insertAdjacentHTML('afterbegin','<p role="status" id="analysisStatus" style="white-space:pre-line;margin:0"></p>')
 bp.insertAdjacentHTML('afterend',`
 <div id="review" hidden>
-<div class="row" id="reviewTools"><button data-tool="select">Select / move</button><button data-tool="wall">Add wall</button><button data-tool="d">Door</button><button data-tool="w">Window</button><button data-tool="scale">Calibrate</button><button id="removeWall">Remove wall</button></div>
+<button id="usePrinted" hidden></button><div class="row" id="reviewTools"><button data-tool="select">Select / move</button><button data-tool="wall">Add wall</button><button data-tool="d">Door</button><button data-tool="w">Window</button><button data-tool="scale">Calibrate</button><button id="removeWall">Remove wall</button></div>
 <div class="row"><label>Known distance <input id="distance" type="number" min=".01" step="any" placeholder="Length"></label><select id="unit" aria-label="Distance unit"><option>m</option><option>ft</option></select><button id="spanX">Use as full width</button><button id="spanY">Use as full depth</button></div>
-<p id="calibration"></p><div id="wallDetails"></div>
-<button id="checkPlan">Review rooms</button> <button id="compare">Save comparison PNG</button>
+<p id="calibration" role="status"></p>
+<button id="checkPlan">Review rooms</button> <button id="compare">Save comparison PNG</button><div id="wallDetails"></div>
 </div>`)
 const style=document.createElement('style')
 style.textContent='#review .row{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px;margin:8px 0}#review button.on{background:#263227;color:white}#review input{width:96px}#review p,#analysisStatus,#morePlan{font-size:13px;line-height:1.55}#morePlan label,#rooms label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}#morePlan textarea{width:100%;padding:8px}#review[hidden],#morePlan[hidden]{display:none}#rooms input{width:145px}#reviewTools button{font-size:13px}#bp{touch-action:none}'
+style.textContent+=`
+#usePrinted:not([hidden]){display:block;background:#405438;color:white;margin:14px 0 8px}
+#gen:disabled,#gen:disabled:hover{background:#deded6;color:#575a50;cursor:wait}
+#gen:disabled:after{content:none}
+#planStep,#calibration{line-height:1.45;overflow-wrap:anywhere;margin:8px 0;font-size:14px}
+#planStep[data-error],#calibration[data-error]{color:#8b3419;font-weight:600}
+#bp{scroll-margin-top:calc(var(--bar) + 16px)}
+#review,#rooms,#confirmPlan,#distance,#planStep{scroll-margin-block:calc(var(--bar) + 22px) 145px}
+#morePlan label:has(#confirmPlan){justify-content:flex-start;padding:9px 0}
+#morePlan label[hidden],#planStep[hidden]{display:none}
+#v-studio .stack{min-width:0}
+#analysisStatus{overflow-wrap:anywhere}
+#v-studio #samples{margin-bottom:130px}
+body:has(#v-studio.on) #vora{bottom:12px}
+`
 document.head.append(style)
 val('gen').insertAdjacentHTML('beforebegin',`<div id="morePlan" hidden><label>Project <input id="planName" maxlength="80" value="My home"></label>
 <details open><summary>Single floor · metric defaults</summary>
@@ -37,7 +57,56 @@ val('gen').insertAdjacentHTML('beforebegin',`<div id="morePlan" hidden><label>Pr
 <label>Flooring<select id="floorFinish">${Object.keys(FLOORS).map(k=>'<option>'+k+'</option>').join('')}</select></label>
 <label>Suggest furniture by room<input type="checkbox" id="furnish"></label>
 <textarea id="notes" maxlength="600" placeholder="Interior preferences and project notes (saved as text)"></textarea></details>
-<label><input id="confirmPlan" type="checkbox" style="width:auto">I checked the scale, walls, rooms and openings.</label></div>`)
+<label><input id="confirmPlan" disabled type="checkbox" style="width:auto">I checked the scale, walls, rooms and openings.</label></div>`)
+val('gen').insertAdjacentHTML('beforebegin','<p id="planStep" role="status" hidden></p>')
+const generate=val('gen'),confirmBox=val('confirmPlan'),step=val('planStep')
+const sampleTitle=val('samples').previousElementSibling
+const defaultTitle=generate.textContent
+let busy='',reviewId=0
+function jump(id){
+ const el=val(id)
+ el.scrollIntoView({block:'center',behavior:'instant'})
+ el.focus({preventScroll:true})
+}
+function progress(message='',error=false){
+ const active=!!scan
+ step.hidden=!active
+ confirmBox.disabled=!preview||!!busy
+ confirmBox.parentElement.hidden=!preview
+ val('checkPlan').disabled=!!busy
+ generate.disabled=!!busy||S.src==='pending'||(active&&S.tr.length<3)
+ const scaled=+val('ss').value>0
+ generate.textContent=busy||(S.src==='pending'?'Waiting for analysis':!active?defaultTitle:
+  S.tr.length<3?'Add missing walls':!scaled?'Set building scale':!preview?'Review rooms':defaultTitle)
+ if(!active)return
+ step.toggleAttribute('data-error',error)
+ step.textContent=message||busy||(S.tr.length<3?'Trace the missing walls on the plan first.':
+  !scaled?'Set the scale below the drawing before reviewing rooms.':
+  !preview?'Check the overlay, then review the rooms.':
+  !confirmBox.checked?'Check the numbered rooms and openings, then tick the confirmation box.':
+  preview.rooms.length+' rooms ready · '+r2(preview.width)+' × '+r2(preview.depth)+' m')
+}
+function issue(message){
+ progress(message,true)
+ val('calibration').textContent=message
+ val('calibration').setAttribute('data-error','')
+}
+confirmBox.onchange=()=>progress()
+function suggestWidth(){
+ const b=val('usePrinted')
+ const widths=new Set(scan.text.map(t=>t.text.match(/\bcal[i1l]?brate\s*width\s*[:=]?\s*(\d{1,3}(?:\.\d+)?)\s*m\b/i)?.[1]).filter(Boolean).map(Number))
+ const [width]=widths
+ b.hidden=widths.size!==1||width<1||width>120||S.tr.length<3
+ if(!b.hidden){
+  b.textContent='Use printed width of '+width+' m & review rooms'
+  b.onclick=()=>{
+   if(busy)return
+   val('unit').value='m';val('distance').value=width
+   val('spanX').click()
+   if(+val('ss').value)val('checkPlan').click()
+  }
+ }
+}
 // Cloud sessions are kept in memory. Reloading ends the local session.
 let config=null
 async function service(path,method='GET',data,prefer='return=minimal'){
@@ -132,6 +201,7 @@ function reset(){
  revision++;scan=preview=anchor=drag=null;known=[];names=[];selected=-1;original=null
  val('morePlan').hidden=val('review').hidden=false
  val('trace').hidden=val('undoTr').hidden=true
+ val('distance').value='';val('unit').value='m';val('calibration').removeAttribute('data-error')
  val('confirmPlan').checked=false;val('wallDetails').replaceChildren()
  val('ss').min='1';val('ss').max='5000';val('ss').step='any';val('ss').value=''
  val('calibration').textContent='Scale required. Enter a known length and choose Calibrate or a full dimension.'
@@ -141,9 +211,13 @@ source=(img,sample=false)=>{
  revision++;scan=preview=original=null;val('review').hidden=val('morePlan').hidden=true
  val('trace').hidden=val('undoTr').hidden=false;val('gen').disabled=false
  if(!+val('ss').value)val('ss').value=50
- status('');oldSource(img,sample)
+ busy='';reviewId++;status('');oldSource(img,sample);progress()
 }
-function invalidate(){preview=null;val('confirmPlan').checked=false;val('gen').disabled=true;drawBP()}
+function invalidate(){
+ reviewId++;preview=null;confirmBox.checked=false
+ if(busy==='Reviewing rooms…')busy=''
+ progress();drawBP()
+}
 function mode(t){
  tool=t;anchor=null
  for(const b of $$('#reviewTools [data-tool]'))b.classList.toggle('on',b.dataset.tool===tool)
@@ -164,6 +238,7 @@ takeFile=async file=>{
  val('rooms').replaceChildren()
  drawBP()
  val('gen').disabled=true
+ busy='';reviewId++;progress()
  val('srcTag').textContent='Awaiting analysis'
  status('Uploading…')
  try{
@@ -187,7 +262,11 @@ takeFile=async file=>{
   val('planName').value=file.name.replace(/\.[^.]+$/,'').slice(0,80)||'My home'
   val('notes').value=''
   status([scan.engine+' · '+S.tr.length+' wall proposals',...scan.warnings,scan.text.length?'Read from plan · '+scan.text.map(r=>r.text).join(', '):''].join('\n'))
-  mode('select');return true
+  generate.after(sampleTitle,val('samples'))
+  val('morePlan').querySelector('details').open=false
+  suggestWidth();mode('select');progress()
+  if(val('v-studio').classList.contains('on'))jump('review')
+  return true
  }catch(e){if(id===revision){status(e.message+' Choose another file or trace on a blank grid.');val('gen').disabled=true}}
 }
 document.addEventListener('paste',e=>{
@@ -221,7 +300,7 @@ drawBP=()=>{
  val('srcTag').textContent='Residential plan · review'
  val('trace').hidden=val('undoTr').hidden=true
  guide()
- if(!preview)val('rooms').textContent='Calibrate, correct the plan and select Review rooms.'
+ if(!preview)val('rooms').textContent=+val('ss').value?'Scale set. Review the walls to identify rooms.':'Set the building scale under the drawing.'
 }
 function wallDetails(){
  let w=S.tr[selected];const out=val('wallDetails');out.replaceChildren()
@@ -240,10 +319,11 @@ function wallDetails(){
 }
 function scale(px){
  const length=+val('distance').value*cm()
- if(!length||length<0||!(px/length>=1&&px/length<=5000))return toast('Enter a valid known distance first.')
+ if(!length||length<0||!(px/length>=1&&px/length<=5000)){issue('Enter a positive distance in the selected unit and check the wall span.');jump('distance');return}
  val('ss').value=(px/length).toFixed(6);calibrated()
 }
 function calibrated(){
+ val('calibration').removeAttribute('data-error');val('usePrinted').hidden=!!+val('ss').value
  val('calibration').textContent='User scale · '+r2(+val('ss').value)+' preview pixels per metre'
  wallDetails();invalidate()
 }
@@ -251,7 +331,10 @@ val('ss').oninput=()=>scan?calibrated():drawBP()
 for(const [i,id] of ['spanX','spanY'].entries())val(id).onclick=()=>{
  const coords=S.tr.flatMap(w=>[w.a[i],w.b[i]]);scale(Math.max(...coords)-Math.min(...coords))
 }
-for(const b of $$('#reviewTools [data-tool]'))b.onclick=()=>mode(b.dataset.tool)
+for(const b of $$('#reviewTools [data-tool]'))b.onclick=()=>{
+ mode(b.dataset.tool)
+ if(tool!=='select')jump('bp')
+}
 val('removeWall').onclick=()=>{if(selected<0)return;S.tr.splice(selected,1);selected=-1;wallDetails();invalidate()}
 const at=e=>pixel(e).map((x,i)=>(x-offset[i])/zoom)
 const near=(p,w)=>{
@@ -304,34 +387,52 @@ const plan=()=>({name:val('planName').value,walls:S.tr,scale:+val('ss').value,he
  notes:val('notes').value,furnish:val('furnish').checked,units:val('unit').value,names,warnings:scan.warnings,confirmed:val('confirmPlan').checked})
 for(const id of ['sh','st','ceil','dh','wh','sill'])val(id).addEventListener('input',()=>{if(scan)invalidate()})
 val('checkPlan').onclick=async()=>{
- if(!+val('ss').value)return toast('Calibrate a known distance first.')
+ if(!scan||busy)return
+ if(!+val('ss').value){issue('Enter a known length and select full width, full depth or Calibrate.');jump('distance');return}
+ const id=revision,request=++reviewId
+ busy='Reviewing rooms…';progress()
+ val('calibration').removeAttribute('data-error');val('calibration').textContent=busy
+ const payload=plan(),snapshot=JSON.stringify(payload)
  try{
-  const payload=plan(),id=revision
   const result=await api('projects/validate',payload)
-  if(id!==revision||JSON.stringify(payload)!==JSON.stringify(plan()))return
-  preview=result;val('gen').disabled=false
-  val('rooms').replaceChildren()
+  if(id!==revision||request!==reviewId)return
+  if(snapshot!==JSON.stringify(plan())){issue('Settings changed during review. Review rooms again.');return}
+  preview=result;confirmBox.checked=false
+  val('calibration').textContent=result.rooms.length+' rooms · '+r2(result.width)+' × '+r2(result.depth)+' m'
   val('rooms').textContent=r2(preview.width)+' × '+r2(preview.depth)+' m · centre lines'
   preview.rooms.forEach((r,i)=>{
    const label=document.createElement('label'),input=document.createElement('input')
    const text=scan.text.find(t=>/^[a-z ]+$/i.test(t.text)&&inRoom(r,...t.at.map(n=>n*scan.k/payload.scale)))
    input.value=names[i]||text?.text||r.n;input.maxLength=48;names[i]=input.value
-   input.oninput=()=>{names[i]=input.value;val('confirmPlan').checked=false}
+   input.oninput=()=>{names[i]=input.value;confirmBox.checked=false;progress()}
    label.textContent=(i+1)+' · '+r.area.toFixed(2)+' m²';label.append(input);val('rooms').append(label)
   })
-  drawBP();toast('Check room names and confirm the layout below.')
- }catch(e){toast(e.message);val('calibration').textContent=e.message}
+  busy='';progress();drawBP();jump('rooms')
+ }catch(e){
+  if(request!==reviewId)return
+  const n=Number(e.message.match(/wall (\d+)/i)?.[1])-1
+  if(S.tr[n]){selected=n;wallDetails();drawBP()}
+  issue(e.message);jump('calibration')
+ }finally{
+  if(request===reviewId&&busy){busy='';progress(step.textContent,true)}
+ }
 }
 val('gen').onclick=async()=>{
  if(val('gen').disabled)return
  if(!scan)return oldGenerate()
- if(!preview||!val('confirmPlan').checked)return toast('Review and confirm the layout first.')
- val('gen').disabled=true
+ if(!+val('ss').value){jump(val('usePrinted').hidden?'distance':'usePrinted');return}
+ if(!preview)return val('checkPlan').onclick()
+ if(!confirmBox.checked){progress();jump('confirmPlan');return}
+ const id=revision,payload=plan(),snapshot=JSON.stringify(payload)
+ busy='Generating 3D model…';progress()
  try{
-  const id=revision,p=await api('projects/generate',plan())
+  const p=await api('projects/generate',payload)
   if(id!==revision)return
+  if(snapshot!==JSON.stringify(plan()))throw Error('Plan changed during generation. Check the current layout and generate again.')
   p.cost=clone(SAMPLE.cost);PM.put(p);loadProject(p,false);go('work');if(!reduced)window.replayBuild();toast(config?.mode==='cloud'&&!token?'Guest model ready. Export before reloading.':'Generated from your reviewed floor plan.');if(token){keepOriginal(p,original).catch(()=>toast('Model saved. Original file upload was not confirmed.'));listCloud().catch(()=>{})}
- }catch(e){toast(e.message)}finally{val('gen').disabled=!preview}
+ }catch(e){
+  if(id===revision){busy='';progress(e.message,true);jump('planStep')}
+ }finally{if(id===revision&&busy){busy='';progress()}}
 }
 const gallery=val('samples')
 gallery.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:12px'

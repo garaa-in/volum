@@ -3,3 +3,4 @@ Retest PDF and paste on Render, then Vora edits on numbered rooms.
 Connect optional on-device planner, then generate and test synthetic sheets.
 Check Render deployment then run tests/gallery.py and tests/guest_flow.py with VOLUM_TEST_URL set to HTTPS origin.
 Next run python -X utf8 tests/guest_flow.py against local server on port 8916 with an installed Chrome LanguageModel and add unknown-phrase planner assertions in tests/vora-core.cjs. Separately test live mic with consent.
+Verify deployment with $env:VOLUM_TEST_URL="https://volum-residential.onrender.com"; python -X utf8 tests/bungalow.py . The original user screenshot upload is unavailable, use the same bungalow-1 plan.

@@ -192,9 +192,9 @@
  register('model.generate',one(true),async()=>{
   nav('studio')
   if(S.src==='pending')fail('Wait for analysis or upload again.')
-  if($('#gen').disabled||S.src==='review'&&!$('#confirmPlan').checked)fail('Review and confirm your layout first.')
+  if($('#gen').disabled||S.src==='review'&&!$('#confirmPlan').checked)fail($('#planStep')?.textContent||'Review and confirm your layout first.')
   const id=P.id;await $('#gen').onclick()
-  if(page()!=='work'||P.id===id)fail('Model was not generated. Check plan settings.')
+  if(page()!=='work'||P.id===id)fail($('#planStep[data-error]')?.textContent||'Model was not generated. Check plan settings.')
   return 'Model generated.'
  })
  rule(/^(mute|unmute|enable|disable)( the)? (website|sound|audio)$|^mute$/,m=>['ui.audio',!!m[1]&&/^(enable|unmute)$/.test(m[1])])
