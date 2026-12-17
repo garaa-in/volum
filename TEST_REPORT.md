@@ -93,3 +93,4 @@ Render c88c04d live. Verified 6 and 2 previews, expand and collapse at 390 and 1
 Chrome tests/hero.py passed after palette restoration including mobile flange.
 Live 4625fdc Chrome computed ivory rgb(246,244,237) on body, Genesis and source panel.
 Previous theme check missed #stage. Added computed stage regression to tests/hero.py and passed locally.
+Live da53420 at 1350 and 390 px: #stage and most frequent screenshot pixel both RGB 246 244 237.

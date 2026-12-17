@@ -15,3 +15,4 @@ Sample preview verification complete. Resume geometry fixtures when requested.
 Verify deployed theme on Render.
 Theme verification complete.
 Verify rendered stage after deploy.
+Live homepage stage verification complete.
