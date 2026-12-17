@@ -27,3 +27,4 @@ Numbered rooms need naming. Added naming, chair sets, roof finish, semantic list
 Added sample gallery, page selection, three-level session stack, optional browser planner, Vora controls and cloud edit fields. See README and tests. No automatic staircase, pool, balcony semantics or cross-level walking.
 ce79924 is live and verified. Samples zip saved locally. Guest session expires after restart or two hours. No paid services. Outstanding: installed model testing, full UI coverage, stair navigation, combined floor export, roof styles and robust semantic detection.
 Bungalow upload repair. Studio now offers explicit printed width acceptance, guides review before confirmation, preserves errors and renews expired guest validation/generation once. Vora uses the relevant message.
+950fa51 live on Render. Guest bungalow generation verified in Edge.

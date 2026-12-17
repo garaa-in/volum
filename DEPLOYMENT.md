@@ -12,3 +12,4 @@ https://supabase.com/docs/guides/storage/security/access-control
 VØRA live at https://volum-residential.onrender.com on revision ce96556. Local Whisper is omitted in cloud mode. Use HTTPS and browser mic permission.
 
 ce79924 deployed to https://volum-residential.onrender.com on the existing free service. Manual deployments. No migrations or new keys. Rebuild with bash scripts/render_build.sh to generate both model files. Guest jobs and cookies use process memory. Reload after deploy or restart. Production speech uses browser recognition with permission. Whisper tests are local only.
+950fa51 live at https://volum-residential.onrender.com, Edge guest review and generation verified. No migrations or service changes.
