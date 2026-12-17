@@ -11,6 +11,8 @@
  const rule=(pattern,convert)=>rules.push([pattern,convert])
  const emit=(state,message)=>listeners.forEach(fn=>fn(state,message))
  const normalize=s=>s.toLowerCase().trim().replace(/[?!.]+$/,'').replace(/^(?:please |vora |vøra |can you |could you )+/,'')
+ .replace(/^(?:place|insert|put|bring in|create) (?!a new project)/,'add ').replace(/^add (a |the )?dining table/,'add a table').replace(/^add (a |an )?(.+?) (?:inside|into|to) (?:the )?/,'add $2 in the ')
+ .replace(/^go back to (?:the )?previous page$/,'go back').replace(/^enter walkthrough$/,'take me inside the house').replace(/^change it to /,'change its material to ')
  .replace(/^(?:living room mein ek table add karo|लिविंग रूम में एक टेबल ऐड करो)$/,'add a table in the living room')
  .replace(/^(?:isko thoda left mein move karo|इसको थोड़ा लेफ्ट में मूव करो)$/,'move it slightly left')
  .replace(/^(?:bedroom ki lighting green kar do|बेडरूम की लाइटिंग ग्रीन कर दो)$/,'make bedroom lighting green')
@@ -20,7 +22,7 @@
   if(!memories.has(P.id))memories.set(P.id,{recent:[],room:null,log:[]})
   return memories.get(P.id)
  }
- const compact=()=>({page:page(),project:P.id,selection:sel,view:walking?'walk':styleMode,rooms:P.rooms.map(r=>r.n),recent:memory().recent.slice(0,3)})
+ const compact=()=>({controls:(typeof document.querySelectorAll==='function'?Vora.controls():[]).filter(c=>c.visible&&c.enabled).slice(0,22),selected:P.furniture?.find(f=>f.id===sel?.id)?.t,tools:[...actions.keys()].filter(k=>/^(scene|camera|query)\./.test(k)),commands:memory().log.slice(0,2).map(r=>r[0]),page:page(),project:P.id,selection:sel,view:walking?'walk':styleMode,rooms:P.rooms.map(r=>r.n),recent:memory().recent.slice(0,3)})
  function nav(target){
   if(page()!==target){previous=page();go(target)}
   if(page()!==target)fail('Wait for the page transition.')
@@ -42,7 +44,7 @@
  }
  async function execute(raw){
   const start=performance.now(),s=normalize(String(raw)),timing={planning:0,provider:0,execution:0}
-  if(/^(stop|cancel( that)?|stop listening)$/.test(s)){stop();emit('stop','Stopped.');return 'Stopped.'}
+  if(/^(stop scrolling|stop|cancel( that)?|stop listening)$/.test(s)){stop();emit('stop','Stopped.');return 'Stopped.'}
   if(running)return 'Finish the current action or say stop.'
   const ctl=running=new AbortController(),signal=ctl.signal
   const abort=()=>{if(signal.aborted)fail('Stopped.')}
@@ -99,12 +101,66 @@
  rule(/^go back$/,()=>['navigate.page','back'])
  register('navigate.page',one(...Object.values(pages),'back'),v=>{nav(v==='back'?previous:v);return page()==='work'?P.name+' open.':'Opened '+({home:'overview',studio:'Blueprint Studio',proj:'projects',intel:'intelligence'})[page()]+'.'})
  rule(/^(?:scroll|go) (?:to (?:the )?)?(up|down|top|bottom)( a little| slightly)?$/,m=>['ui.scroll',m[1]+(m[2]?' small':'')])
- register('ui.scroll',one('up','down','up small','down small','top','bottom'),v=>{
-  const el=page()==='home'?document.scrollingElement:$('.view.on')
+ register('ui.scroll',one('up','down','up small','down small','top','bottom','keep'),async(v,signal)=>{
+  const dialog=document.querySelector?.('dialog[open], [aria-modal=true]:not([hidden]),.side.open')
+  let el=dialog|| (page()==='home'?document.scrollingElement:$('.view.on'))
+  if(!dialog&&el!==document.scrollingElement&&el.scrollHeight<=el.clientHeight)el=document.scrollingElement
+  if(v==='keep'){
+   const y=el.scrollTop
+   for(let i=0;i<1500&&!signal.aborted&&el.scrollTop+el.clientHeight<el.scrollHeight-1;i++){
+    el.scrollTop+=6;await new Promise(r=>setTimeout(r,25))
+    if(!el.isConnected||el.scrollTop===y)break
+   }
+   if(signal.aborted)fail('Stopped.')
+   if(y===el.scrollTop)fail('Already at the edge.')
+   return 'Scroll finished.'
+  }
   const y=el.scrollTop,max=el.scrollHeight-el.clientHeight
-  const end=v==='top'?0:v==='bottom'?max:Math.max(0,Math.min(max,y+(v.startsWith('up')?-1:1)*innerHeight*(v.includes('small')?.22:.87)))
+  const end=v==='top'?0:v==='bottom'?max:Math.max(0,Math.min(max,y+(v.startsWith('up')?-1:1)*el.clientHeight*(v.includes('small')?.22:.87)))
   if(Math.abs(end-y)<1)fail('Already at the edge.')
-  el.scrollTo({top:end,behavior:reduced?'instant':'smooth'});return 'Scrolling.'
+  el.scrollTo({top:end,behavior:reduced?'instant':'smooth'})
+  for(let i=0;i<40&&Math.abs(el.scrollTop-end)>2&&!signal.aborted;i++)await new Promise(r=>setTimeout(r,25))
+  if(signal.aborted){el.scrollTo({top:el.scrollTop,behavior:'instant'});fail('Stopped.')}
+  if(el.scrollTop===y)fail('Could not scroll this panel.')
+  return 'Scrolling.'
+ })
+ rule(/^keep scrolling$/,()=>['ui.scroll','keep'])
+ rule(/^(?:scroll (?:to|until you reach)|open|show) (?:the )?(sample plans|samples|blueprint section)$/,m=>['ui.section',m[1].startsWith('sample')?'samples':'drop'])
+ register('ui.section',one('samples','drop'),async id=>{
+  nav('studio');const el=$('#'+id);el.scrollIntoView({block:'center',behavior:'instant'})
+  await new Promise(r=>requestAnimationFrame(r))
+  if(!el.getClientRects().length||el.getBoundingClientRect().top>=innerHeight)fail('Section unavailable.')
+  return id==='samples'?'Sample plans.':'Choose a blueprint.'
+ })
+ rule(/^(?:click|press|open) (?:the )?add(?: button)?$/,()=>['ui.library',true])
+ register('ui.library',one(true),()=>{
+  studio();if(!$('#sideL').classList.contains('open'))$('#add').click()
+  if(!$('#sideL').classList.contains('open'))fail('Cannot open the furniture library.')
+  return 'Furniture library open.'
+ })
+ const groups={furniture:'#lib [data-f]',sample:'#samples button[data-plan]',project:'#cards button[data-o]',material:'#props select option,#floorFinish option'}
+ function controls(){
+  return Object.entries(groups).flatMap(([group,selector])=>[...document.querySelectorAll(selector)].map((el,i)=>{
+   const node=el.closest('select')||el
+   const visible=!!node.getClientRects().length&&getComputedStyle(node).visibility!=='hidden'&&(!node.closest('#sideL')||$('#sideL').classList.contains('open'))
+   return {id:group+'-'+(el.dataset.f||el.dataset.plan||el.dataset.o||el.value||i),page:page(),group,role:el.tagName,name:el.textContent.trim().slice(0,60),visible,enabled:!node.disabled&&!el.disabled,index:i+1,el}
+  }))
+ }
+ Vora.controls=()=>controls().map(({el,...rest})=>rest)
+ rule(/^(?:select|choose|open|click) (?:the )?(first|second|third|fourth|fifth|sixth|seventh|eighth|last|\d+)(?: visible)?(?: (item|furniture|sample|project|material))?(?: option| plan)?$/,m=>['ui.ordinal',[m[1],m[2]||'item']])
+ register('ui.ordinal',Array.isArray,async([n,group])=>{
+  if(group==='item')group=page()==='studio'?'sample':page()==='proj'?'project':'furniture'
+  const choices=controls().filter(c=>c.group===group&&c.visible&&c.enabled)
+  const i=n==='last'?choices.length-1:/^\d+$/.test(n)?+n-1:'first second third fourth fifth sixth seventh eighth'.split(' ').indexOf(n)
+  const entry=choices[i];if(!entry)fail('Open the '+group+' list and choose a visible item.')
+  const {el,name}=entry
+  if(group==='furniture'){
+   const ids=new Set(P.furniture.map(f=>f.id));el.click()
+   if(!P.furniture.some(f=>!ids.has(f.id)&&f.t===el.dataset.f&&root.children.some(o=>o.userData.id===f.id)))fail('No clear placement. Select another room.')
+  }else if(group==='project'){el.click();if(P.id!==el.dataset.o||page()!=='work')fail('Project did not open.')}
+  else if(group==='sample')return window.openSheet(el.dataset.plan)
+  else{const select=el.closest('select');select.value=el.value;select.dispatchEvent(new Event('change',{bubbles:true}));if(select.value!==el.value)fail('Material unavailable.')}
+  return name+' selected.'
  })
  rule(/^(undo|redo)( everything i just asked| the last (action|change)| that)?$/,m=>['project.history',m[1]])
  register('project.history',one('undo','redo'),v=>{studio();let d=v==='undo'?-1:1;if(!H[hi+d])fail('Nothing to '+v+'.');hist(d);memory().room=null;return d<0?'Undone.':'Redone.'})
@@ -125,10 +181,10 @@
  register('project.new',one(true),()=>{nav('studio');return 'Choose a plan or blank grid to start.'})
  rule(/^(upload|analy[sz]e|choose) (a |my |the )?(plan|blueprint)$/,()=>['blueprint.pick',true])
  register('blueprint.pick',one(true),()=>{nav('studio');if(!navigator.userActivation.isActive)fail('Select Browse files to choose your plan.');$('#file').click();return 'Choose a file.'})
- rule(/^generate (the |my |a )?(3d |three d )?model$/,()=>['model.generate',true])
+ rule(/^generate (this |the |my |a )?(3d |three d )?(?:model|house)$/,()=>['model.generate',true])
  register('model.generate',one(true),async()=>{
   nav('studio')
-  if(S.src==='sample')fail('Select Generate manually for a built-in sample, or upload your plan.')
+  if(S.src==='pending')fail('Wait for analysis or upload again.')
   if($('#gen').disabled||S.src==='review'&&!$('#confirmPlan').checked)fail('Review and confirm your layout first.')
   const id=P.id;await $('#gen').onclick()
   if(page()!=='work'||P.id===id)fail('Model was not generated. Check plan settings.')

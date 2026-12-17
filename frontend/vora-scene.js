@@ -11,7 +11,13 @@
    if(P.rooms.length===1)return 0
    fail('Which room? '+P.rooms.slice(0,6).map(r=>r.n).join(', '))
   }
-  const name=clean(q),matches=P.rooms.map((r,i)=>[clean(r.n),i]).filter(([n])=>n===name||n.startsWith(name+' '))
+  const name=clean(q)
+  if(name==='living'&&!P.rooms.some(r=>/^living\b/i.test(r.n))){
+   const aliases=P.rooms.map((r,i)=>/^(lounge|family|livingroom|hall living)$/i.test(r.n)?i:-1).filter(i=>i>=0)
+   if(aliases.length===1)return aliases[0]
+   if(P.rooms.every(r=>/^Room \d+$/i.test(r.n)))fail('Which room is the living room? Say “Name room 1 living room” or choose another number.')
+  }
+  const matches=P.rooms.map((r,i)=>[clean(r.n),i]).filter(([n])=>n===name||n.startsWith(name+' '))
   if(matches.length!==1)fail(matches.length?'Which '+name+'? '+matches.map(([n])=>n).join(', '):'No '+name+' found. Choose '+P.rooms.map(r=>r.n).slice(0,6).join(', ')+'.')
   return matches[0][1]
  }
@@ -150,7 +156,13 @@
   }
   return !walking||!hits(G.x,G.z,[f.x,f.z,w*2,d*2,f.r])
  }
- const paint={...COL,gray:'#979897','light beige':'#e7dcca',walnut:'#815534','dark walnut':'#593624',wood:'#bc9169',wooden:'#bc9169',green:'#82d593',oak:'#c79d72',marble:'#e6e3dc',warm:'#ffd39b',blue:'#76acdf'}
+ rule(/^name room (\d+) (.+)$/,m=>['scene.name',[+m[1],m[2]]])
+ register('scene.name',a=>Array.isArray(a)&&Number.isInteger(a[0])&&roomName(a[1]),([n,label])=>{
+  const r=P.rooms[n-1];if(!r)fail('Choose an existing room number.')
+  r.n=label.replace(/\b\w/g,c=>c.toUpperCase());memory().room=n-1;sel={k:'room',i:n-1}
+  return 'Room '+n+' named '+r.n+'.'
+ },true)
+ const paint={'light green':'#becfb3','dark grey':'#444748','dark gray':'#444748','dark wood':'#593624',beige:'#dfcfb7',...COL,gray:'#979897','light beige':'#e7dcca',walnut:'#815534','dark walnut':'#593624',wood:'#bc9169',wooden:'#bc9169',green:'#82d593',oak:'#c79d72',marble:'#e6e3dc',warm:'#ffd39b',blue:'#76acdf'}
  const pickColor=s=>Object.keys(paint).sort((a,b)=>b.length-a.length).find(k=>(' '+s+' ').includes(' '+k+' '))
  function placement(t,i,rel,ref,c){
   const r=P.rooms[i],f={t,id:crypto.randomUUID(),r:0,c:paint[c]||'#bca895',x:0,z:0,size:1}
@@ -182,6 +194,20 @@
   if(sel?.k==='f')return roomOf(P.furniture.find(x=>x.id===sel.id))
   return memory().room??room('current')
  }
+ rule(/^(?:add|place) (?:four|4) chairs around (?:it|the table|this table)$/,()=>['scene.seat',4])
+ register('scene.seat',one(4),()=>{
+  const f=find('table'),room=P.rooms[roomOf(f)]
+  if(!room||P.furniture.length>196)fail('Choose a table with room for four chairs.')
+  const [w,d]=FP.table.map(v=>v*(f.size||1)/2),c=Math.cos(f.r),s=Math.sin(f.r)
+  for(const [x,z,r] of [[0,d+.36,Math.PI],[0,-d-.36,0],[w+.36,0,-Math.PI/2],[-w-.36,0,Math.PI/2]]){
+   const chair={id:crypto.randomUUID(),t:'chair',x:r2(f.x+x*c+z*s),z:r2(f.z-x*s+z*c),r:f.r+r,size:1,c:paint.oak,finish:'oak'}
+   if(!fits(chair,room))fail('Four seats need more clearance. Move the table away from walls or openings.')
+   P.furniture.push(chair)
+  }
+  selected(f);return 'Four chairs placed around the table.'
+ },true)
+ rule(/^(?:make|paint|change|set) (?:the )?roof(?: colour| color)?(?: to)? (.+)$/,m=>['scene.roof',m[1]])
+ register('scene.roof',k=>Object.hasOwn(paint,k),k=>{P.roofColor=paint[k];V.roof=true;flags();return 'Roof painted '+k+'.'},true)
  rule(/^add (?:a |an |one |two |2 )?(?:(wooden|walnut|oak) )?(chair|sofa|table|lamp|cabinet|bed|plant)s?(?: (?:in (?:the )?(.+)|(next to it|beside it|against the longest wall|near the window)))?$/,m=>['scene.add',[m[2],m[1]||'',m[3]||'',m[4]?.includes('wall')?'wall':m[4]?.includes('window')?'window':m[4]?'beside':'free',/^add (two|2) /.test(m[0])?2:1]])
  register('scene.add',a=>Array.isArray(a)&&a.length===5&&pieces.includes(a[0])&&one('','wooden','walnut','oak')(a[1])&&(a[2]===''||roomName(a[2]))&&one('free','beside','wall','window')(a[3])&&one(1,2)(a[4]),([t,c,q,rel,count])=>{
   const ref=rel==='beside'?find('it'):null
@@ -191,6 +217,7 @@
    const f=placement(t,i,rel,ref,c)
    if(!f||P.furniture.length>=200)fail('No clear placement in '+P.rooms[i].n+'.')
    if(c)f.finish=c
+   layers.f=true;V.roof=false;flags()
    P.furniture.push(f);selected(f);memory().recent.unshift(f.id);memory().recent.length=Math.min(12,memory().recent.length)
   }
   return count===1?t+' added.':'Two '+t+'s added.'
@@ -225,7 +252,7 @@
   const k=pickColor(s)
   const q=s.match(/(?:in|of) (?:the )?(.+)$/)?.[1]||s.replace(' the ',' ').match(/^(?:make|change|turn off|paint) (.+?) (?:walls?|flooring|lights?|lighting)/)?.[1]||''
   if(/glass/.test(s)&&/dark/.test(s))return ['scene.glass',true]
-  if(/\b(?:lights?|lighting|warm|warmer|glow|led|brightness)\b/.test(s)&&!s.includes('light beige')){
+  if(!s.includes('wall')&&/\b(?:lights?|lighting|warm|warmer|glow|led|brightness)\b/.test(s)&&!s.includes('light beige')){
    const effect=s.includes('brightness')?(s.startsWith('decrease')?'dim':'bright'):s.includes('off')?'off':s.includes('evening')?'evening':k||'warm'
    return ['scene.light',[effect,q]]
   }
@@ -235,7 +262,7 @@
   const ref=s.replace(/^(?:make|change|paint|set) /,'').replace(/ (?:material |colour |color )?(?:to )?(?:dark )?[\w ]+$/,x=>x)
   const who=ref.slice(0,ref.lastIndexOf(k)).trim().replace(/ to$/,'').replace(/ (material|colour|color)$/,'')
   if(refs.test(who))return ['scene.finish',[who,k]]
-  if(s.includes('wall')||who)return ['scene.wall',[k,q||who.replace(/^(the )?walls?$/,'')]]
+  if(s.includes('wall'))return ['scene.wall',[k,/^walls?$/.test(q)?'':q]]
  })
  const indices=q=>q?[room(q)]:P.rooms.map((_,i)=>i)
  register('scene.floor',a=>pair(a,k=>Object.hasOwn(FLOORS,k)),([k,q])=>{
@@ -276,6 +303,7 @@
  // Keep light geometry and finishes attached to the editable project, never the homepage.
  const oldBuild=build
  function finishScene(){
+  if(P.roofColor)roof.material.color.set(P.roofColor)
   let budget=3
   for(const obj of root.children){
    const {k,i,id}=obj.userData
@@ -310,7 +338,7 @@
      const mat=o.material
      if(!mat||cache.has(mat)||!mat.color?.equals(new T.Color(f.c)))return
      cache.add(mat);mat.roughness=f.finish==='marble'?.21:.64
-     if(['wood','wooden','walnut','oak','dark walnut'].includes(f.finish)){
+     if(['dark wood','wood','wooden','walnut','oak','dark walnut'].includes(f.finish)){
       const grain=document.createElement('canvas');grain.width=256;grain.height=128
       const g=grain.getContext('2d');g.fillStyle='white';g.fillRect(0,0,256,128)
       for(let j=0;j<128;j++){g.fillStyle='rgba(75,42,17,'+(.1+.08*Math.sin(j*7.1))+')';g.fillRect(0,j,256,1)}
@@ -325,6 +353,11 @@
  v.render=old=>{
   const oldBrightness=amb.intensity
   build()
+  for(const f of P.furniture){
+   const obj=root.children.find(m=>m.userData.k==='f'&&m.userData.id===f.id)
+   if(!obj||!obj.children.length||Math.hypot(obj.position.x-f.x,obj.position.z-f.z)>.001)fail('Furniture could not be verified in the model.')
+  }
+  if(P.roofColor&&roof.material.color.getHexString()!==P.roofColor.slice(1))fail('Roof finish unavailable.')
   if(!reduced){
    for(const m of root.children){
     if(m.userData.k==='room'&&P.rooms[m.userData.i]?.accent!==old.rooms[m.userData.i]?.accent){

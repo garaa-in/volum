@@ -22,3 +22,4 @@ Chrome with updated studio.js verified clear uploader, collapsed account access 
 Unmodified live HTTPS site in Chrome passed Studio and Projects visibility checks.
 4 tests passed for upload, projects and guest cloud routes. Guest generation does not persist projects on server.
 0fc16e4 guest Chrome PNG and dropped JPEG produced 2 rooms. PDF 502. New code passed pytest (6) and tests/browser.py including L PNG, PDF, exports and mobile.
+Live 73ba68d PDF and pasted PNG passed in fresh Chrome after deployment. During deploy a previous session expired. Local tests/guest_flow.py passed PNG, JPEG drop, PDF, paste and scene checks after correcting light green parser. vora_browser.py scene and node tests/vora-core.cjs passed. Chrome LanguageModel unavailable.

@@ -58,6 +58,7 @@
  <div id="voLog"></div></section>
  <button id="voOrb" aria-label="Open VØRA" aria-expanded="false"><i></i>VØRA</button>`
  document.body.append(host)
+ host.addEventListener('pointerdown',e=>e.stopPropagation())
  const el=id=>host.querySelector('#vo'+id),panel=el('Panel'),input=el('Text'),mic=el('Mic')
  const synth=window.speechSynthesis,Recognition=window.SpeechRecognition||window.webkitSpeechRecognition
  let session=0,rec=null,loop=false,speaking=false,oldVolume,press=0,suppress=false
@@ -100,7 +101,7 @@
  }
  async function run(s,spoken=false){
   if(!s.trim())return
-  if(v.busy&&!/^(stop|cancel( that)?|stop listening)[.!]?$/i.test(s.trim())){el('Answer').textContent='Say Stop to cancel the current action.';return}
+  if(v.busy&&!/^(stop scrolling|stop|cancel( that)?|stop listening)[.!]?$/i.test(s.trim())){el('Answer').textContent='Say Stop to cancel the current action.';return}
   if(!spoken){loop=false;if(rec||speaking)halt()}
   const id=++session
   el('Heard').textContent=s;input.value=''
