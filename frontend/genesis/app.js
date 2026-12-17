@@ -8,11 +8,11 @@ const guard=fn=>async(...args)=>{try{return await fn(...args)}catch(e){say(e.mes
 const choices=(el,rows)=>el.replaceChildren(...rows.map(([k,v])=>new Option(v,k)))
 const ops={ask:'Choose the solid…',extrude:'Extrude profile',sphere:'Sphere',cylinder:'Cylinder / disc',cone:'Cone',pyramid:'Pyramid',torus:'Torus',revolve:'Revolve left edge',loft:'Loft to scaled profile',sweep:'Straight sweep + twist'}
 choices(q('Op'),Object.entries(ops))
-const palette={Aluminium:0xb8beca,Graphite:0x434353,Porcelain:0xeeeaf7,Brass:0xd6a268,Oak:0xbf926a,Lavender:0xbdb4d5}
+const palette={Aluminium:0xb9bab5,Graphite:0x41443e,Porcelain:0xf5f4ef,Brass:0xd6a268,Oak:0xbf926a,Lavender:0xbdb4d5}
 const context=()=>document.getElementById('v-genesis').classList.contains('on')
 let inputs=[],drawings=[],job,solid,result,index=0,picked=new Set(),history=[],cursor=-1,loading=false,building=false,worker=null
 const part=()=>job?.parts[index]
-const drawColor='#796197'
+const drawColor='#536546'
 const role=i=>q('Role'+i).value
 const addOption=(id,s,fn)=>{let b=document.createElement('button');b.textContent=s;b.onclick=guard(fn);q(id).append(b);return b}
 const dimMsg='Set the width or diameter and any missing depth in millimetres.'
@@ -20,9 +20,9 @@ function showDraft(){
  const svg=q('Draft'),paths=job.parts.map((p,i)=>{
   const path=document.createElementNS('http://www.w3.org/2000/svg','path')
   path.setAttribute('d',p.profile.contours.map(c=>'M'+c.map(([a,b])=>a+' '+(-b)).join('L')+'Z').join(' '))
-  path.setAttribute('stroke',i===index?drawColor:'#232131');path.setAttribute('stroke-width',1.7)
+  path.setAttribute('stroke',i===index?drawColor:'#252a23');path.setAttribute('stroke-width',1.7)
   path.setAttribute('fill-rule','evenodd');path.setAttribute('vector-effect','non-scaling-stroke')
-  path.setAttribute('fill',i===index?'#bdb4d56b':'#f0edf9')
+  path.setAttribute('fill',i===index?'#a3ad916b':'#e5e8dc')
   path.onclick=()=>{select(i);showDraft()}
   return path
  })
@@ -228,9 +228,9 @@ on('Original',()=>{if(q('Draft').hasAttribute('hidden')||!result)showDraft();els
 
 // Independent model and camera. No edits to the architecture scene.
 const canvas=q('Canvas'),space=new T.Scene(),group=new T.Group(),axes=new T.AxesHelper(1)
-const light=new T.DirectionalLight(0xfffaff,1.25);light.position.set(4,8,6)
-const rim=new T.DirectionalLight(0xc3c3ff,.75);rim.position.set(-3,1,-5)
-space.add(group,axes,new T.HemisphereLight(0xffffff,0xb9afcc,.94),light,rim)
+const light=new T.DirectionalLight(0xfffaf0,1.25);light.position.set(4,8,6)
+const rim=new T.DirectionalLight(0xf4f4ec,.75);rim.position.set(-3,1,-5)
+space.add(group,axes,new T.HemisphereLight(0xffffff,0xb6b5a8,.94),light,rim)
 let gl,cam,ortho=true,radius=1,theta=.72,phi=.48,span=1,drag,wire=false,clip=false,split=false,solo=false,measure=false,firstPoint
 const center=new T.Vector3(),target=new T.Vector3(),plane=new T.Plane(new T.Vector3(0,0,-1),0)
 function clearMeshes(){
@@ -255,7 +255,7 @@ function render(){
 new ResizeObserver(render).observe(q('Viewport'))
 function highlight(){
  group.children.forEach((m,i)=>{
-  m.material.emissive.setHex(picked.has(i)&&group.children.length>1?0x201831:0)
+  m.material.emissive.setHex(picked.has(i)&&group.children.length>1?0x1d2416:0)
   m.visible=group.children.length===1||!solo||picked.has(i)
   m.material.wireframe=wire
   m.position.x=split?(i-(group.children.length-1)/2)*span*.38:0
@@ -287,7 +287,7 @@ function display(data,model,reset){
   const geo=g.toNonIndexed();g.dispose();geo.computeVertexNormals()
   const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({color:palette[p.material],metalness:.22,roughness:.51,transparent:p.alpha<1,opacity:p.alpha,side:T.DoubleSide}))
   mesh.name='Component '+(i+1)
-  mesh.add(new T.LineSegments(new T.EdgesGeometry(geo,19),new T.LineBasicMaterial({color:0x504a62,transparent:true,opacity:.52*p.alpha})))
+  mesh.add(new T.LineSegments(new T.EdgesGeometry(geo,19),new T.LineBasicMaterial({color:0x45483f,transparent:true,opacity:.52*p.alpha})))
   group.add(mesh)
  })
  check(group.children.length===data.meshes.length,'Scene update failed.')

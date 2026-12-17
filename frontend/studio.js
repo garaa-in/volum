@@ -440,7 +440,7 @@ window.compactSamples=(list,preview,stride=1)=>{
  if(!extra.length)return
  const button=document.createElement('button')
  button.type='button'
- button.style.cssText='grid-column:1/-1;text-align:center;padding:12px;background:#f0edf9;color:#403653;font-size:13px'
+ button.style.cssText='grid-column:1/-1;text-align:center;padding:12px;background:#e5e8dc;color:#35432f;font-size:13px'
  button.setAttribute('aria-controls',list.id)
  const update=open=>{
   extra.forEach(item=>item.hidden=!open)

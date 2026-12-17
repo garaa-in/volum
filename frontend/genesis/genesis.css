@@ -1,49 +1,49 @@
 /* GENESIS hosted shell */
-:root{--iv:#fff;--gr:#191919;--cg:#bdb4d5;--si:#f0edf9;--ln:#19191926;--paper:#f8f6ff;--soft:#f0edf9}
-body:not(.work),body:not(.work) header{background:#fff;color:#191919}
-#v-genesis{background:var(--paper);color:#191919}
+:root{--cg:var(--ol);--paper:var(--iv);--soft:#e5e8dc}
+body:not(.work),body:not(.work) header{background:var(--iv);color:#171917}
+#v-genesis{background:var(--paper);color:#171917}
 #v-genesis:fullscreen{padding:0;--bar:0px;overflow:auto}
 #gx{height:calc(100dvh - var(--bar));display:grid;grid-template-columns:clamp(220px,19vw,290px) minmax(0,1fr) clamp(250px,22vw,330px);font-size:14px;line-height:1.42}
-#gx aside{background:white;overflow:auto;padding:24px 20px 110px;scrollbar-width:thin}
+#gx aside{background:var(--iv);overflow:auto;padding:24px 20px 110px;scrollbar-width:thin}
 #gSource{border-right:1px solid var(--ln)}
 #gOptions{border-left:1px solid var(--ln)}
 #gx h2{font-size:22px;margin:0;letter-spacing:.04em}
 #gx .gsub,#gScale{font:11px/1.5 'Courier New',monospace;letter-spacing:.1em;text-transform:uppercase}
-#gx p,#gReport{color:#595761;font-size:13px;margin:10px 0 18px;overflow-wrap:anywhere}
-#gx button,#gx select,#gx input,#gSheet button{padding:9px 10px;background:white;color:#191919;border:1px solid #19191930;font:inherit;line-height:1.25;min-width:0}
+#gx p,#gReport{color:#575a50;font-size:13px;margin:10px 0 18px;overflow-wrap:anywhere}
+#gx button,#gx select,#gx input,#gSheet button{padding:9px 10px;background:var(--iv);color:#171917;border:1px solid #17191730;font:inherit;line-height:1.25;min-width:0}
 #gx button{transition:background .2s,color .2s}
 #gx button:hover,#gx button.active,#gSheet button:hover{background:var(--soft);border-color:var(--cg)}
 #gx button:disabled{opacity:.42;cursor:default}
-#gx #gPick,#gx #gBuild{display:block;background:#191919;color:white;width:100%;padding:14px;margin:16px 0 10px;text-align:left}
-#gx #gBuild:hover,#gx #gPick:hover{background:#544968}
+#gx #gPick,#gx #gBuild{display:block;background:#171917;color:white;width:100%;padding:14px;margin:16px 0 10px;text-align:left}
+#gx #gBuild:hover,#gx #gPick:hover{background:#405438}
 #gx #gHouse,#gx #gDrawing{width:100%;margin:8px 0}
 #gx summary{padding:14px 0;cursor:pointer;border-top:1px solid var(--ln)}
 #gx label,.grow,#gTools{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 #gx label{margin:9px 0;font-size:13px;overflow-wrap:anywhere}
 #gx select{max-width:100%}
-#gx input{width:96px;accent-color:#756a91}
+#gx input{width:96px;accent-color:#526347}
 #gx #gPage{width:52px}
 #gx #gTree button{display:block;width:100%;text-align:left;font-size:13px;margin:5px 0}
 #gTree{max-height:162px;overflow:auto;margin:12px 0}
 #gLibrary{display:grid;grid-template-columns:1fr 32px}
 #gx #gLibrary button{border:0;border-bottom:1px solid var(--ln);text-align:left;padding:11px 4px;font-size:13px}
-#gMain{position:relative;display:flex;flex-direction:column;min-height:0;background:linear-gradient(90deg,#bdb4d528 1px,transparent 1px),linear-gradient(#bdb4d528 1px,transparent 1px);background-size:50px 50px}
+#gMain{position:relative;display:flex;flex-direction:column;min-height:0;background:linear-gradient(90deg,#a3ad9128 1px,transparent 1px),linear-gradient(#a3ad9128 1px,transparent 1px);background-size:50px 50px}
 #gViewport{position:relative;flex:1;min-height:0;overflow:hidden}
 #gCanvas,#gDraft,#gEmpty{width:100%;height:100%;position:absolute;inset:0;touch-action:none}
 #gDraft path{cursor:pointer}
 #gEmpty{display:grid;align-content:center;justify-items:center}
-#gEmpty svg{width:38%;color:#80739f;margin-bottom:25px}
+#gEmpty svg{width:38%;color:#738164;margin-bottom:25px}
 #gEmpty h3{font-size:clamp(20px,2.5vw,40px);font-weight:400;letter-spacing:-.05em;margin:0}
 #gCanvas{cursor:grab}
 #gx [hidden],#gDraft[hidden]{display:none!important}
 #gScale{position:absolute;bottom:14px;left:18px;pointer-events:none}
 #gTools,.gbar{justify-content:center;padding:12px;font-size:12px}
-#gStatus{padding:14px 18px;border-top:1px solid var(--ln);background:#fff;overflow-wrap:anywhere;font-size:13px}
+#gStatus{padding:14px 18px;border-top:1px solid var(--ln);background:var(--iv);overflow-wrap:anywhere;font-size:13px}
 #gStatus.error{color:#933622}
 #gReport{white-space:pre-line}
-#gSheet{width:min(90vw,1200px);margin:auto;padding:12px;background:white;border:1px solid var(--cg)}
+#gSheet{width:min(90vw,1200px);margin:auto;padding:12px;background:var(--iv);border:1px solid var(--cg)}
 #gSheet svg{width:100%;height:auto}
-#gSheet::backdrop{background:#19191955}
+#gSheet::backdrop{background:#17191755}
 body:has(#v-genesis.on) #vora{bottom:10px;right:12px}
 @media(min-width:941px){body:has(#v-genesis.on) #vora{left:14px;right:auto}}
 #gx #gPrevious{margin:8px 0;background:var(--soft)}
@@ -60,15 +60,15 @@ body:has(#v-genesis.on) #vora{bottom:10px;right:12px}
 #gx button{min-height:38px}
 }
 #stage{background-color:#f8f6ff}
-#eyebrow:before,#number:before{background:#9d90bb}
+#eyebrow:before,#number:before{background:#899579}
 #stage #copy{max-width:37vw}
 #stage h1{font-size:min(6.1vw,10.8svh);margin:3.4svh 0}
-#stage #copy p{max-width:34vw;margin:2svh 0 3svh;font-size:clamp(14px,1.15vw,21px);color:#514f5c}
+#stage #copy p{max-width:34vw;margin:2svh 0 3svh;font-size:clamp(14px,1.15vw,21px);color:#45493e}
 #heroLinks{display:flex;gap:22px;margin-top:22px}
 #stage #heroLinks button{font-size:13px;font-weight:400;border-bottom:1px solid var(--cg);padding-bottom:3px}
 #gObjects{position:absolute;top:calc(var(--bar) + 2svh);right:var(--edge);display:flex;gap:1.4vw;align-items:center;z-index:4}
-#gObjects button{background:none;border:0;padding:7px 0;color:#575360;font-size:clamp(12px,1vw,15px)}
-#gObjects button.active{box-shadow:0 1px #191919;color:#191919}
+#gObjects button{background:none;border:0;padding:7px 0;color:#575a50;font-size:clamp(12px,1vw,15px)}
+#gObjects button.active{box-shadow:0 1px #171917;color:#171917}
 #gHero{position:absolute;right:1%;top:calc(var(--bar) + 7svh);width:58%;height:calc(82svh - var(--bar));cursor:grab;touch-action:none}
 #stage.demoPart :is(#model,#modes,#caption,#explore,#resolution),#stage.inside #gObjects,body.intro #gObjects,#gObjects[hidden]{display:none}
 @media(max-width:900px){
