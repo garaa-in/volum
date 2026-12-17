@@ -14,3 +14,4 @@ Check sample previews on Render after manual deployment.
 Sample preview verification complete. Resume geometry fixtures when requested.
 Verify deployed theme on Render.
 Theme verification complete.
+Verify rendered stage after deploy.

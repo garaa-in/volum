@@ -92,3 +92,4 @@ Chrome 1300 and 390 px expand and collapse passed for both sample lists.
 Render c88c04d live. Verified 6 and 2 previews, expand and collapse at 390 and 1300 px in Chrome.
 Chrome tests/hero.py passed after palette restoration including mobile flange.
 Live 4625fdc Chrome computed ivory rgb(246,244,237) on body, Genesis and source panel.
+Previous theme check missed #stage. Added computed stage regression to tests/hero.py and passed locally.

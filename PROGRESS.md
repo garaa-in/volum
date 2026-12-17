@@ -35,3 +35,4 @@ GENESIS view width correction, snap, job guards, contextual assistant tips and s
 GENESIS 2d0b428 live on the existing Render free service. Production guest CAD, OCR, typed commands, independent mesh reloads and bungalow checks passed. Scope and limitations in docs/GENESIS.md. No infrastructure or schema changes.
 Compact previews in Genesis and Blueprint Studio with expandable lists.
 Restored original ivory, graphite and olive theme across the hosted app.
+Removed hardcoded lavender on the visible homepage stage.

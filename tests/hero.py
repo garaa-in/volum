@@ -8,6 +8,7 @@ with sync_playwright() as pw:
     p.on('pageerror',lambda e:errors.append(str(e)[:140]))
     p.goto('http://127.0.0.1:8916')
     Path('.cache').mkdir(exist_ok=True)
+    assert p.locator('#stage').evaluate('e=>getComputedStyle(e).backgroundColor===getComputedStyle(document.body).backgroundColor')
     for i in [1,2,3,4,5,0]:
         p.locator('#gObjects button').nth(i).click()
         if i==2:p.screenshot(path='.cache/gear.png')

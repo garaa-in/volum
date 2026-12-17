@@ -59,7 +59,7 @@ body:has(#v-genesis.on) #vora{bottom:10px;right:12px}
 #gTools,.gbar{padding:6px}
 #gx button{min-height:38px}
 }
-#stage{background-color:#f8f6ff}
+#stage{background-color:var(--iv)}
 #eyebrow:before,#number:before{background:#899579}
 #stage #copy{max-width:37vw}
 #stage h1{font-size:min(6.1vw,10.8svh);margin:3.4svh 0}
