@@ -417,7 +417,7 @@ samples.then(rows=>rows.forEach((row,i)=>{
   return loadFiles([new File([row.svg],row.name+'.svg',{type:'image/svg+xml'})])
  })
  addOption('Library','↓',()=>dl(row.name+'.svg',row.svg,'image/svg+xml')).title='Download '+row.name+' SVG'
-})).catch(()=>say('Example drawings unavailable.',true))
+})).then(()=>window.compactSamples(q('Library'),[0,1,5,6,7,8],2)).catch(()=>say('Example drawings unavailable.',true))
 for(const [id,label] of [['bungalow-1','Residential house'],['villa-0','Courtyard villa'],['townhouse-0','Townhouse L0'],['townhouse-1','Townhouse L1'],['townhouse-2','Townhouse L2']]){
  addOption('Library',label,async()=>{go('studio');await window.openSheet(id)})
  addOption('Library','↓',()=>{const a=document.createElement('a');a.href='/sheets/'+id+'.pdf';a.download=id+'.pdf';a.click()}).title='Download '+label

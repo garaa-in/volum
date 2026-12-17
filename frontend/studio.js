@@ -434,6 +434,27 @@ val('gen').onclick=async()=>{
   if(id===revision){busy='';progress(e.message,true);jump('planStep')}
  }finally{if(id===revision&&busy){busy='';progress()}}
 }
+window.compactSamples=(list,preview,stride=1)=>{
+ const items=Array.from(list.children)
+ const extra=items.filter((_,i)=>!preview.includes(Math.floor(i/stride)))
+ if(!extra.length)return
+ const button=document.createElement('button')
+ button.type='button'
+ button.style.cssText='grid-column:1/-1;text-align:center;padding:12px;background:#f0edf9;color:#403653;font-size:13px'
+ button.setAttribute('aria-controls',list.id)
+ const update=open=>{
+  extra.forEach(item=>item.hidden=!open)
+  button.setAttribute('aria-expanded',String(open))
+  button.textContent=open?'Show fewer ↑':'Show '+extra.length/stride+' more ↓'
+ }
+ button.onclick=()=>{
+  const open=button.getAttribute('aria-expanded')!=='true'
+  update(open)
+  if(!open)button.scrollIntoView({block:'nearest'})
+ }
+ list.append(button)
+ update(false)
+}
 const gallery=val('samples')
 gallery.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:12px'
 gallery.textContent='Loading plans…'
@@ -470,6 +491,7 @@ fetch('/sheets/index.json').then(r=>r.json()).then(rows=>{
   }
   gallery.append(box)
  }
+ window.compactSamples(gallery,[0,1])
 }).catch(()=>{gallery.textContent='Samples unavailable. Upload a plan above.'})
 val('compare').onclick=()=>{
  const c=document.createElement('canvas');c.width=1800;c.height=560

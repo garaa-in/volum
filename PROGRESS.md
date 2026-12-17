@@ -33,3 +33,4 @@ GENESIS workstation and hosted hero active. 12 original vector samples plus dedi
 GENESIS view width correction, snap, job guards, contextual assistant tips and seeded training lab ready. Free service on main with manual deploy confirmed.
 
 GENESIS 2d0b428 live on the existing Render free service. Production guest CAD, OCR, typed commands, independent mesh reloads and bungalow checks passed. Scope and limitations in docs/GENESIS.md. No infrastructure or schema changes.
+Compact previews in Genesis and Blueprint Studio with expandable lists.

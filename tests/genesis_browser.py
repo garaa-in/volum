@@ -53,6 +53,7 @@ with sync_playwright() as pw:
     assert '2 holes' in p.inner_text('#gTree')
     assert state()['triangles']>300
     if 'samples' in sys.argv:
+        p.locator('#gLibrary [aria-expanded=false]').click()
         for i in range(12):
             with p.expect_response(lambda r:'analyze?' in r.url):p.locator('#gLibrary button').nth(10+i*2).click()
             p.locator('#gStatus').filter(has_text=re.compile('Check the contours|Approximate|VØRA')).wait_for()

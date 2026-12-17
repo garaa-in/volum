@@ -88,3 +88,4 @@ python -X utf8 tests/genesis_raster.py
 ```
 
 Render health reported cloud mode and segmentation present. In a separate live Chrome test, the homepage upload action opened a generated PNG. OCR and reconstruction produced a 60 mm sphere. A typed two-step VØRA instruction rebuilt it at 64 mm and set brass. The first test harness used an eval-based Playwright wait blocked by CSP. A locator-based wait passed with the existing production security policy unchanged.
+Chrome 1300 and 390 px expand and collapse passed for both sample lists.
