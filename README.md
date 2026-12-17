@@ -30,3 +30,11 @@ python tests/browser.py uses system Python with Pillow, Playwright and installed
 ## Handoff
 Read AGENTS.md, PROJECT_CONTEXT.md, PROGRESS.md and NEXT_STEPS.md, then DEPLOYMENT.md. Never deploy VOLUM_MODE=local. No paid services. The hosted edition removes the music track. Check licensing before commercial use.
 VØRA is available in the HTTP studio and homepage. See [voice and text commands](docs/VORA.md).
+
+## Guest demo and synthetic drawings
+
+Open Blueprint Studio. Choose a sheet under Sample plans or set a PDF page (1–20) before dropping a file. Published examples come from scripts/draw_samples.py (ReportLab and pypdfium2) and run through the same upload, analysis and validation routes. Sample widths are printed centre-line distances. For your own plan, calibrate with a known dimension. Check every wall and opening before Review rooms. Rename rooms, check the confirmation box and generate. A guest session is temporary. Export before reload.
+
+Try “Name room 1 living room”, “Add a table in the living room”, “Move it slightly left”, “Change it to dark wood”, “Add four chairs around it”. Placement needs clear space. Say “Undo” to reverse a change. The Add button exposes the furniture list for “Select the fourth item”. Chrome browser speech may use a browser service. An installed LanguageModel is optional for unsupported phrasing. No paid API or automatic model download. Local Whisper requires the existing verified local setup.
+
+For a townhouse generate L0, open Floors in Properties and confirm alignment for Ground. Repeat with distinct L1 and L2 sheets, assigning First and Second. X/Z offsets locate the minimum plan coordinates relative to a common origin. Confirm offsets from actual references. Select any assigned level, then Stack or Explode. Assemblies last only this session. Each floor has independent saving, export, editing and walking. No stair traversal. Outdoor and stair labels remain annotations, not structural or pool designs.

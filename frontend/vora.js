@@ -11,6 +11,7 @@
  const rule=(pattern,convert)=>rules.push([pattern,convert])
  const emit=(state,message)=>listeners.forEach(fn=>fn(state,message))
  const normalize=s=>s.toLowerCase().trim().replace(/[?!.]+$/,'').replace(/^(?:please |vora |vøra |can you |could you )+/,'')
+ .replace(/^at (?:a )?(table|chair|sofa|bed|cabinet|lamp|plant) (in|inside|near) /,'add a $1 $2 ')
  .replace(/^(?:place|insert|put|bring in|create) (?!a new project)/,'add ').replace(/^add (a |the )?dining table/,'add a table').replace(/^add (a |an )?(.+?) (?:inside|into|to) (?:the )?/,'add $2 in the ')
  .replace(/^go back to (?:the )?previous page$/,'go back').replace(/^enter walkthrough$/,'take me inside the house').replace(/^change it to /,'change its material to ')
  .replace(/^(?:living room mein ek table add karo|लिविंग रूम में एक टेबल ऐड करो)$/,'add a table in the living room')
@@ -22,7 +23,7 @@
   if(!memories.has(P.id))memories.set(P.id,{recent:[],room:null,log:[]})
   return memories.get(P.id)
  }
- const compact=()=>({controls:(typeof document.querySelectorAll==='function'?Vora.controls():[]).filter(c=>c.visible&&c.enabled).slice(0,22),selected:P.furniture?.find(f=>f.id===sel?.id)?.t,tools:[...actions.keys()].filter(k=>/^(scene|camera|query)\./.test(k)),commands:memory().log.slice(0,2).map(r=>r[0]),page:page(),project:P.id,selection:sel,view:walking?'walk':styleMode,rooms:P.rooms.map(r=>r.n),recent:memory().recent.slice(0,3)})
+ const compact=()=>({floor:Vora.level?.(),controls:(typeof document.querySelectorAll==='function'?Vora.controls():[]).filter(c=>c.visible&&c.enabled).slice(0,22),selected:P.furniture?.find(f=>f.id===sel?.id)?.t,tools:[...actions.keys()].filter(k=>/^(scene|camera|query)\./.test(k)),commands:memory().log.slice(0,2).map(r=>r[0]),page:page(),project:P.id,selection:sel,view:walking?'walk':styleMode,rooms:P.rooms.map(r=>r.n),recent:memory().recent.slice(0,3)})
  function nav(target){
   if(page()!==target){previous=page();go(target)}
   if(page()!==target)fail('Wait for the page transition.')
@@ -40,7 +41,7 @@
   for(const item of plan){
    if(!Array.isArray(item)||item.length!==2||!actions.get(item[0])?.check(item[1]))fail('Unsupported action or value.')
   }
-  if(plan.length>1&&plan.some(([k])=>['project.save','project.history','project.latest','model.generate','ui.activate','ui.fullscreen','blueprint.pick','project.new'].includes(k)))fail('Run that project or browser action separately.')
+  if(plan.length>1&&plan.some(([k])=>['ui.sheet','ui.ordinal','project.save','project.history','project.latest','model.generate','ui.activate','ui.fullscreen','blueprint.pick','project.new'].includes(k)))fail('Run that project or browser action separately.')
  }
  async function execute(raw){
   const start=performance.now(),s=normalize(String(raw)),timing={planning:0,provider:0,execution:0}
@@ -55,19 +56,23 @@
    let plan=s.split(/\s*(?:[,;]\s*(?:and\s+)?|\s+and\s+then\s+|\s+then\s+|\s+and\s+)\s*/).map(part=>parse(normalize(part)))
    if(plan.includes(undefined)){
     if(!provider)fail('Which action or object do you mean?')
-    const t=performance.now(),owner=P.id
+    const t=performance.now(),owner=P.id,state=snap(),selection=JSON.stringify(sel)
     try{plan=await (async()=>{
       const timeout=AbortSignal.any([signal,AbortSignal.timeout(3500)])
       return Promise.race([provider.plan(s,compact(),timeout),new Promise((_,reject)=>timeout.addEventListener('abort',reject,{once:true}))])
      })()}
     catch{fail('Planner unavailable. Try a shorter command.')}
     timing.provider=performance.now()-t
-    if(P.id!==owner||!Array.isArray(plan)||plan.some(a=>!Array.isArray(a)||!a[0]?.match?.(/^(camera|scene|query)\./)||a[0]==='scene.remove'))fail('I need a more specific instruction.')
+    if(P.id!==owner||state!==snap()||selection!==JSON.stringify(sel)||!Array.isArray(plan)||plan.some(a=>!Array.isArray(a)||!a[0]?.match?.(/^(camera|scene|query)\./)||a[0]==='scene.remove'))fail('I need a more specific instruction.')
    }
    abort();validate(plan)
    timing.planning=performance.now()-start-timing.provider
    const exec=performance.now()
    emit('executing','Applying…')
+   if(plan.length>1&&plan[0][0]==='level.select'&&plan.slice(1).every(([k])=>/^(scene|camera|query)\./.test(k))){
+    const [key,arg]=plan.shift()
+    done.push(actions.get(key).run(arg,signal))
+   }
    if(plan.some(([key])=>actions.get(key).edit)){
     if(plan.length>1&&plan.some(([k])=>!k.match(/^(scene|camera|query)\./)))fail('Please separate editing from navigation or walking.')
     before=snap();oldMem=clone(memory());oldSel=sel
@@ -124,6 +129,8 @@
   if(el.scrollTop===y)fail('Could not scroll this panel.')
   return 'Scrolling.'
  })
+ rule(/^(?:choose|open|load|show) (?:the )?(apartment|duplex|villa|ell|bungalow|urban|townhouse|penthouse)(?: sample)?(?: level ([012]))?$/,m=>['ui.sheet',m[1]+'-'+(m[2]||0)])
+ register('ui.sheet',s=>typeof s==='string',key=>{nav('studio');return window.openSheet(key)})
  rule(/^keep scrolling$/,()=>['ui.scroll','keep'])
  rule(/^(?:scroll (?:to|until you reach)|open|show) (?:the )?(sample plans|samples|blueprint section)$/,m=>['ui.section',m[1].startsWith('sample')?'samples':'drop'])
  register('ui.section',one('samples','drop'),async id=>{

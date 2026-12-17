@@ -13,8 +13,9 @@ const api=async(url,data,method='POST')=>{
  return body
 }
 const status=s=>{val('analysisStatus').textContent=s}
+val('drop').after(Object.assign(document.createElement('div'),{innerHTML:'<label>PDF page <input id="sheetPage" type="number" min="1" max="20" value="1"></label> · one floor per upload'}))
 val('file').accept='image/png,image/jpeg,application/pdf'
-$('#drop small').textContent='PNG / JPEG / single-page PDF · Paste an image'
+$('#drop small').textContent='PNG / JPEG / PDF · Paste an image'
 $('#handoff p').textContent='Upload a residential floor plan, review the detected walls and explore your model.'
 val('drop').parentNode.insertAdjacentHTML('afterbegin','<p role="status" id="analysisStatus" style="white-space:pre-line;margin:0"></p>')
 bp.insertAdjacentHTML('afterend',`
@@ -105,6 +106,7 @@ async function connect(){
   if(!token){persist();if(PM.failed||!PM.all().some(p=>p.id===P.id))throw Error('Save failed. Export JSON.');return 'Saved for this session. Export before reload.'}
   if(!P.footprint)throw Error('Generate a reviewed plan to save in the cloud.')
   const project=P,fields={
+   names:P.rooms.map(r=>r.n),roofColor:P.roofColor,
    walls:P.walls.map(({h,c})=>({h,c})),floors:P.rooms.map(r=>r.f),light:P.light||1,
    accents:P.rooms.map(r=>r.accent||null),glassTint:P.glassTint||.35,
    furniture:P.furniture.map(({id,t,x,z,c,r,size,finish})=>({id,t,x,z,c,r,size,finish}))
@@ -162,9 +164,10 @@ takeFile=async file=>{
  val('rooms').replaceChildren()
  drawBP()
  val('gen').disabled=true
+ val('srcTag').textContent='Awaiting analysis'
  status('Uploading…')
  try{
-  const {job_id}=await api('blueprints/analyze',file)
+  const {job_id}=await api('blueprints/analyze?page='+(file.type==='application/pdf'?Number(val('sheetPage').value):1),file)
   let job
   do{
    await new Promise(r=>setTimeout(r,config?.mode==="cloud"?1500:500))
@@ -184,7 +187,7 @@ takeFile=async file=>{
   val('planName').value=file.name.replace(/\.[^.]+$/,'').slice(0,80)||'My home'
   val('notes').value=''
   status([scan.engine+' · '+S.tr.length+' wall proposals',...scan.warnings,scan.text.length?'Read from plan · '+scan.text.map(r=>r.text).join(', '):''].join('\n'))
-  mode('select')
+  mode('select');return true
  }catch(e){if(id===revision){status(e.message+' Choose another file or trace on a blank grid.');val('gen').disabled=true}}
 }
 document.addEventListener('paste',e=>{
@@ -330,6 +333,43 @@ val('gen').onclick=async()=>{
   p.cost=clone(SAMPLE.cost);PM.put(p);loadProject(p,false);go('work');if(!reduced)window.replayBuild();toast(config?.mode==='cloud'&&!token?'Guest model ready. Export before reloading.':'Generated from your reviewed floor plan.');if(token){keepOriginal(p,original).catch(()=>toast('Model saved. Original file upload was not confirmed.'));listCloud().catch(()=>{})}
  }catch(e){toast(e.message)}finally{val('gen').disabled=!preview}
 }
+const gallery=val('samples')
+gallery.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:12px'
+gallery.textContent='Loading plans…'
+let sheetRevision=0
+window.openSheet=async key=>{
+ const pick=gallery.querySelector('[data-plan="'+CSS.escape(key)+'"]')
+ if(!pick)throw Error('Choose an available sheet.')
+ const id=++sheetRevision,prior=revision
+ val('sheetPage').value=1
+ const res=await fetch('/sheets/'+key+'.pdf')
+ if(!res.ok)throw Error('Sheet unavailable. Try the PNG.')
+ const blob=await res.blob()
+ if(id!==sheetRevision||prior!==revision)throw Error('Selection changed.')
+ if(!await takeFile(new File([blob],key+'.pdf',{type:'application/pdf'})))throw Error(val('analysisStatus').textContent)
+ val('unit').value='m';val('distance').value=pick.dataset.width
+ val('planName').value=pick.dataset.title
+ val('spanX').click()
+ val('calibration').textContent+=' · based on printed width. Verify limits before confirming.'
+ val('review').scrollIntoView({block:'center'})
+ return 'Analysis ready. Check scale, review rooms and confirm the layout.'
+}
+fetch('/sheets/index.json').then(r=>r.json()).then(rows=>{
+ gallery.replaceChildren()
+ for(const {id,title,width,level} of rows){
+  const box=document.createElement('div'),b=document.createElement('button')
+  const label=title+' · L'+level
+  Object.assign(b.dataset,{plan:id,width,title:label})
+  b.style.cssText='width:100%;font-size:13px'
+  const im=new Image();im.loading='lazy';im.src='/sheets/'+id+'.png';im.style.width='100%';im.alt=''
+  b.append(im,label);b.onclick=()=>window.openSheet(id).catch(e=>status(e.message))
+  box.append(b)
+  for(const ext of ['pdf','png']){
+   const a=document.createElement('a');a.href='/sheets/'+id+'.'+ext;a.download=id+'.'+ext;a.textContent=ext.toUpperCase();a.style.cssText='color:inherit;font-size:12px;margin-right:10px';box.append(a)
+  }
+  gallery.append(box)
+ }
+}).catch(()=>{gallery.textContent='Samples unavailable. Upload a plan above.'})
 val('compare').onclick=()=>{
  const c=document.createElement('canvas');c.width=1800;c.height=560
  const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,1800,560)

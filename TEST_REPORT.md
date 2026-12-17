@@ -23,3 +23,22 @@ Unmodified live HTTPS site in Chrome passed Studio and Projects visibility check
 4 tests passed for upload, projects and guest cloud routes. Guest generation does not persist projects on server.
 0fc16e4 guest Chrome PNG and dropped JPEG produced 2 rooms. PDF 502. New code passed pytest (6) and tests/browser.py including L PNG, PDF, exports and mobile.
 Live 73ba68d PDF and pasted PNG passed in fresh Chrome after deployment. During deploy a previous session expired. Local tests/guest_flow.py passed PNG, JPEG drop, PDF, paste and scene checks after correcting light green parser. vora_browser.py scene and node tests/vora-core.cjs passed. Chrome LanguageModel unavailable.
+
+## Synthetic residential sheets
+Local tests/check_sheets.py via the isolated decoder, U-Net, OCR and Plan generation. PNG and PDF returned matching counts. Counts are proposals, not verified opening or label accuracy. Earlier aligned partitions across the central corridor created extra rooms. Revised those drawings with staggered partitions. Review parallel breaks manually on similar real drawings.
+
+Sheet | Rooms | Expected | Walls | Doors | Windows | OCR strings
+---|---|---|---|---|---|---
+apartment-0.pdf | 8 | 8 | 11 | 8 | 7 | 20
+duplex-0.pdf | 8 | 8 | 11 | 11 | 3 | 16
+duplex-1.pdf | 9 | 9 | 12 | 11 | 3 | 22
+villa-0.pdf | 12 | 12 | 20 | 12 | 8 | 6
+ell-0.pdf | 8 | 8 | 12 | 8 | 6 | 7
+bungalow-0.pdf | 8 | 8 | 11 | 13 | 2 | 18
+bungalow-1.pdf | 7 | 7 | 10 | 11 | 1 | 16
+urban-0.pdf | 8 | 8 | 11 | 11 | 1 | 21
+townhouse-0.pdf | 6 | 6 | 10 | 7 | 3 | 12
+townhouse-1.pdf | 6 | 6 | 9 | 6 | 3 | 18
+townhouse-2.pdf | 6 | 6 | 9 | 7 | 1 | 14
+penthouse-0.pdf | 10 | 10 | 17 | 10 | 7 | 11
+7 pytest tests, registry and local Chrome assistant passed. Gallery converted all sheets. Stack test initially targeted penthouse then read hidden text. Corrected test passed townhouse stack, switch and bed upstairs. Synthetic audio originally transcribed at table. Narrow parser fix passed local Whisper on generated PNG (8s). No real mic or installed language model tested.

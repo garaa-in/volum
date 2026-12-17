@@ -13,4 +13,4 @@ require('../frontend/vora.js')
  assert.match(await Vora.execute('help me'),/specific/)
  console.log('Registry checks passed')
 })()
-global.sel=null;global.styleMode="solid";global.walking=false;P.rooms=[]
+global.snap=()=>"state";global.sel=null;global.styleMode="solid";global.walking=false;P.rooms=[]

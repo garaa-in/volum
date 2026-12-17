@@ -15,7 +15,7 @@ def check():
     p.fill('#voText','Scroll down.')
     p.press('#voText','Enter')
     p.wait_for_function('scrollY>0')
-    assert ev('document.querySelector("#vora").dataset.state==="completed"')
+    p.wait_for_selector('#vora[data-state="completed"]')
     p.wait_for_timeout(500)
     p.click('#voMic')
     p.wait_for_timeout(1300)

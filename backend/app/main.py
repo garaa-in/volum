@@ -129,13 +129,13 @@ def expire():
     for key,row in list(jobs.items()):
         if time.monotonic()-row['created']>900:jobs.pop(key,None)
 
-async def process(row,data,key,token):
+async def process(row,data,key,token,page):
     if token:
         from .cloud import record
         await record(token,key,'received')
     proc=None
     try:
-        proc=await asyncio.create_subprocess_exec(sys.executable,'-m','backend.app.worker',cwd=ROOT,
+        proc=await asyncio.create_subprocess_exec(sys.executable,'-m','backend.app.worker',str(page),cwd=ROOT,
             stdin=asyncio.subprocess.PIPE,stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.DEVNULL,
             env={**{k:v for k,v in os.environ.items() if k.upper() in ('SYSTEMROOT','PATH','TEMP','TMP','WINDIR','LANG','LOCALAPPDATA','LD_LIBRARY_PATH')},'OPENBLAS_NUM_THREADS':'1','OMP_NUM_THREADS':'1','MALLOC_ARENA_MAX':'2','MALLOC_TRIM_THRESHOLD_':'65536','MALLOC_MMAP_THRESHOLD_':'131072'},
             limit=8*1024*1024)
@@ -162,7 +162,8 @@ async def process(row,data,key,token):
 
 tasks=set()
 @app.post('/api/blueprints/analyze',status_code=202)
-async def analyze(req:Request):
+async def analyze(req:Request,page:int=1):
+    if not 1<=page<=20:raise HTTPException(422,'Select page 1 to 20.')
     expire()
     if any(j['running'] for j in jobs.values()):raise HTTPException(429,'Another plan is processing. Retry shortly.')
     data=await req.body()
@@ -180,7 +181,7 @@ async def analyze(req:Request):
         recent.append(now)
     key=str(uuid4())
     jobs[key]=dict(owner=req.state.owner,created=time.monotonic(),stage='received',running=True)
-    task=asyncio.create_task(process(jobs[key],data,key,getattr(req.state,'token',None)))
+    task=asyncio.create_task(process(jobs[key],data,key,getattr(req.state,'token',None),page))
     tasks.add(task)
     task.add_done_callback(tasks.discard)
     return {'job_id':key}
@@ -191,6 +192,16 @@ async def status(job_id:UUID,req:Request):
     j=jobs.get(str(job_id))
     if not j or j['owner']!=req.state.owner:raise HTTPException(404,'Job unavailable')
     return {k:v for k,v in j.items() if k in ('stage','result','detail')}
+
+SHEETS=ROOT/'frontend/sheets'
+catalog=json.loads((SHEETS/'index.json').read_text('utf8'))
+allowed_sheets={item['id']+ext for item in catalog for ext in ('.png','.pdf')}
+
+@app.get('/sheets/{name}')
+def sheet(name:str):
+    if name=='index.json':return catalog
+    if name not in allowed_sheets:raise HTTPException(404,'Unknown sheet')
+    return FileResponse(SHEETS/name)
 
 @app.get('/studio.js')
 def studio_js():
@@ -212,7 +223,7 @@ def exports_js():
 @app.get('/vora.js')
 def assistant():
     from fastapi.responses import Response
-    modules=['vora','vora-scene','vora-local','vora-voice']
+    modules=['vora','levels','vora-scene','vora-local','vora-voice']
     return Response('\n'.join((ROOT/'frontend'/f'{m}.js').read_text('utf8') for m in modules),media_type='text/javascript')
 
 WHISPER=LOCAL and (Path.home()/'.cache/whisper/tiny.pt').is_file() and (Path(sys._base_executable).parent/'Lib/site-packages/whisper').is_dir()

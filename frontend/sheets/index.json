@@ -1,0 +1,86 @@
+[
+  {
+    "id": "apartment-0",
+    "title": "Three-bedroom apartment",
+    "width": 14.0,
+    "level": 0,
+    "rooms": 8
+  },
+  {
+    "id": "duplex-0",
+    "title": "Four-bedroom duplex",
+    "width": 15.0,
+    "level": 0,
+    "rooms": 8
+  },
+  {
+    "id": "duplex-1",
+    "title": "Four-bedroom duplex",
+    "width": 15.0,
+    "level": 1,
+    "rooms": 9
+  },
+  {
+    "id": "villa-0",
+    "title": "Courtyard villa",
+    "width": 23.0,
+    "level": 0,
+    "rooms": 12
+  },
+  {
+    "id": "ell-0",
+    "title": "L-shaped residence",
+    "width": 16.0,
+    "level": 0,
+    "rooms": 8
+  },
+  {
+    "id": "bungalow-0",
+    "title": "Contemporary bungalow",
+    "width": 15.0,
+    "level": 0,
+    "rooms": 8
+  },
+  {
+    "id": "bungalow-1",
+    "title": "Contemporary bungalow",
+    "width": 15.0,
+    "level": 1,
+    "rooms": 7
+  },
+  {
+    "id": "urban-0",
+    "title": "Urban apartment",
+    "width": 11.0,
+    "level": 0,
+    "rooms": 8
+  },
+  {
+    "id": "townhouse-0",
+    "title": "Townhouse",
+    "width": 10.0,
+    "level": 0,
+    "rooms": 6
+  },
+  {
+    "id": "townhouse-1",
+    "title": "Townhouse",
+    "width": 10.0,
+    "level": 1,
+    "rooms": 6
+  },
+  {
+    "id": "townhouse-2",
+    "title": "Townhouse",
+    "width": 10.0,
+    "level": 2,
+    "rooms": 6
+  },
+  {
+    "id": "penthouse-0",
+    "title": "Sky terrace penthouse",
+    "width": 18.0,
+    "level": 0,
+    "rooms": 10
+  }
+]

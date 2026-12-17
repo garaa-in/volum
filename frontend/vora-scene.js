@@ -12,6 +12,7 @@
    fail('Which room? '+P.rooms.slice(0,6).map(r=>r.n).join(', '))
   }
   const name=clean(q)
+  if(/^room [0-9]+$/.test(name)&&P.rooms[+name.slice(5)-1])return +name.slice(5)-1
   if(name==='living'&&!P.rooms.some(r=>/^living\b/i.test(r.n))){
    const aliases=P.rooms.map((r,i)=>/^(lounge|family|livingroom|hall living)$/i.test(r.n)?i:-1).filter(i=>i>=0)
    if(aliases.length===1)return aliases[0]

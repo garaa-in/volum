@@ -35,3 +35,10 @@ def test_decode():
         f=io.BytesIO()
         Image.new('RGB',(300,250),'white').save(f,k)
         assert decode(f.getvalue()).width>=300
+def test_page_selection():
+    from backend.app.worker import decode
+    import pytest
+    data=io.BytesIO()
+    Image.new('RGB',(300,250),'white').save(data,'PDF',save_all=True,append_images=[Image.new('RGB',(300,250),'black')])
+    assert decode(data.getvalue(),2).getpixel((25,25))[0]<8
+    with pytest.raises(ValueError):decode(data.getvalue(),3)

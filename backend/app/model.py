@@ -33,6 +33,7 @@ class Room(Strict):
     area:float=Field(gt=0)
 
 class Model(Strict):
+    roofColor:Hex|None=None
     schemaVersion:Literal[1]
     id:UUID
     name:str=Field(min_length=1,max_length=80)
