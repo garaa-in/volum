@@ -31,3 +31,5 @@ Bungalow upload repair. Studio now offers explicit printed width acceptance, gui
 Backup codex/pre-genesis-2e0224a. GENESIS SVG, DXF, raster outline and dimensional analysis use guest worker. Runtime Manifold 4 WASM bundled with license.
 GENESIS workstation and hosted hero active. 12 original vector samples plus dedicated architecture library. Offline HTML untouched.
 GENESIS view width correction, snap, job guards, contextual assistant tips and seeded training lab ready. Free service on main with manual deploy confirmed.
+
+GENESIS 2d0b428 live on the existing Render free service. Production guest CAD, OCR, typed commands, independent mesh reloads and bungalow checks passed. Scope and limitations in docs/GENESIS.md. No infrastructure or schema changes.

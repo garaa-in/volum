@@ -8,3 +8,5 @@ Guest bungalow regression complete. For future reports capture the visible valid
 Implement client kernel and review workspace in frontend/genesis, test multiview and exports.
 Finish mobile placement, training baseline, security and production smoke. Recheck deployment and all profile operations.
 Deploy the verified main release on the existing Render service and run the cloud browser tests. No database changes.
+
+GENESIS release verified. First next task is to add off-centre and partially occluded view fixtures to tests/genesis_browser.py and test feature alignment in frontend/genesis/kernel.js. Use node tests/kernel.mjs and the local server workflow in TEST_REPORT.md. Current fusion requires centred profiles. Keep test-plans/ untracked and keep the music out of hosted builds.

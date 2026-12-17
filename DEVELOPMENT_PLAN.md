@@ -14,3 +14,6 @@
 12. Reconcile docs, limitations, clean checkout test, deployment URLs and final private push.
 Multi-storey and other domains wait for single-floor reliability.
 VØRA gates 1–8: validated registry, opt-in speech and text, navigation and cameras, real furniture and lighting, isolated transactions, optional planner, compact UI, browser tests and existing Render deployment.
+
+## GENESIS follow-up
+Acceptance evidence is recorded in TEST_REPORT.md. Next improvements need labelled, independent drawings with explicit feature and dimension tolerances. Test partial occlusion and matching of sections before expanding automatic view fusion. Separately assess exact B-rep and STEP capability with a compatible runtime. Keep freeform output labelled approximate. See docs/GENESIS.md for the status matrix.

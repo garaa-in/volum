@@ -13,3 +13,8 @@ VØRA live at https://volum-residential.onrender.com on revision ce96556. Local 
 
 ce79924 deployed to https://volum-residential.onrender.com on the existing free service. Manual deployments. No migrations or new keys. Rebuild with bash scripts/render_build.sh to generate both model files. Guest jobs and cookies use process memory. Reload after deploy or restart. Production speech uses browser recognition with permission. Whisper tests are local only.
 950fa51 live at https://volum-residential.onrender.com, Edge guest review and generation verified. No migrations or service changes.
+
+## GENESIS release 2d0b428
+[Production](https://volum-residential.onrender.com) runs the free, manual Render web service from garaa-in/volum main. Last previous live build was 950fa51. Verified the configured source and plan before triggering the deployment. No migrations, new credentials, service changes or paid resources. Browser CSG requires WebAssembly, module workers and WebGL. The existing build installs defusedxml and svg.path through requirements.txt. Serve the whole app through FastAPI. Do not upload the offline HTML as a static public build.
+
+For a release check /health for cloud mode, set VOLUM_TEST_URL to the HTTPS origin and run tests/genesis_browser.py, then tests/bungalow.py sequentially. Each opens a new browser session. Keep the existing access controls and do not run sample loops in production. On regression, select the previous successful Render revision and verify the guest workflow again.

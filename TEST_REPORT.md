@@ -48,3 +48,43 @@ Render 950fa51 Edge tests/bungalow.py passed for original bungalow-1.png, 7 room
 Cloud/upload 4 and genesis 2 tests passed. Windows blocked native manifold and ezdxf. Switched to bounded ASCII DXF parser and Manifold WASM. Node extrusion confirmed volume 200.
 Kernel and Chrome synthetic tests passed including 12 object sheets, new gear, furniture, cylinder fusion, bracket, sphere and ambiguous circle. An early worker startup timeout and job 429 race fixed. Left edge previously misread as a view. Trimesh reloaded STL OBJ GLB glTF as closed 50 mm sphere. Sheet checks and tests/hero.py passed. Small screen assistant overlaps hero tabs.
 10 pytest, Node kernel and registry passed. Chrome rejected conflicting views then regenerated on correction. Four-hole clarification, 5 mm snapping, invalid upload guard, mobile flange and export reload passed. Edge desktop bungalow guest regression passed. Lab seed 42 --n 12 gave 37/45 validation, 42/45 synthetic test pairs.
+
+## GENESIS acceptance record for 2d0b428
+
+The fixtures in tests/genesis_browser.py are created at runtime without library IDs. The twelve sample cases are additional coverage.
+
+| Workflow | Observed outcome |
+| --- | --- |
+| Dimensioned sphere | Local and Render Chrome produced a 46 mm diameter solid with 2,048 triangles |
+| Two orthographic views | Front rectangle plus top circle produced 42 × 73 × 42 mm bounds. Local conflicting widths were rejected. Correcting the width permitted regeneration |
+| Mechanical bracket | A new 96 × 78 × 7 mm L-outline retained two inner contours and produced 668 triangles locally and live |
+| Gear | Local synthetic 17-tooth outline, centre cutout and 90 degree edit generated. No involute accuracy test |
+| Architecture | Edge generated the local and live bungalow as seven rooms at 15 × 10.32 m. Forced cookie expiry recovered after 401. Invalid height gave 422 and correction generated successfully |
+| Furniture | A new three-profile table produced three components |
+| Ambiguity | Single unlabelled circle asked for interpretation. Choosing sphere built a 38 mm model |
+| Assistant | VØRA changed the sphere to 50 mm, changed view and opacity, and undid opacity. Pattern command required drill and pitch before producing four holes |
+| Assembly | Table explode state enabled. Node checked overlaps on intersecting blocks |
+| Export | Trimesh reloaded local and live STL, OBJ, GLB and glTF sphere exports, merged seam vertices, and confirmed closed, consistent faces and 50 mm extent. PDFium parsed one page. PNG, JSON and SVG parsed. DXF round-trip used our own reader |
+| Invalid input | Script-bearing SVG rejected in Chrome. Prior geometry blocked until explicitly restored. Unit tests covered forbidden SVG and invalid upload types |
+| Layout | Chrome desktop and 390 × 844 viewport. All six hero choices exercised. Flange selector and generated model accessible after spacing fix. No physical phone, speech recognition or camera device test |
+
+Additional runs included 10 pytest passes with a Starlette test-client deprecation warning, Node kernel and command registry passes, and a separate local PNG/PDF worker test. The latter read 60 mm diameter from both images via OCR, classified the bungalow as architecture and returned 404 for every job requested from another guest session. A raster hole segmentation unit test used stubbed OCR. Unmocked OCR ran in the guest integration test. Training baseline with seed 42 and n=12 used 90 unique specifications, 180 training pairs, 37/45 validation and 42/45 test predictions with k=1. These results do not measure reconstruction accuracy or generalization to real drawings.
+
+### Reproduction
+
+Install the project requirements and optional test-only trimesh 5.2.5. Browser scripts use a Python with Playwright, Pillow and installed Chrome and Edge. Node 24 ran the JS tests. Run locally from the root with the app on 127.0.0.1 port 8916. Keep VOLUM_TEST_URL unset for the full suite.
+
+```powershell
+.\.venv\Scripts\python -m pytest -q
+node tests/kernel.mjs
+node tests/vora-core.cjs
+.\.venv\Scripts\python tests/genesis_guest.py
+python -X utf8 tests/genesis_browser.py samples
+python -X utf8 tests/hero.py
+python -X utf8 tests/bungalow.py
+python -X utf8 tests/genesis_raster.py
+.\.venv\Scripts\python -m tests.check_genesis_exports
+.\.venv\Scripts\python scripts/train_profiles.py --n 12 --seed 42
+```
+
+Render health reported cloud mode and segmentation present. In a separate live Chrome test, the homepage upload action opened a generated PNG. OCR and reconstruction produced a 60 mm sphere. A typed two-step VØRA instruction rebuilt it at 64 mm and set brass. The first test harness used an eval-based Playwright wait blocked by CSP. A locator-based wait passed with the existing production security policy unchanged.
