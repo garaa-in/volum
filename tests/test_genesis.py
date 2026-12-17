@@ -1,7 +1,7 @@
 import pytest
 from backend.app.genesis import svg,dxf,interpret
 from backend.app.worker import decode
-from PIL import Image
+from PIL import Image, ImageDraw
 from io import BytesIO
 
 def test_vectors():
@@ -17,3 +17,17 @@ def test_webp():
     buf=BytesIO()
     Image.new('RGB',(360,320),'white').save(buf,'WEBP')
     assert decode(buf.getvalue()).size==(360,320)
+
+def test_raster_holes(monkeypatch):
+    from backend.app.genesis import raster
+    from backend.app.ai import vision
+    monkeypatch.setattr(vision,'read_text',lambda *args,**kwargs:[])
+    image=Image.new('RGB',(800,600),'white')
+    pen=ImageDraw.Draw(image)
+    pen.rectangle((100,125,700,475),outline='black',width=4)
+    for x in [250,550]:
+        pen.ellipse((x-45,255,x+45,345),outline='black',width=4)
+    result=interpret(*raster(image,lambda msg:None))
+    assert result['metresPerUnit'] is None
+    assert len(result['parts'])==1
+    assert len(result['parts'][0]['contours'])==3

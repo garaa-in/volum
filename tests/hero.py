@@ -13,6 +13,7 @@ with sync_playwright() as pw:
         if i==2:p.screenshot(path='.cache/gear.png')
     p.set_viewport_size({'width':390,'height':844})
     p.wait_for_timeout(400);p.screenshot(path='.cache/mobile.png')
+    p.locator('#gObjects button').last.click()
     p.click('#heroLinks [data-v=genesis]')
     p.click('#gLibrary button:has-text("Flange")')
     p.wait_for_selector('#gBuild')

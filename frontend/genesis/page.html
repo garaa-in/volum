@@ -6,6 +6,7 @@
   <p>Drop or paste a drawing. Choose up to four files for aligned views. PNG, JPEG, WebP, PDF, SVG or ASCII DXF.</p>
   <div class="grow"><label>PDF page<input id="gPage" value="1" type="number" min="1" max="20"></label><button id="gCapture">Camera</button></div>
   <input type="file" id="gCamera" hidden accept="image/*" capture="environment">
+  <button hidden id="gPrevious">Return to previous drawing</button>
   <div id="gViews"></div>
   <label>Engine<select id="gEngine"><option value="auto">Auto</option><option value="solid">Parametric solid</option><option value="sketch">Sketch approximation</option><option value="architecture">Architecture</option></select></label>
   <button id="gHouse">Open Blueprint Studio ↗</button>
@@ -34,6 +35,7 @@
    <label>Construction<select id="gOp"></select></label>
    <div id="gFields"></div>
    <details id="gMore"><summary>Placement & machining</summary>
+    <label>XYZ snap, mm (0 off)<input id="gSnap" type="number" min="0" step="any" value="0"></label>
     <div id="gTransforms"></div>
     <label>Corner treatment<select id="gRound"><option value="round">Round</option><option value="bevel">Bevel</option></select></label>
     <label>Combine<select id="gBool"><option value="assembly">Assembly</option><option value="union">Union</option><option value="subtract">First minus rest</option><option value="intersect">Intersection</option></select></label>

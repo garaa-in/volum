@@ -44,12 +44,16 @@ function input(parent,id,label,key,unit=.001){
  f.oninput=()=>{
   if(building||loading)return
   const val=f.value===''?null:Number(f.value)*unit,p=part()
-  if(key.startsWith('pos'))p.position[+key.at(-1)]=val
+  if(key.startsWith('pos')){
+   const step=Number(q('Snap').value)/1000
+   p.position[+key.at(-1)]=val!=null&&step>0?Math.round(val/step)*step:val
+  }
   else p[key]=val
   if(key==='w'&&p.lock&&val){p.h=val*p.ratio;if(q('H'))q('H').value=mm(p.h)}
   if(key==='h')p.lock=false
   changed()
  }
+ if(key.startsWith('pos'))f.onchange=()=>{if(read()!=null)f.value=mm(read())}
  return f
 }
 function changed(){
@@ -93,8 +97,31 @@ function profileInfo(d,p){
  const h=m.height||w&&w*ratio
  return {w,h,ratio}
 }
+function controls(){
+ const blocked=loading||building||!q('Previous').hidden
+ q('Edit').inert=q('Views').inert=q('Engine').disabled=blocked
+ q('Build').disabled=blocked||!job
+ q('Undo').disabled=blocked||cursor<1
+ q('Redo').disabled=blocked||cursor+1>=history.length
+ q('Reset').disabled=blocked||cursor<0
+ q('Fit').disabled=blocked||!result
+}
+on('Previous',()=>{q('Previous').hidden=true;controls();say('Restored previous drawing.')})
+controls()
 function interpret(){
- const rows=drawings.map((d,i)=>({d,role:role(i),file:inputs[i]})).filter(x=>x.role!=='ignore')
+ history=[];cursor=-1;solid=result=job=null;clearMeshes()
+ q('Edit').hidden=q('Canvas').hidden=q('Tools').hidden=true
+ q('Empty').hidden=false;q('Scale').textContent='';q('Info').textContent='Check the source views and scales.'
+ q('Draft').setAttribute('hidden','');q('Draft').replaceChildren()
+ controls()
+ const rows=drawings.map((d,i)=>{
+  const width=Number(q('Width'+i)?.value)
+  if(width>0){
+   const b=d.parts[0].bounds
+   d={...d,dimensions:{...d.dimensions,width:width/1000,diameter:null,height:null},metresPerUnit:width/1000/(b[2]-b[0])}
+  }
+  return {d,role:role(i)}
+ }).filter(x=>x.role!=='ignore')
  const front=rows.find(r=>r.role==='front'||r.role==='section')
  check(front&&rows.filter(r=>['front','section'].includes(r.role)).length===1,'Assign one front or section view.')
  const d=front.d,m=d.dimensions
@@ -102,7 +129,7 @@ function interpret(){
  const box=d.parts.map(p=>p.bounds)
  const min=Math.min(...box.map(v=>v[0])),max=Math.max(...box.map(v=>v[2]))
  const baseY=(Math.min(...box.map(v=>v[1]))+Math.max(...box.map(v=>v[3])))/2
- const scale=d.metresPerUnit||m.width/(max-min)||0
+ const scale=(m.width||(!scene&&m.diameter))/(max-min)||d.metresPerUnit||0
  const other=rows.filter(r=>r!==front)
  check(!other.length||!scene&&other.every(r=>r.d.parts.length===1),'Fusion needs one external outline per view. Crop the object or ignore extra sheets.')
  const views=other.map(r=>({role:r.role,profile:r.d.parts[0],...profileInfo(r.d,r.d.parts[0])}))
@@ -116,7 +143,7 @@ function interpret(){
   const op=views.length||holes||scene?'extrude':d.operation||(circle?'ask':'extrude')
   let depth=m.depth||top?.h||views[0]?.w||(d.operation==='cylinder'||d.operation==='cone'?m.height:null)
   if(views.length){
-   check(views.every(v=>v.w&&v.h)&&w&&h,'Each view needs dimensions. Use scaled SVG/DXF or a clearly labelled WIDTH in mm per view.')
+   check(views.every(v=>v.w&&v.h)&&w&&h,'Enter the outline width in mm under each unscaled view. Height follows the outline ratio.')
    if(m.depth&&top)check(Math.abs(m.depth-top.h)<.01*m.depth,'Top view contradicts depth.')
   }
   return {profile,views,w,h,op,d:depth,lock:!m.height,ratio:info.ratio,angle:0,edge:0,round:true,twist:45,taper:.65,drill:0,count:0,pitch:0,
@@ -125,7 +152,7 @@ function interpret(){
  job={version:1,units:'m',parts,boolean:'assembly',category:d.category,approx:q('Engine').value==='sketch'||q('Engine').value==='auto'&&d.category==='sketch'}
  index=0;picked.clear();q('Edit').hidden=false;q('Results').hidden=true;q('Build').textContent='Generate 3D ↗'
  q('Info').textContent=[d.category+' · '+parts.length+' profiles',scale?'Scale '+mm(scale)+' mm per source unit':'Check the scale manually',...d.labels.slice(0,5)].join(' · ').slice(0,310)
- select(0);showDraft()
+ select(0);showDraft();controls()
  say(parts.some(p=>p.op==='ask')?'VØRA · Is this circle a sphere, disc, cone or through-hole? Choose a construction. For a hole include the outer contour.':job.approx?'Approximate sketch extrusion. '+dimMsg:views.length?'Views aligned by their centres. Confirm the dimensions before intersecting.':'Check the contours and dimensions, then generate.')
 }
 function architecture(file){
@@ -156,23 +183,34 @@ async function loadFiles(files){
  check(!loading&&!building,'Finish the active operation first.')
  check(files.length>0&&files.length<=4,'Select one to four views.')
  if(q('Engine').value==='architecture')return architecture(files[0])
- loading=true
+ loading=true;q('Previous').hidden=true;controls()
  try{
   const out=[]
   for(const f of files){say('Reading '+f.name.slice(0,70));out.push(await inspect(f))}
-  inputs=files;drawings=out;history=[];cursor=-1;solid=result=job=null;clearMeshes()
-  q('Edit').hidden=q('Canvas').hidden=q('Tools').hidden=true
-  q('Draft').setAttribute('hidden','');q('Views').replaceChildren()
+  inputs=files;drawings=out;q('Views').replaceChildren()
   files.forEach((f,i)=>{
    const el=document.createElement('select');el.id='gRole'+i
    choices(el,['front','top','right','left','section','ignore'].map(v=>[v,v]))
    el.value=files.length===1?'front':({rear:'ignore',side:'right'})[out[i].view]||out[i].view||['front','top','right','ignore'][i]
    const label=document.createElement('label');label.textContent=f.name.slice(0,19);label.append(el);q('Views').append(label)
    el.onchange=guard(interpret)
+   if(files.length>1&&out[i].parts.length===1){
+    const width=document.createElement('input'),hint=document.createElement('label')
+    const detected=profileInfo(out[i],out[i].parts[0]).w
+    hint.textContent='Width, mm';width.type='number';width.min='0.01';width.step='any'
+    width.id='gWidth'+i;width.placeholder=detected?String(mm(detected)):'Required'
+    width.onchange=guard(interpret);hint.append(width);q('Views').append(hint)
+   }
   })
-  if(out[0].category==='architecture'&&q('Engine').value==='auto'&&!/\.(svg|dxf)$/i.test(files[0].name)&&context())return architecture(files[0])
+  if(out[0].category==='architecture'&&q('Engine').value==='auto'&&!/\.(svg|dxf)$/i.test(files[0].name)&&context()){
+   try{interpret()}catch{ /* Architecture has a separate wall review. */ }
+   return architecture(files[0])
+  }
   interpret()
- }finally{loading=false}
+ }catch(e){
+  if(job){q('Previous').hidden=false;throw Error(e.message+' Previous drawing retained. Return to it or upload another file.')}
+  throw e
+ }finally{loading=false;controls()}
 }
 for(const id of ['File','Camera'])q(id).onchange=guard(e=>{const files=[...e.target.files];e.target.value='';return loadFiles(files)})
 on('Pick',()=>q('File').click());on('Capture',()=>q('Camera').click())
@@ -218,7 +256,7 @@ new ResizeObserver(render).observe(q('Viewport'))
 function highlight(){
  group.children.forEach((m,i)=>{
   m.material.emissive.setHex(picked.has(i)&&group.children.length>1?0x201831:0)
-  m.visible=!solo||picked.has(i)
+  m.visible=group.children.length===1||!solo||picked.has(i)
   m.material.wireframe=wire
   m.position.x=split?(i-(group.children.length-1)/2)*span*.38:0
   m.children[0].visible=!wire
@@ -255,11 +293,14 @@ function display(data,model,reset){
  check(group.children.length===data.meshes.length,'Scene update failed.')
  result=data;solid=structuredClone(model);job=structuredClone(model)
  picked.clear();index=Math.min(index,job.parts.length-1)
+ if(data.meshes.length===1)split=solo=false
  if(reset){split=solo=wire=clip=measure=false;firstPoint=null;q('Cut').hidden=true;theta=.72;phi=.48;q('View').selectedIndex=0}
  q('Explode').disabled=q('Solo').disabled=data.meshes.length===1
  select(index);showModel();highlight();fit()
  q('Build').textContent='Apply & rebuild ↗';q('Results').hidden=false
  const report=[model.approx?'Approximate outline mesh':'Parametric mesh · review dimensions',data.triangles+' triangles · closed solid checks passed',
+ 'Overall size '+q('Scale').textContent,
+ ...model.parts.map((p,i)=>'Part '+(i+1)+' · '+ops[p.op]+' · '+(p.profile.contours.length-1)+' cutouts · '+p.count+' drills'+(p.views.length?' · centred '+p.views.map(v=>v.role).join(' + '):'')),
  'Front silhouette overlap before rotation and Boolean operations '+data.scores.map(x=>(100*x).toFixed(1)+'%').join(', '),
  data.clashes.length?'Overlaps '+data.clashes.map(p=>p.join(' / ')).join(', '):'No inter-part overlap detected',
  'Check hidden features and depth. Projections alone cannot prove accuracy.']
@@ -279,7 +320,7 @@ function compute(model){
  })
 }
 async function buildSolid(model=job,restore=null){
- check(!building&&!loading,'Wait for the active operation.')
+ check(!building&&!loading&&q('Previous').hidden,'Wait for analysis or return to the previous drawing.')
  check(model?.parts.length,'Upload a drawing first.')
  const copy=structuredClone(model)
  for(const [i,p] of copy.parts.entries()){
@@ -289,14 +330,14 @@ async function buildSolid(model=job,restore=null){
   check(p.w>0&&p.h>0&&p.d>0,'Component '+(i+1)+' · '+dimMsg)
   check(p.profile.contours.length===1||!['sphere','cone','cylinder','torus'].includes(p.op),'Use extrusion to keep internal holes, or remove the cutouts explicitly.')
  }
- building=true;q('Build').disabled=true;say('Computing solid and comparing projections…')
+ building=true;controls();say('Computing solid and comparing projections…')
  try{
   const data=await compute(copy)
   const msg=display(data,copy,!result)
   if(restore==null){history=history.slice(0,cursor+1);history.push(copy);if(history.length>30)history.shift();cursor=history.length-1}
   else cursor=restore
   return msg
- }finally{building=false;q('Build').disabled=false}
+ }finally{building=false;controls()}
 }
 function restore(i){check(history[i],'No history in that direction.');return buildSolid(history[i],i)}
 on('Build',guard(()=>buildSolid()))
@@ -384,7 +425,7 @@ for(const [id,label] of [['bungalow-1','Residential house'],['villa-0','Courtyar
 // Geometry commands never target the architectural project.
 const numbers={first:1,second:2,third:3,fourth:4,fifth:5,sixth:6,one:1,two:2,three:3,four:4,six:6,eight:8}
 const count=v=>numbers[v]||Number(v)
-const length=m=>Number(m[1])*(m[2]?.startsWith('cm')||m[2]?.startsWith('cent')?.01:m[2]==='m'||m[2]?.startsWith('met')?1:.001)
+const length=m=>Number(m[1])*(m[2]?.startsWith('cm')||m[2]?.startsWith('cent') ? .01 : m[2]==='m'||m[2]?.startsWith('met')?1:.001)
 const commandRules=[
  [/^(?:convert|generate|build|reconstruct)(?!.*technical drawing).*/,()=>['generate',true]],
  [/^(undo|redo)(?: the last operation| the last change)?$/,m=>['history',m[1]]],
@@ -406,6 +447,7 @@ Vora.geometryIntent=s=>{
  return ['genesis.action',['clarify',s]]
 }
 Vora.register('genesis.action',v=>Array.isArray(v)&&v.length===2,async([action,arg],signal)=>{
+ check(q('Previous').hidden,'Return to the previous drawing or load a new one.')
  check(context()&&!loading&&!building,'Wait for GENESIS to finish.')
  if(action==='clarify')throw Error(/increase|height|diameter/.test(arg)?'Specify the dimension, for example “Increase height by 5 mm”.':'Which part and operation? Try “show the top view” or “set diameter to 50 mm”.')
  check(job,'Open a drawing first.')
@@ -423,6 +465,8 @@ Vora.register('genesis.action',v=>Array.isArray(v)&&v.length===2,async([action,a
   if(op)p.op=op
   const key=axis==='w'?'w':['cylinder','cone','extrude','loft','sweep'].includes(p.op)?'d':'h'
   check(Number.isFinite(n)&&n>0,'Specify a positive length.')
+  check(axis==='w'||p.op!=='sphere','A sphere has one diameter. Specify its diameter.')
+  check(!increase||p[key]>0,'Set a starting dimension before increasing it.')
   p[key]=(increase?p[key]:0)+n
   if(key==='w'&&p.lock)p.h=p.w*p.ratio
  }
@@ -442,5 +486,5 @@ Vora.register('genesis.action',v=>Array.isArray(v)&&v.length===2,async([action,a
  signal.addEventListener('abort',()=>worker?.cancel(),{once:true})
  return buildSolid(next)
 })
-window.Genesis={state:()=>({selected:index,parts:job?.parts.length,category:job?.category,bounds:result?.bounds,rotation:part()?.angle,material:part()?.material,opacity:part()?.alpha,triangles:result?.triangles,projection:ortho?'ortho':'perspective',camera:cam?.position.toArray(),exploded:split})}
+window.Genesis={state:()=>({canUndo:cursor>0,selected:index,parts:job?.parts.length,category:job?.category,bounds:result?.bounds,rotation:part()?.angle,material:part()?.material,opacity:part()?.alpha,triangles:result?.triangles,projection:ortho?'ortho':'perspective',camera:cam?.position.toArray(),exploded:split})}
 })();

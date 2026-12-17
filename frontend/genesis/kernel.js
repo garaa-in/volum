@@ -26,6 +26,9 @@ function build(part){
  const [w,h,d]=[part.w,part.h,part.d].map(mm)
  check([w,h,d].every(x=>Number.isFinite(x)&&x>=.01&&x<=100000),'Confirm all dimensions between 0.01 mm and 100 m.')
  check([...part.position,part.angle,part.taper,part.edge,part.drill,part.pitch,part.twist].every(Number.isFinite),'Invalid component values.')
+ check(part.position.every(x=>Math.abs(x)<=100)&&Math.abs(part.angle)<=36000,'Check the component position and rotation.')
+ check([part.drill,part.pitch,part.edge].every(x=>x>=0&&x<=100)&&Number.isInteger(part.count),'Check machining values.')
+ check(!part.edge||!['sphere','cylinder','cone','torus'].includes(op),'Corner treatment needs a profile-based operation.')
  const paths=loops(profile,w,h)
  let s=section(paths),body
  if(part.edge>0){

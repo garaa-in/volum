@@ -3,7 +3,7 @@ globalThis.self=globalThis
 let result
 globalThis.postMessage=x=>result=x
 await import('../frontend/genesis/kernel.js')
-const sample={op:'extrude',w:.1,h:.1,d:.01,angle:0,twist:45,edge:0,taper:.7,pitch:.065,drill:.008,position:[0,0,0],profile:{bounds:[0,0,1,1],contours:[[[0,0],[0,1],[1,1],[1,0]]]}}
+const sample={op:'extrude',w:.1,h:.1,d:.01,angle:0,count:0,twist:45,edge:0,taper:.7,pitch:.065,drill:.008,position:[0,0,0],profile:{bounds:[0,0,1,1],contours:[[[0,0],[0,1],[1,1],[1,0]]]}}
 async function run(parts,boolean='assembly'){
  await self.onmessage({data:{parts,boolean}})
  assert.ok(!result.error,result.error)

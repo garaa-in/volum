@@ -59,6 +59,19 @@ with sync_playwright() as pw:
             print(i,p.inner_text('#gInfo')[:65],flush=True)
             build()
     if not os.getenv('VOLUM_TEST_URL'):
+        upload([drawing('Front','<rect width="40" height="50"/>'),drawing('Top','<rect width="45" height="50"/>')])
+        p.click('#gBuild')
+        p.locator('#gStatus.error').filter(has_text='Contradictory').wait_for()
+        assert state().get('triangles') is None
+        p.fill('#gWidth1','40');p.press('#gWidth1','Tab')
+        build()
+        assert 'Drill' in cmd('Create four equally spaced holes')
+        p.fill('#gDrill','4');p.fill('#gPitch','26')
+        cmd('Create four equally spaced holes')
+        assert '4 drills' in p.inner_text('#gReport')
+        p.fill('#gSnap','5');p.fill('#gX','7');p.press('#gX','Tab')
+        build()
+        assert abs(state()['bounds'][1][0]-.025)<.00001
         from math import sin,cos,pi
         pts=' '.join(f'{50+(46 if i%4<2 else 37)*cos(i*pi/34)},{50+(46 if i%4<2 else 37)*sin(i*pi/34)}' for i in range(68))
         upload(drawing('Gear depth 9 mm',f'<polygon points="{pts}"/><circle cx="50" cy="50" r="11"/>',100,100))
@@ -75,6 +88,10 @@ with sync_playwright() as pw:
         assert state()['exploded'] and state()['parts']==3
         p.set_input_files('#gFile',drawing('','<script>throw Error(5)</script>'))
         p.wait_for_selector('#gStatus.error')
+        assert p.is_disabled('#gBuild')
+        assert 'previous drawing' in cmd('Generate the model').lower()
+        p.click('#gPrevious')
+        assert state()['parts']==3
     p.set_viewport_size({'width':390,'height':844})
     assert ev('document.documentElement.scrollWidth<=innerWidth')
     assert not errors,errors

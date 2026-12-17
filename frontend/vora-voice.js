@@ -89,14 +89,14 @@
  let session=0,rec=null,loop=false,speaking=false,oldVolume,press=0,suppress=false
  const sync=()=>{
   el('Tips').replaceChildren()
-  for(const label of v.page()==='work'?['Top view','Show dimensions','Largest room?']:['Scroll down','Open my project','Open blueprint studio']){
+  for(const label of v.page()==='genesis'?['Show the top view','Show cross-section','Compare the model']:v.page()==='work'?['Top view','Show dimensions','Largest room?']:['Scroll down','Open my project','Open blueprint studio']){
    const b=document.createElement('button');b.textContent=label;b.onclick=()=>run(label);el('Tips').append(b)
   }
   el('Log').replaceChildren()
   if(v.history)for(const [q] of v.memory().log){const line=document.createElement('small');line.textContent=q;el('Log').append(line)}
  }
  function state(name,msg){
-  host.dataset.state=name;el('Undo').disabled=!hi;el('State').textContent=name==='error'?(/Which|Choose|first\?|Specify/i.test(msg||'')?'Clarify':'Failed'):name
+  host.dataset.state=name;el('Undo').disabled=v.page()==='genesis'?!window.Genesis?.state().canUndo:!hi;el('State').textContent=name==='error'?(/Which|Choose|first\?|Specify/i.test(msg||'')?'Clarify':'Failed'):name
   if(msg)el('Answer').textContent=msg
   mic.setAttribute('aria-label',name==='listening'?'Finish listening':'Start listening')
   sync()
@@ -185,7 +185,7 @@
  host.querySelector('form').onsubmit=e=>{e.preventDefault();run(input.value)}
  function open(on){
   panel.hidden=!on;el('Orb').setAttribute('aria-expanded',String(on));el('Orb').setAttribute('aria-label',(on?'Close':'Open')+' VØRA')
-  if(!on){halt();el('Heard').textContent='';el('Answer').textContent='What would you like to change?'}else{el('Undo').disabled=!hi;sync();input.focus({preventScroll:true})}
+  if(!on){halt();el('Heard').textContent='';el('Answer').textContent='What would you like to change?'}else{el('Undo').disabled=v.page()==='genesis'?!window.Genesis?.state().canUndo:!hi;sync();input.focus({preventScroll:true})}
  }
  el('Orb').onclick=()=>open(panel.hidden);el('Close').onclick=()=>open(false)
  host.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')open(false)})
