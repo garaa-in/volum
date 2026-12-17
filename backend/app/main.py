@@ -137,7 +137,7 @@ async def process(row,data,key,token):
     try:
         proc=await asyncio.create_subprocess_exec(sys.executable,'-m','backend.app.worker',cwd=ROOT,
             stdin=asyncio.subprocess.PIPE,stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.DEVNULL,
-            env={**{k:v for k,v in os.environ.items() if k.upper() in ('SYSTEMROOT','PATH','TEMP','TMP','WINDIR','LANG','LOCALAPPDATA','LD_LIBRARY_PATH')},'OPENBLAS_NUM_THREADS':'1','OMP_NUM_THREADS':'1'},
+            env={**{k:v for k,v in os.environ.items() if k.upper() in ('SYSTEMROOT','PATH','TEMP','TMP','WINDIR','LANG','LOCALAPPDATA','LD_LIBRARY_PATH')},'OPENBLAS_NUM_THREADS':'1','OMP_NUM_THREADS':'1','MALLOC_ARENA_MAX':'2','MALLOC_TRIM_THRESHOLD_':'65536','MALLOC_MMAP_THRESHOLD_':'131072'},
             limit=8*1024*1024)
         async with asyncio.timeout(60 if LOCAL else 100):
             proc.stdin.write(data)

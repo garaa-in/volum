@@ -13,6 +13,8 @@ def segment(rgb):
     opts.intra_op_num_threads=2
     opts.inter_op_num_threads=1
     opts.enable_cpu_mem_arena=False
+    opts.graph_optimization_level=ort.GraphOptimizationLevel.ORT_ENABLE_BASIC
+    opts.add_session_config_entry('session.disable_prepacking','1')
     sess=ort.InferenceSession(str(MODEL),opts,providers=['CPUExecutionProvider'])
     h,w=rgb.shape[:2]
     s=512/max(w,h)
@@ -93,7 +95,7 @@ def vectorize(mask,pred):
 
 def read_text(rgb):
     from rapidocr_onnxruntime import RapidOCR
-    reader=RapidOCR(intra_op_num_threads=2,inter_op_num_threads=1)
+    reader=RapidOCR(intra_op_num_threads=1,inter_op_num_threads=1,max_side_len=800,rec_batch_num=2)
     rows,_=reader(cv.cvtColor(rgb,cv.COLOR_RGB2BGR),use_cls=False)
     return [dict(text=str(t)[:60],at=np.mean(box,axis=0).round(1).tolist()) for box,t,_ in (rows or [])[:80]
             if re.search(r'[0-9]|kitchen|bed|liv|room|hall|bath|dining|study|office',t,re.I)]
@@ -121,7 +123,10 @@ def analyze(im,emit):
     text=[]
     if walls:
         emit('reading labels')
-        try:text=read_text(rgb)
+        try:
+            factor=min(1,960/max(rgb.shape[:2]))
+            text=read_text(cv.resize(rgb,None,fx=factor,fy=factor,interpolation=cv.INTER_AREA)) if factor<1 else read_text(rgb)
+            for t in text:t['at']=[x/factor for x in t['at']]
         except Exception:notes.append('Text recognition unavailable. Set names manually.')
     return im,dict(engine=engine,walls=walls,text=text,warnings=notes+extra,rotation=angle)
 

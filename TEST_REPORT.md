@@ -21,3 +21,4 @@ Render deploy dep-dchegmuq1p3s73ah8r10 reached live. HTTPS 200, cloud health OK,
 Chrome with updated studio.js verified clear uploader, collapsed account access and explicit open.
 Unmodified live HTTPS site in Chrome passed Studio and Projects visibility checks.
 4 tests passed for upload, projects and guest cloud routes. Guest generation does not persist projects on server.
+0fc16e4 guest Chrome PNG and dropped JPEG produced 2 rooms. PDF 502. New code passed pytest (6) and tests/browser.py including L PNG, PDF, exports and mobile.

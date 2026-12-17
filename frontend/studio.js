@@ -7,6 +7,7 @@ const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])
 const api=async(url,data,method='POST')=>{
  const file=data instanceof File
  const res=await fetch('/api/'+url,{method,headers:{...(token?{Authorization:'Bearer '+token}:{}),...(data?{'Content-Type':file?data.type:'application/json'}:{})},body:data?(file?data:JSON.stringify(data)):undefined})
+ if(res.status>=500)throw Error('Server interrupted. Try a smaller crop or a single page again.')
  const body=await res.json()
  if(!res.ok)throw Error(typeof body.detail==='string'?body.detail:'Could not complete this request.')
  return body
@@ -101,7 +102,8 @@ async function connect(){
   p.cost=clone(SAMPLE.cost);PM.put(p);loadProject(p,false)
  }
  window.volumCloudSave=async()=>{
-  if(!token||!P.footprint)throw Error('Sign in and generate a reviewed plan to save in the cloud.')
+  if(!token){persist();if(PM.failed||!PM.all().some(p=>p.id===P.id))throw Error('Save failed. Export JSON.');return 'Saved for this session. Export before reload.'}
+  if(!P.footprint)throw Error('Generate a reviewed plan to save in the cloud.')
   const project=P,fields={
    walls:P.walls.map(({h,c})=>({h,c})),floors:P.rooms.map(r=>r.f),light:P.light||1,
    accents:P.rooms.map(r=>r.accent||null),glassTint:P.glassTint||.35,
@@ -154,6 +156,11 @@ takeFile=async file=>{
  if(file.size>10485760)return status('Maximum upload size is 10 MiB.')
  if(!/^(image\/(png|jpeg)|application\/pdf)$/.test(file.type))return status('Select PNG, JPEG or PDF.')
  const id=++revision
+ scan=preview=original=null
+ val('review').hidden=val('morePlan').hidden=true
+ Object.assign(S,{img:null,tr:[],pend:null,trace:false,src:'pending'})
+ val('rooms').replaceChildren()
+ drawBP()
  val('gen').disabled=true
  status('Uploading…')
  try{
@@ -178,7 +185,7 @@ takeFile=async file=>{
   val('notes').value=''
   status([scan.engine+' · '+S.tr.length+' wall proposals',...scan.warnings,scan.text.length?'Read from plan · '+scan.text.map(r=>r.text).join(', '):''].join('\n'))
   mode('select')
- }catch(e){status(e.message);val('gen').disabled=!!scan&&!preview}
+ }catch(e){if(id===revision){status(e.message+' Choose another file or trace on a blank grid.');val('gen').disabled=true}}
 }
 document.addEventListener('paste',e=>{
  if(!val('v-studio').classList.contains('on'))return
@@ -313,6 +320,7 @@ val('checkPlan').onclick=async()=>{
  }catch(e){toast(e.message);val('calibration').textContent=e.message}
 }
 val('gen').onclick=async()=>{
+ if(val('gen').disabled)return
  if(!scan)return oldGenerate()
  if(!preview||!val('confirmPlan').checked)return toast('Review and confirm the layout first.')
  val('gen').disabled=true

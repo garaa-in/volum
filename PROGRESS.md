@@ -22,3 +22,4 @@ VØRA live on existing free Render service at ce96556. No new subscriptions. Use
 Studio account form removed. Cloud access remains under Projects.
 Live revision bf69dc0 removes the inline form.
 Guest sessions allow processing without signup. Private cloud storage still requires login.
+Live PDF hit 512 MiB OOM. External tensors, reduced OCR, memory tuning and Studio reset. Owner authorized public pushes to garaa-in/volum.

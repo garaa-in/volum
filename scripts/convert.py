@@ -46,5 +46,9 @@ graph=h.make_graph(nodes,'volum',[h.make_tensor_value_info('rgb',TensorProto.FLO
                    [h.make_tensor_value_info(x,TensorProto.UINT8,[1,512,512])],list(constants.values()))
 model=h.make_model(graph,opset_imports=[h.make_opsetid('',17)],ir_version=9)
 onnx.checker.check_model(model)
-onnx.save(model,BASE/'residential.onnx')
+# Store large tensors separately so the worker can map them without
+# parsing another 98 MB protobuf in a memory-constrained web service.
+(BASE/'residential.data').unlink(missing_ok=True)
+onnx.save(model,BASE/'residential.onnx',save_as_external_data=True,
+          all_tensors_to_one_file=True,location='residential.data',size_threshold=4096)
 print('ONNX verified and saved')
