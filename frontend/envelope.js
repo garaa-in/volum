@@ -12,7 +12,7 @@
  <rect id="eElevation" fill="none" stroke="#b46322" stroke-width="3" stroke-dasharray="8 6"/></svg></div>
  <div class="eRefs"><select id="ePage" aria-label="Reference view"></select><button id="ePlus">+ Photo</button><input id="ePhoto" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden></div></div>
  <div id="eCam"><select id="eView" aria-label="View"></select><button data-view="in" aria-label="Zoom in">＋</button><button data-view="out" aria-label="Zoom out">−</button>
- <button id="eCompare">Compare</button><button id="eEdit">Edit</button></div>
+ <button id="eFurnish">Furnish</button><button id="eCompare">Compare</button><button id="eEdit">Edit</button></div>
  <div id="eWalk" hidden><button data-dir="a">←</button><button data-dir="w">↑</button><button data-dir="s">↓</button><button data-dir="d">→</button><button data-view="iso">Exit walk</button></div>
  <div id="eInfo" role="status"></div>
  <div id="eTime"><button id="eStart" title="Restart construction">↺</button><button id="ePlay">Play</button>
@@ -58,7 +58,7 @@
  window.addEventListener('beforeprint',prepareReport)
  const starter=document.createElement('div')
  starter.id='envEntry'
- starter.innerHTML='<button id="envChoose">Reconstruct building exterior ↗</button> <button id="envSaved">Open exterior JSON</button><input type="file" hidden accept=".json" id="envFile"><small>Roof plan or architectural sheet · set PDF page below</small>'
+ starter.innerHTML='<button id="envChoose">Reconstruct building exterior ↗</button> <button id="envSaved">Open 3D project</button><input type="file" hidden accept=".json,.glb" id="envFile"><small>Roof plan or architectural sheet · set PDF page below</small>'
  $('#drop').before(starter)
  const mode=new Option('Exterior · roof / reference sheet','3')
  $('#scanMode').add(mode)
@@ -90,6 +90,135 @@
  const guard=fn=>(...a)=>{try{return fn(...a)}catch(e){err(e.message);say(e.message)}}
  const mobile=()=>innerWidth<820
  const theme=(id,on)=>panel.classList.toggle(id,on)
+ // Furniture belongs to the current building, in the same coordinates as its slabs.
+ const tray=document.createElement('div')
+ tray.id='eTray'
+ tray.innerHTML=`
+ <div class="efRow"><select id="eLevel" aria-label="Furniture floor"></select>
+ <select id="eKind" aria-label="Furniture type"></select>
+ <button id="eAdd">+ Add cabinet</button><button id="eFit">Show floor</button></div>
+ <div class="efRow"><select id="eObjects" aria-label="Placed furniture"></select>
+ <input id="eFinish" type="color" value="#ad7747" title="Furniture finish" aria-label="Furniture finish">
+ <button id="eTurn">Rotate 90°</button><button id="eRelocate">Move</button>
+ <button id="eLocate">Focus</button><button id="eRemove">Remove</button></div>
+ <div class="efRow"><button id="eUndoItem">Undo</button><button id="eRedoItem">Redo</button>
+ <button id="eSaveItems">Save 3D project</button><button id="eDone">Done</button></div>`
+ panel.querySelector('.eview').append(tray)
+ for(const key of Object.keys(FloorFurniture.items))$e('Kind').add(new Option(key,key))
+ let furnishing=false,selected=-1,relocate=false,itemLog=[],cursor=0,priorPanel=true
+ const objects=()=>active?.furniture||[]
+ const floor=()=>Number($e('Level').value)
+ const editor={
+  on:()=>furnishing,moving:()=>relocate,
+  select(index){selected=index;relocate=false;refreshItems()},
+  valid:pt=>!!pt&&!!objects()[selected]&&FloorFurniture.fits(viewer.state.model,{...objects()[selected],x:pt.x,z:pt.z},objects(),selected),
+  place:guard(pt=>{
+   if(!editor.valid(pt))throw Error('Pick a clear spot inside this floor, away from walls and other items.')
+   replace({x:pt.x,z:pt.z})
+  })
+ }
+ function refreshItems(){
+  const picker=$e('Objects')
+  picker.replaceChildren(new Option('Select item','-1'))
+  objects().forEach((f,i)=>{if(f.level===floor())picker.add(new Option(f.type+' '+(i+1),i))})
+  picker.value=selected
+  const f=objects()[selected]
+  if(f)$e('Finish').value=f.finish
+  for(const k of ['Turn','Remove','Relocate','Locate'])$e(k).disabled=!f
+  $e('UndoItem').disabled=cursor<=0;$e('RedoItem').disabled=cursor>=itemLog.length-1
+  $e('Relocate').textContent=relocate?'Cancel move':'Move'
+ }
+ function editLevel(n,focus=false){
+  $e('Level').value=String(n)
+  viewer.editFloor(n)
+  const i=objects().findIndex(f=>f.level===n)
+  editor.select(i)
+  if(i>=0)viewer.highlight(i,focus&&objects()[i])
+  else say('1 m grid · open floor without verified classroom walls.')
+ }
+ function startFurniture(){
+  if(!approved)throw Error('Generate the building before furnishing.')
+  if(furnishing)return
+  if(provisional){
+   if(!confirm('Use these estimated measurements for furnishing? Check the dimensions in Edit if you want to change them first.'))return
+   provisional=false;$e('Build').textContent='Apply changes ↗'
+   $e('Conflict').textContent='Estimated dimensions confirmed for this model.'
+  }
+  priorPanel=panel.classList.contains('editing')
+  furnishing=true;compare(false);theme('editing',false);theme('furnishing',true)
+  itemLog=[objects()];cursor=0
+  $e('Level').replaceChildren()
+  for(let i=0;i<active.levels;i++)$e('Level').add(new Option(i?'Floor '+i:'Ground',i))
+  editLevel(viewer.state.solo>=0?viewer.state.solo:objects()[0]?.level??0,true)
+ }
+ function endFurniture(){
+  if(!furnishing)return
+  furnishing=false;relocate=false;selected=-1
+  if(cursor>0){
+   history.splice(index+1);history.push(active)
+   if(history.length>40)history.splice(1,1)
+   index=history.length-1;buttons()
+  }
+  itemLog=[]
+  theme('furnishing',false);theme('editing',priorPanel)
+  selectView('iso')
+ }
+ function install(list,i,focus=false){
+  viewer.changeFurniture(list,i,focus)
+  active={...active,furniture:list}
+  itemLog.splice(cursor+1);itemLog.push(list)
+  if(itemLog.length>60)itemLog.shift()
+  cursor=itemLog.length-1;editor.select(i)
+  if(i>=0)say(list[i].type+' · drag to move or choose Move and tap the floor.')
+  else say('Item removed.')
+ }
+ function stepItem(delta){
+  const list=itemLog[cursor+delta]
+  if(!list)throw Error('No more furniture changes.')
+  const changed=delta<0?objects():list
+  const before=delta<0?list:objects()
+  const n=(changed.find(f=>!before.includes(f))||before.find(f=>!changed.includes(f)))?.level??floor()
+  if(floor()!==n)editLevel(n)
+  const i=list.findIndex(f=>f.level===n&&!objects().includes(f))
+  viewer.changeFurniture(list,i,i>=0)
+  active={...active,furniture:list};cursor+=delta;editor.select(i)
+  say(delta<0?'Furniture change undone.':'Furniture change restored.')
+ }
+ function replace(props){
+  if(selected<0)throw Error('Select an item first.')
+  const list=objects().slice()
+  list[selected]={...list[selected],...props}
+  install(list,selected)
+ }
+ function addItem(type){
+  const piece={type,level:floor(),turn:0,finish:$e('Finish').value}
+  const item=FloorFurniture.suggest(viewer.state.model,piece,objects(),viewer.target())
+  install([...objects(),item],objects().length,true)
+ }
+ $e('Furnish').onclick=guard(startFurniture)
+ $e('Done').onclick=endFurniture
+ $e('Fit').onclick=()=>{
+  viewer.editFloor(floor());viewer.highlight(selected)
+  say('1 m grid · choose Move and tap the new position.')
+ }
+ $e('Level').onchange=()=>editLevel(floor(),true)
+ $e('Kind').onchange=()=>{$e('Add').textContent='+ Add '+$e('Kind').value.toLowerCase()}
+ $e('Add').onclick=guard(()=>addItem($e('Kind').value))
+ $e('Turn').onclick=guard(()=>replace({turn:(objects()[selected].turn+1)%4}))
+ $e('Remove').onclick=guard(()=>install(objects().filter((_,i)=>i!==selected),-1))
+ $e('UndoItem').onclick=guard(()=>stepItem(-1))
+ $e('RedoItem').onclick=guard(()=>stepItem(1))
+ $e('Objects').onchange=e=>{editor.select(+e.target.value);viewer.highlight(selected,objects()[selected])}
+ $e('Finish').onchange=guard(e=>{if(selected>=0)replace({finish:e.target.value})})
+ $e('Locate').onclick=()=>viewer.highlight(selected,objects()[selected])
+ $e('Relocate').onclick=()=>{
+  relocate=!relocate
+  if(relocate){viewer.editFloor(floor());viewer.highlight(selected);say('Tap the new position on this floor.')}
+  else say('')
+  refreshItems()
+ }
+ $e('SaveItems').onclick=guard(()=>{download('json');say('Open the saved JSON with Open 3D project to keep editing.')})
+
  function preset(s){
   const u=!!s.court
   return {width:'',depth:'',levels:s.elevation?.rows||s.levels[0]||'',height:'',courtWidth:1,courtDepth:1,left:100,right:100,
@@ -105,13 +234,14 @@
   }
  }
  function read(){
-  const p={}
+  const p={furniture:objects()}
   for(const [key,input] of Object.entries(fields)){
    p[key]=input.type==='checkbox'?input.checked:input.type==='number'?input.valueAsNumber:input.value
   }
   validate(p,source);return p
  }
  function validate(p,s){
+  if(p.furniture!==undefined)FloorFurniture.validate(p.furniture)
   if(s?.court&&(p.courtWidth>p.width*.87||p.courtDepth>p.depth*.88||p.courtWidth<p.width*.15||p.courtDepth<p.depth*.15))throw Error('Check courtyard dimensions under Structure & finishes. Leave room for the wings.')
   for(const [key,[name,lo,hi,step]] of Object.entries(fieldDefs)){
    const v=p[key]
@@ -188,9 +318,9 @@
  }
  function render(p,reset=false){
   validate(p,source)
-  if(!viewer)viewer=EnvelopeView($e('Scene'),say,say,progress)
+  if(!viewer)viewer=EnvelopeView($e('Scene'),say,say,progress,editor)
   theme('built',true);theme('editing',!mobile())
-  try{viewer.build(source,p,reset)}catch(e){theme('built',approved);throw Error('Cannot build this geometry. Check bay spacing, dimensions and WebGL support.')}
+  try{viewer.build(source,p,reset)}catch(e){theme('built',approved);if(e.message.startsWith('Furniture'))throw e;throw Error('Cannot build this geometry. Check bay spacing, dimensions and WebGL support.')}
   approved=true;active=p
   $e('View').replaceChildren()
   for(const [value,name] of Object.entries({iso:'All · courtyard',front:'Front',rear:'Rear',left:'Left',right:'Right',top:'Top',entrance:'Entrance',...(source.court?{walk:'Walk courtyard',cut:'Setback'}:{}),explode:'Exploded'}))$e('View').add(new Option(name,value))
@@ -261,6 +391,7 @@
   else fields.width.focus({preventScroll:true})
  }
  function close(){
+  if(furnishing)endFurniture()
   viewer?.stop();panel.hidden=true;document.body.classList.remove('envOpen')
   $('#voText').placeholder='Type a command'
   if(document.fullscreenElement===panel)document.exitFullscreen()
@@ -300,17 +431,39 @@
   if(type==='report'){
    prepareReport();report.querySelector('img').decode().then(()=>window.print()).catch(()=>say('Report unavailable. Try again.'));return
   }
-  viewer.download(type)
+  viewer.download(type,type==='glb'?pack():undefined)
  }
  $e('Export').onclick=guard(()=>download($e('Format').value))
  $('#envFile').onchange=e=>{
   const file=e.target.files[0];e.target.value=''
   if(!file)return
-  loadSave(file).catch(()=>toast('Invalid exterior project. Choose an unmodified VØLUM exterior JSON.'))
+  openFile(file)
+ }
+ async function openFile(file){
+  try{await loadSave(file)}catch(e){
+   const detail=e.message.startsWith('This GLB')?e.message:'Invalid project. Choose a VØLUM exterior JSON or editable GLB.'
+   toast(detail)
+   if(!panel.hidden){err(detail);say(detail)}
+  }
  }
  async function loadSave(file){
-  if(file.size>32000)throw Error()
-  const {format,units,evidence:s,parameters:p}=JSON.parse(await file.text())
+  let project
+  if(/\.glb$/i.test(file.name)){
+   if(file.size>96*1024*1024||file.size<20)throw Error()
+   const head=new DataView(await file.slice(0,20).arrayBuffer())
+   const length=head.getUint32(12,true)
+   if(head.getUint32(0,true)!==0x46546c67||head.getUint32(4,true)!==2||head.getUint32(8,true)!==file.size||
+      head.getUint32(16,true)!==0x4e4f534a||length>3000000||length+20>file.size)throw Error()
+   // Read only the reviewed VOLUM data. Never load external GLB resources.
+   const data=JSON.parse(await file.slice(20,20+length).text())
+   project=data.nodes?.find(n=>n.extras?.volumProject)?.extras.volumProject
+   if(!project)throw Error('This GLB is view-only. Open the matching exterior JSON or dimensioned PDF to furnish it.')
+   if(JSON.stringify(project).length>64000)throw Error()
+  }else{
+   if(file.size>64000)throw Error()
+   project=JSON.parse(await file.text())
+  }
+  const {format,units,evidence:s,parameters:p}=project
   if(format!=='volum-envelope-1'||units!=='m'||!s||s.image||s.references)throw Error()
   validate(p)
   const vec=(v,n,max=2800)=>Array.isArray(v)&&v.length===n&&v.every(a=>Number.isFinite(a)&&a>=0&&a<=max)
@@ -333,13 +486,26 @@
   }
   if(!approved)throw Error('Check the measurements and generate the exterior first.')
   const key=text.replace(/^(show me |show |take me |go to |switch to )/,'').replace(/^(the )?(college|building) from (the )?/,'').replace(/^(the |inside the )/,'')
+  const add=text.match(/^(?:add|place) (?:a |an )?(cabinet|desk|chair|table|bench|bookcase)$/)
+  if(add||text==='furnish'){
+   startFurniture()
+   if(!furnishing)throw Error('Confirm your dimensions first.')
+   if(!add)return 'Furniture tools open.'
+   addItem(add[1][0].toUpperCase()+add[1].slice(1))
+   return 'Added '+add[1]+' on level '+floor()+'.'
+  }
+  if(furnishing){
+   if(key==='undo'||key==='redo'){stepItem(key==='undo'?-1:1);return 'Furniture updated.'}
+   if(key==='done'){endFurniture();return 'Building view restored.'}
+   if(!key.endsWith(' floor'))throw Error('Choose Done before using other building controls.')
+  }
   const views={front:'front',rear:'rear',side:'right',right:'right',left:'left',top:'top',isometric:'iso',courtyard:'walk','cut-down section':'cut', 'exit walkthrough':'iso','zoom into the main entrance':'entrance','zoom in':'in','zoom out':'out','rotate the building by 90 degrees':'rotate','rotate 90 degrees':'rotate'}
   if(Object.hasOwn(views,key)){selectView(views[key]);return 'View · '+views[key]}
   const floor=key.match(/^(ground|first|second|third|fourth|fifth|sixth|\d+) floor$/)
   if(floor){
    const n=Number.isNaN(+floor[1])?['ground','first','second','third','fourth','fifth','sixth'].indexOf(floor[1]):+floor[1]
    if(n<0||n>=active.levels)throw Error('Floor is outside this building.')
-   selectView(n);return 'Viewing floor '+n
+   if(furnishing)editLevel(n,true);else selectView(n);return 'Viewing floor '+n
   }
   if(['night','nighttime','day','daytime'].includes(key)){if(viewer.state.night!==key.startsWith('night'))selectView('night');return 'Lighting · '+key}
   if(['roof','hide the roof','hide roof'].includes(key)){
@@ -353,5 +519,5 @@
   if(/^change (the )?exterior colou?r to white$/.test(key)){apply({...active,color:'#ffffff'});return 'White exterior applied.'}
   throw Error('Unsupported exterior command. Try “show the third floor” or “show the front”.')
  }
- window.Envelope={open,command,get on(){return !panel.hidden},get state(){return viewer?.state},pack}
+ window.Envelope={open,openFile,command,get on(){return !panel.hidden},get state(){return viewer?.state},pack}
 })()

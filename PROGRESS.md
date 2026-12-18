@@ -47,3 +47,4 @@ Completed exterior review, independent wing and centre levels, optional court co
 Release a54dcfc live. Generated and verified private editable HTML, scene JSON, GLB, preview and PDF in Downloads outside the repository.
 New labelled PDF model dimensions use explicit width, depth, height, levels and optional court and setback settings. Review before export.
 Automatic PDF preview live. Private dimensioned drawing delivered separately.
+Added floor-specific furniture and local project opening to the exterior editor. Updated the private offline viewer and GLB with previous copies backed up outside Git.

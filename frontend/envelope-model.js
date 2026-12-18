@@ -228,7 +228,8 @@
   unit.dispose();round.dispose()
   for(const g of parts)for(const m of g.children){m.castShadow=!m.material.transparent;m.receiveShadow=true}
   building.userData={units:'metres',sourcePage:s.page,scope:'Exterior interpretation. Illustrative facade, materials and structure.'}
-  return {building,parts,stages,points,top,entrance,zones,inner,L,R}
+  return {building,parts,stages,points,top,entrance,zones,inner,L,R,
+   cores:p.towers?towers:[],clearance:u?1.85+p.wall/2:p.wall+.24}
  }
  window.EnvelopeModel={layout,assemble}
 })()

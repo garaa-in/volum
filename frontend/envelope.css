@@ -87,3 +87,34 @@ body.envOpen:has(#env:not(.built)) #vora{bottom:9px!important}
  #envPrint h3{font:15pt Georgia,serif;margin:12pt 0 3pt}
  #envPrint p{color:#333a32;font:10.5pt/1.45 Arial,sans-serif;margin:0}
 }
+
+#env #eFurnish,#env #eAdd,#env #eSaveItems{background:#30432e;color:white}
+#env #eTray{display:none}
+#env.furnishing :is(#eTime,#eCam,#eSide,#eOriginal){display:none!important}
+#env.furnishing #eScene{margin-bottom:148px}
+#env.furnishing #eTray{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);width:min(580px,96%);display:grid;gap:5px;padding:9px;background:#fff;border:1px solid #27362631;border-radius:6px;box-shadow:0 5px 18px #0001}
+#env .efRow{display:flex;gap:5px;align-items:center}
+#env .efRow>*{min-width:0;flex:auto;font-size:13px}
+#env #eFinish{padding:2px;max-width:44px}
+#env.furnishing #eInfo{bottom:160px}
+#env.furnishing #eDone{border-color:#30432e}
+@media(max-width:720px){
+ #env #eCam{max-width:99%;gap:3px}
+ #env #eCam>*{min-width:0}
+ #env #eCam #eView{max-width:25vw}
+ #env #eCam [data-view]{padding:4px}
+ #env.furnishing #eTray{bottom:4px;padding:6px}
+ #env.furnishing #eScene{margin-bottom:181px}
+ #env.furnishing #eInfo{bottom:188px;font-size:11px}
+ #env .efRow{flex-wrap:wrap;gap:3px}
+ #env .efRow>*{font-size:12px;padding:5px}
+ #env #eObjects{width:48%;flex:auto}
+ #env #eTray .efRow:first-child select{width:20%}
+ body.envOpen:has(#env.furnishing) #vora{bottom:200px!important}
+}
+@media(max-height:520px){
+ #env.furnishing #eTray{right:5px;left:auto;transform:none;width:245px;max-height:88%;overflow:auto}
+ #env.furnishing #eScene{margin:0 250px 0 0}
+ #env .efRow{flex-wrap:wrap}
+ #env.furnishing #eInfo{bottom:8px;max-width:50%}
+}

@@ -29,3 +29,4 @@ Release the tested revision to the existing Render service. Use only synthetic f
 Before further geometric claims obtain registered per-floor plans and elevations. Add tests for partial arcs against borders in tests/test_envelope.py, improve backend/app/envelope.py and add a reviewed outline correction tool to frontend/envelope.js.
 Verify cloud using a synthetic dimensioned PDF. Do not publish the college packet.
 If extending automation, test scanned tables independently before allowing their dimensions to prefill. Retain manual scale fallback.
+Check cloud guest furniture with synthetic drawing. Keep college model private.

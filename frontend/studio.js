@@ -19,7 +19,7 @@ const api=async(url,data,method='POST',renew=true)=>{
 }
 const status=s=>{val('analysisStatus').textContent=s}
 val('drop').after(Object.assign(document.createElement('div'),{innerHTML:'<label>PDF page <input id="sheetPage" type="number" min="1" max="20" value="1"></label> · single plan <label>Scan <select id="scanMode"><option value="2">Fastest · I know the width</option><option value="1">Quick · clean plans</option><option value="0" selected>Detailed · scans and complex plans</option></select></label>'}))
-val('file').accept='image/png,image/jpeg,image/webp,application/pdf'
+val('file').accept='image/png,image/jpeg,image/webp,application/pdf,.json,.glb'
 $('#drop small').textContent='PNG / JPEG / WebP / PDF · Paste an image'
 $('#handoff p').textContent='Upload a residential floor plan, review the detected walls and explore your model.'
 val('drop').parentNode.insertAdjacentHTML('afterbegin','<p role="status" id="analysisStatus" style="white-space:pre-line;margin:0"></p>')
@@ -297,6 +297,7 @@ window.planService={
 takeFile=async (file,level=null)=>{
  if(!level&&window.Building?.current)return status('Finish or cancel the current building first.')
  if(!file)return
+ if(!level&&/\.(json|glb)$/i.test(file.name)){revision++;return window.Envelope.openFile(file)}
  if(scan&&original&&!level)previous={scan,original,names,scale:val('ss').value,title:val('planName').value,distance:val('distance').value,unit:val('unit').value,state:{img:S.img,tr:S.tr,src:S.src}}
  if(level)previous=null
  restore.hidden=retry.hidden=true;failed=null

@@ -1,7 +1,7 @@
 'use strict';
 ;(()=>{
  const V=T.Vector3,cap=(x,a,b)=>Math.max(a,Math.min(x,b))
- function create(host,notice,inspect,progress){
+ function create(host,notice,inspect,progress,editor){
   const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(34,1,.08,1800),el=renderer.domElement
   host.append(el);el.tabIndex=0;el.setAttribute('aria-label','Exterior viewport. Drag to orbit, shift-drag to pan, wheel to zoom.')
@@ -35,7 +35,7 @@
    const w=host.clientWidth,h=host.clientHeight
    if(!w||!h)return
    renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()
-   if(!walk&&live)fit()
+   if(!walk&&live&&!editor.on())fit()
    invalidate()
   }
   new ResizeObserver(resize).observe(host)
@@ -96,10 +96,24 @@
    }else inspect('')
    invalidate()
   }
+  const tile=document.createElement('canvas')
+  tile.width=tile.height=128
+  const ctx=tile.getContext('2d')
+  ctx.fillStyle='#ede9e1';ctx.fillRect(0,0,128,128)
+  ctx.strokeStyle='#bcb6ab';ctx.strokeRect(0,0,128,128)
+  const texture=new T.CanvasTexture(tile)
+  texture.encoding=T.sRGBEncoding;texture.wrapS=texture.wrapT=T.RepeatWrapping
+  const grid=new T.MeshStandardMaterial({map:texture,roughness:.85})
+  const originalFloor=new WeakMap()
   function present(){
    if(!model)return
    const stage=t*7
    for(const [g,{base,phase,level}] of model.stages){
+    if(g.name.includes(' · slab ')){
+     const face=g.children[0]
+     if(!originalFloor.has(face))originalFloor.set(face,face.material)
+     face.material=editor.on()?grid:originalFloor.get(face)
+    }
     const amount=cap((stage-phase+1)*1.25-Math.max(0,level)/p.levels*.25,0,1)
     g.visible=amount>.001&&(solo<0||level===solo)&&(!g.userData.illustrative||stage<4.8&&phase!==2||phase===2&&stage<6.95)
     g.position.y=base+(explode?Math.max(0,level)*model.top*.75:0)
@@ -113,6 +127,7 @@
   let outline
   function build(source,params,reset=false){
    const next=EnvelopeModel.assemble(source,params)
+   try{FloorFurniture.sync(next,params.furniture||[])}catch(e){disp(next.building);throw e}
    selection(null);measure(false)
    if(model){scene.remove(model.building,outline);disp(model.building);disp(outline)}
    s=source;p=params;model=next
@@ -165,9 +180,36 @@
    if(on)notice('Pick two surfaces to measure their straight-line distance.')
    invalidate()
   }
+  function furnishingCamera(f){
+   center.set(f.x,model.top*f.level+FloorFurniture.items[f.type][2]*.43,f.z)
+   yaw=.48+f.turn*Math.PI/2;pitch=.53;d=Math.max(7.5,5/cam.aspect)
+   invalidate()
+  }
+  function changeFurniture(list,index,focus){
+   FloorFurniture.sync(model,list)
+   selection(null);style();present()
+   if(index>=0){
+    if(focus)furnishingCamera(list[index])
+    selection(model.parts.find(g=>g.userData.furniture===index))
+   }
+  }
+  function aim(e){
+   const rect=el.getBoundingClientRect()
+   camera();cam.updateMatrixWorld()
+   ray.setFromCamera(new T.Vector2(2*(e.clientX-rect.left)/rect.width-1,1-2*(e.clientY-rect.top)/rect.height),cam)
+  }
+  function ground(e){
+   aim(e)
+   return ray.ray.intersectPlane(new T.Plane(new V(0,1,0),-(solo*model.top+.015)),new V())
+  }
   function pick(e){
-   const r=el.getBoundingClientRect()
-   ray.setFromCamera(new T.Vector2(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height),cam)
+   aim(e)
+   if(editor.on()){
+    const obj=ray.intersectObjects(model.parts.filter(g=>g.visible&&g.userData.furniture!=null),true)[0]
+    if(obj){editor.select(obj.object.parent.userData.furniture);selection(obj.object.parent)}
+    else if(editor.moving())editor.place(ground(e))
+    return
+   }
    const hit=ray.intersectObjects(model.parts.filter(g=>g.visible),true).find(h=>!section||h.point.z>0)
    if(!hit){selection(null);return}
    if(!measuring)return selection(hit.object.parent)
@@ -179,9 +221,20 @@
   }
   el.oncontextmenu=e=>e.preventDefault()
   el.onpointerdown=e=>{
+   if(pointer?.item)el.onpointercancel()
    el.focus();el.setPointerCapture(e.pointerId);fingers.set(e.pointerId,e)
    pointer={x:e.clientX,y:e.clientY,dist:0,pan:e.button!==0||e.shiftKey}
    if(fingers.size>1){pinch=spread();pointer.dist=10}
+   else if(editor.on()&&!pointer.pan){
+    aim(e)
+    const hit=ray.intersectObjects(model.parts.filter(g=>g.visible&&g.userData.furniture!=null),true)[0]
+    if(hit){
+     const group=hit.object.parent
+     editor.select(group.userData.furniture);selection(group)
+     const origin=ground(e)
+     if(origin)pointer.item={group,delta:group.position.clone().sub(origin),start:group.position.clone()}
+    }
+   }
   }
   function spread(){const [a,b]=[...fingers.values()];return Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY))}
   el.onpointermove=e=>{
@@ -190,14 +243,29 @@
    const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y
    pointer.x=e.clientX;pointer.y=e.clientY;pointer.dist+=Math.hypot(dx,dy)
    if(fingers.size>1){const n=spread();d=cap(d*pinch/n,3,cam.far*.8);pinch=n}
+   else if(pointer.item&&pointer.dist>=5){
+    const at=ground(e)
+    if(!at)return
+    const {group,delta}=pointer.item
+    at.add(delta)
+    if(editor.valid(at)){group.position.copy(at);hilite?.update();invalidate(true)}
+    else notice('Choose a clear space on this floor.')
+   }
    else if(pointer.pan&&!walk){
     center.addScaledVector(new V().setFromMatrixColumn(cam.matrixWorld,0),-dx*d*.001)
     center.addScaledVector(new V().setFromMatrixColumn(cam.matrixWorld,1),dy*d*.001)
    }else{yaw+=dx*(walk?.005:-.006);pitch=cap(pitch+dy*.005,walk?-1.3:.005,1.57069)}
    invalidate()
   }
-  el.onpointerup=e=>{if(pointer&&pointer.dist<5&&!walk)pick(e);fingers.delete(e.pointerId);pointer=null}
-  el.onpointercancel=()=>{pointer=null;fingers.clear()}
+  el.onpointerup=e=>{
+   if(pointer?.item&&pointer.dist>=5)editor.place(pointer.item.group.position)
+   else if(pointer&&pointer.dist<5&&!walk)pick(e)
+   fingers.delete(e.pointerId);pointer=null
+  }
+  el.onpointercancel=()=>{
+   if(pointer?.item){pointer.item.group.position.copy(pointer.item.start);hilite?.update();invalidate(true)}
+   pointer=null;fingers.clear()
+  }
   el.onwheel=e=>{
    e.preventDefault()
    if(walk)return
@@ -211,7 +279,7 @@
   el.onblur=()=>keys.clear()
   el.onwebglcontextlost=e=>{e.preventDefault();notice('Graphics interrupted. Reopen the reviewed model if recovery fails.')}
   el.onwebglcontextrestored=()=>invalidate(true)
-  function download(type){
+  function download(type,project){
    if(type==='png'||type==='large'){
     const size=renderer.getSize(new T.Vector2()),ratio=renderer.getPixelRatio()
     const scale=3840/Math.max(1,size.x,size.y)
@@ -232,7 +300,7 @@
     return
    }
    const group=new T.Group()
-   group.name=model.building.name;group.userData={...model.building.userData}
+   group.name=model.building.name;group.userData={...model.building.userData,volumProject:project}
    for(const part of model.parts){
     if(part.userData.illustrative)continue
     const obj=part.clone()
@@ -272,7 +340,18 @@
     dl('Envelope.'+type,binary?result:JSON.stringify(result),binary?'model/gltf-binary':'model/gltf+json')
    },{binary,onlyVisible:true})
   }
-  return {build,view,download,resize,snapshot(){camera();renderer.render(scene,cam);return el.toDataURL('image/jpeg',.95)},get state(){return {model,t,walk,playing,night,solo,wire,section}},
+  return {build,view,download,resize,changeFurniture,
+   target:()=>center.clone(),
+   editFloor(level){
+    section=false;wire=false;style();view(level);pitch=1.22;yaw=.001
+    invalidate(true)
+   },
+   highlight(index,focus){
+    const g=model.parts.find(o=>o.userData.furniture===index)
+    selection(g)
+    if(focus)furnishingCamera(focus)
+   },
+   snapshot(){camera();renderer.render(scene,cam);return el.toDataURL('image/jpeg',.95)},get state(){return {model,t,walk,playing,night,solo,wire,section}},
    focus(n){const g=typeof n==='number'?model.parts.filter(g=>g.visible)[n]:model.parts.find(g=>g.visible&&g.name.startsWith(n))
     if(!g)throw Error('Component is unavailable in this view.')
     selection(g);return g.name},
