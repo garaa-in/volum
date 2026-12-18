@@ -100,7 +100,7 @@ def read_text(rgb,technical=False):
     return [dict(text=str(t)[:60],at=np.mean(box,axis=0).round(1).tolist()) for box,t,_ in (rows or [])[:80]
             if technical or re.search(r'[0-9]|kitchen|bed|liv|room|hall|bath|dining|study|office',t,re.I)]
 
-def analyze(im,emit,quick=False):
+def analyze(im,emit,quick=False,labels=None):
     emit('normalizing')
     im,angle=deskew(im)
     rgb=np.array(im)
@@ -121,8 +121,12 @@ def analyze(im,emit,quick=False):
     emit('extracting')
     ink=cv.bitwise_or(raw,((pred==1)*255).astype(np.uint8))
     walls,extra=vectorize(ink,pred)
-    text=[]
-    if walls:
+    text=labels or []
+    if angle and labels:
+        # A deskew changes label coordinates. Read the corrected image.
+        labels=None
+        text=[]
+    if walls and labels is None:
         emit('reading labels')
         try:
             factor=min(1,960/max(rgb.shape[:2]))

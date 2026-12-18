@@ -8,7 +8,7 @@ const api=async(url,data,method='POST',renew=true)=>{
  const file=data instanceof File
  const res=await fetch('/api/'+url,{method,headers:{...(token?{Authorization:'Bearer '+token}:{}),...(data?{'Content-Type':file?data.type:'application/json'}:{})},body:data?(file?data:JSON.stringify(data)):undefined})
  // A sleeping or restarted instance may lose guest sessions. Never replay a signed-in save.
- if(res.status===401&&renew&&!token&&method==='POST'&&['projects/validate','projects/generate'].includes(url)){
+ if(res.status===401&&renew&&!token&&method==='POST'&&(['projects/validate','projects/generate'].includes(url)||url.startsWith('blueprints/analyze?'))){
   const home=await fetch('/',{cache:'no-store'})
   if(home.ok){await home.body?.cancel();return api(url,data,method,false)}
  }
@@ -18,7 +18,7 @@ const api=async(url,data,method='POST',renew=true)=>{
  return body
 }
 const status=s=>{val('analysisStatus').textContent=s}
-val('drop').after(Object.assign(document.createElement('div'),{innerHTML:'<label>PDF page <input id="sheetPage" type="number" min="1" max="20" value="1"></label> · one floor per upload <label>Scan <select id="scanMode"><option value="1">Quick · clean plans</option><option value="0" selected>Detailed · scans and complex plans</option></select></label>'}))
+val('drop').after(Object.assign(document.createElement('div'),{innerHTML:'<label>PDF page <input id="sheetPage" type="number" min="1" max="20" value="1"></label> · single plan <label>Scan <select id="scanMode"><option value="2">Fastest · I know the width</option><option value="1">Quick · clean plans</option><option value="0" selected>Detailed · scans and complex plans</option></select></label>'}))
 val('file').accept='image/png,image/jpeg,image/webp,application/pdf'
 $('#drop small').textContent='PNG / JPEG / WebP / PDF · Paste an image'
 $('#handoff p').textContent='Upload a residential floor plan, review the detected walls and explore your model.'
@@ -51,7 +51,7 @@ body:has(#v-studio.on) #vora{bottom:12px}
 `
 document.head.append(style)
 val('gen').insertAdjacentHTML('beforebegin',`<div id="morePlan" hidden><label>Project <input id="planName" maxlength="80" value="My home"></label>
-<details open><summary>Single floor · metric defaults</summary>
+<details open><summary>Materials and dimensions</summary>
 <label>Ceiling height (m)<input type="number" id="ceil" step=".1" value="2.8"></label>
 <label>Door height (m)<input type="number" id="dh" step=".1" value="2.1"></label>
 <label>Window height (m)<input type="number" id="wh" step=".1" value="1.2"></label>
@@ -79,7 +79,7 @@ function progress(message='',error=false){
  generate.disabled=!!busy||S.src==='pending'||(active&&S.tr.length<3)
  const scaled=+val('ss').value>0
  generate.textContent=busy||(S.src==='pending'?'Waiting for analysis':!active?defaultTitle:
-  S.tr.length<3?'Add missing walls':!scaled?'Set building scale':!preview?'Review rooms':defaultTitle)
+  S.tr.length<3?'Add missing walls':!scaled?'Check measurements':!preview?'Review rooms':window.Building?.current?'Confirm this floor →':'Open 3D ↗')
  if(!active)return
  step.toggleAttribute('data-error',error)
  step.textContent=message||busy||(S.tr.length<3?'Trace the missing walls on the plan first.':
@@ -206,7 +206,7 @@ function reset(){
  val('distance').value='';val('unit').value='m';val('calibration').removeAttribute('data-error')
  val('confirmPlan').checked=false;val('wallDetails').replaceChildren()
  val('ss').min='1';val('ss').max='5000';val('ss').step='any';val('ss').value=''
- val('calibration').textContent='Scale required. Enter a known length and choose Calibrate or a full dimension.'
+ val('calibration').textContent='Enter the width from the leftmost wall to the rightmost wall, or use another known distance.'
  val('gen').disabled=true
 }
 source=(img,sample=false)=>{
@@ -228,11 +228,66 @@ function mode(t){
 function guide(){
  val('bpHelp').textContent=({select:'Select a wall. Drag its endpoints to adjust connected lines. Drag empty space to pan.',wall:'Click two endpoints. Nearby corners snap together.',scale:'Enter the distance, then click both ends of the known length.',d:'Select the wall at the centre of the doorway. Adjust width below.',w:'Select the wall at the centre of the window. Adjust width below.'})[tool]+'   Olive walls · amber doors · blue windows.'
 }
-takeFile=async file=>{
+async function analyzeFile(file,query,current=()=>true){
+ const start=performance.now()
+ const {job_id}=await api('blueprints/analyze?'+query,file)
+ const sent=performance.now()
+ for(let n=0;n<160;n++){
+  await new Promise(resolve=>setTimeout(resolve,n<3?350:config?.mode==='cloud'?1150:500))
+  if(!current())return
+  const job=await api('jobs/'+job_id,null,'GET')
+  if(!current())return
+  if(job.stage==='failed')throw Error(job.detail)
+  if(job.stage==='review'){
+   window.planTimes={upload:Math.round(sent-start),...job.result.timingsMs,scan:Math.round(performance.now()-start)}
+   return job.result
+  }
+  status('Plan · '+job.stage)
+ }
+ throw Error('Analysis timed out. Crop the plan or try again.')
+}
+const retry=document.createElement('button')
+retry.textContent='Retry with detailed scan'
+retry.hidden=true
+val('analysisStatus').after(retry)
+let previous,failed
+function restoreReview(){
+ if(!previous)return
+ revision++
+ const saved=previous
+ previous=null
+ reset();scan=saved.scan;original=saved.original;names=saved.names
+ Object.assign(S,saved.state)
+ val('ss').value=saved.scale
+ val('planName').value=saved.title
+ val('distance').value=saved.distance
+ val('unit').value=saved.unit
+ status('Restored your previous drawing. Check the scale and review the rooms again.')
+ restore.hidden=retry.hidden=true
+ busy='';mode('select');suggestWidth();progress()
+}
+const restore=document.createElement('button')
+restore.hidden=true;restore.textContent='Return to previous drawing';restore.onclick=restoreReview
+retry.after(restore)
+retry.onclick=()=>{
+ val('scanMode').value='0'
+ if(window.Building?.current)return window.Building.retry()
+ takeFile(failed||original)
+}
+window.planService={
+ pages:file=>analyzeFile(file,'engine=pages'),
+ validate:body=>api('projects/validate',body),
+ cancel:()=>{revision++;reviewId++;busy='';scan=preview=original=null;S.src='pending';val('review').hidden=val('morePlan').hidden=retry.hidden=true;progress()}
+}
+takeFile=async (file,level=null)=>{
+ if(!level&&window.Building?.current)return status('Finish or cancel the current building first.')
  if(!file)return
 
  if(file.size>10485760)return status('Maximum upload size is 10 MiB.')
  if(!/^(image\/(png|jpeg|webp)|application\/pdf)$/.test(file.type))return status('Select PNG, JPEG, WebP or PDF.')
+ if(scan&&original&&!level)previous={scan,original,names,scale:val('ss').value,title:val('planName').value,distance:val('distance').value,unit:val('unit').value,state:{img:S.img,tr:S.tr,src:S.src}}
+ if(level)previous=null
+ restore.hidden=retry.hidden=true;failed=null
  const id=++revision
  scan=preview=original=null
  val('review').hidden=val('morePlan').hidden=true
@@ -244,32 +299,26 @@ takeFile=async file=>{
  val('srcTag').textContent='Awaiting analysis'
  status('Uploading…')
  try{
-  const {job_id}=await api('blueprints/analyze?page='+(file.type==='application/pdf'?Number(val('sheetPage').value):1)+'&quick='+val('scanMode').value,file)
-  let job
-  do{
-   await new Promise(r=>setTimeout(r,config?.mode==="cloud"?1500:500))
-   if(id!==revision)return
-   job=await api('jobs/'+job_id,null,'GET')
-   if(id!==revision)return
-   if(job.stage==='failed')throw Error(job.detail)
-   status('Plan · '+job.stage)
-  }while(job.stage!=='review')
-  const img=new Image();img.src=job.result.image;await img.decode()
+  const page=level?.page??(file.type==='application/pdf'?Number(val('sheetPage').value):1)
+  const scanMode=val('scanMode').value
+  const result=await analyzeFile(file,'page='+page+'&quick='+(scanMode==='1')+'&engine='+(scanMode==='2'?'lines':'architecture'),()=>id===revision)
+  if(!result)return
+  const img=new Image();img.src=result.image;await img.decode()
   if(id!==revision)return
-  reset();scan=job.result;original=file
+  reset();scan=result;original=file;previous=null;retry.hidden=scanMode==='0'
   Object.assign(S,{img,tr:[],pend:null,trace:false,src:'review'})
   offset=[0,0];zoom=1
   const k=scan.k=Math.min(bp.width/img.width,bp.height/img.height)
   S.tr=scan.walls.map(w=>({a:w.a.map(x=>x*k),b:w.b.map(x=>x*k),o:w.o.map(o=>({...o,p:o.p*k,w:o.w*k}))}))
-  val('planName').value=file.name.replace(/\.[^.]+$/,'').slice(0,80)||'My home'
+  val('planName').value=level?.name||file.name.replace(/\.[^.]+$/,'').slice(0,80)||'My home'
   val('notes').value=''
-  status([scan.engine+' · '+S.tr.length+' wall proposals',...scan.warnings,scan.text.length?'Read from plan · '+scan.text.map(r=>r.text).join(', '):''].join('\n'))
+  status([scan.engine+' · '+S.tr.length+' wall proposals',...scan.warnings,scan.textSource==='manual'?'Manual width · text recognition skipped.':scan.text.length?'Labels read from '+scan.textSource+'.':''].join('\n'))
   generate.after(sampleTitle,val('samples'))
   val('morePlan').querySelector('details').open=false
   suggestWidth();mode('select');progress()
   if(val('v-studio').classList.contains('on'))jump('review')
   return true
- }catch(e){if(id===revision){status(e.message+' Choose another file or trace on a blank grid.');val('gen').disabled=true}}
+ }catch(e){if(id===revision){failed=file;retry.hidden=false;restore.hidden=!previous;status(e.message+' Retry or choose another file.');val('gen').disabled=true}}
 }
 document.addEventListener('paste',e=>{
  if(!val('v-studio').classList.contains('on'))return
@@ -292,6 +341,15 @@ function paint(c){
   for(const g of o)stroke(c,at(g.p-g.w/2),at(g.p+g.w/2),g.k==='d'?'#bc6c25':'#4271ac',7)
   if(i===selected)for(const pt of [a,b]){c.beginPath();c.arc(...pt,7/zoom,0,7);c.fillStyle='#171917';c.fill()}
  })
+ if(!preview&&S.tr.length>=3&&tool==='select'){
+  const pts=S.tr.flatMap(w=>[w.a,w.b]),xs=pts.map(p=>p[0])
+  const left=Math.min(...xs),right=Math.max(...xs),y=Math.max(16,Math.min(...pts.map(p=>p[1]))-15)
+  c.save();c.strokeStyle='#26392a';c.lineWidth=1.5/zoom;c.beginPath()
+  c.moveTo(left,y);c.lineTo(right,y)
+  for(const x of [left,right]){c.moveTo(x,y-5);c.lineTo(x,y+5)}
+  c.stroke();c.textAlign='center';c.fillStyle='#26392a';c.font='bold 12px Arial'
+  c.fillText(+val('ss').value?r2((right-left)/val('ss').value)+' m':'Building width',(left+right)/2,y-4);c.restore()
+ }
  if(anchor){c.beginPath();c.arc(...anchor,6/zoom,0,7);c.fillStyle='#be772e';c.fill()}
 }
 drawBP=()=>{
@@ -396,7 +454,9 @@ val('checkPlan').onclick=async()=>{
  val('calibration').removeAttribute('data-error');val('calibration').textContent=busy
  const payload=plan(),snapshot=JSON.stringify(payload)
  try{
+  const started=performance.now()
   const result=await api('projects/validate',payload)
+  window.planTimes.review=Math.round(performance.now()-started)
   if(id!==revision||request!==reviewId)return
   if(snapshot!==JSON.stringify(plan())){issue('Settings changed during review. Review rooms again.');return}
   preview=result;confirmBox.checked=false
@@ -428,10 +488,21 @@ val('gen').onclick=async()=>{
  const id=revision,payload=plan(),snapshot=JSON.stringify(payload)
  busy='Generating 3D model…';progress()
  try{
+  const started=performance.now()
   const p=await api('projects/generate',payload)
+  window.planTimes.generate=Math.round(performance.now()-started)
   if(id!==revision)return
   if(snapshot!==JSON.stringify(plan()))throw Error('Plan changed during generation. Check the current layout and generate again.')
-  p.cost=clone(SAMPLE.cost);PM.put(p);loadProject(p,false);go('work');if(!reduced)window.replayBuild();toast(config?.mode==='cloud'&&!token?'Guest model ready. Export before reloading.':'Generated from your reviewed floor plan.');if(token){keepOriginal(p,original).catch(()=>toast('Model saved. Original file upload was not confirmed.'));listCloud().catch(()=>{})}
+  p.cost=clone(SAMPLE.cost)
+  if(window.Building?.current){
+   busy=''
+   return window.Building.accept(p,structuredClone(payload))
+  }
+  const startBuild=performance.now()
+  PM.put(p);loadProject(p,false);go('work')
+  window.planTimes.build=Math.round(performance.now()-startBuild)
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{window.planTimes.firstFrame=Math.round(performance.now()-startBuild)}))
+  if(!reduced)window.replayBuild();toast(config?.mode==='cloud'&&!token?'Guest model ready. Export before reloading.':'Generated from your reviewed floor plan.');if(token){keepOriginal(p,original).catch(()=>toast('Model saved. Original file upload was not confirmed.'));listCloud().catch(()=>{})}
  }catch(e){
   if(id===revision){busy='';progress(e.message,true);jump('planStep')}
  }finally{if(id===revision&&busy){busy='';progress()}}

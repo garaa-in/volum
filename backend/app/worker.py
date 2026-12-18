@@ -1,10 +1,62 @@
 """One isolated plan per process. Emit only trusted stage names and sanitized results."""
-import sys, io, json, base64, math
+import sys, io, json, base64, math, time, re
 from PIL import Image, ImageOps
 import pypdfium2 as pdf
 
+timings={}
+last_stage=None
+started=time.perf_counter()
+
 def emit(stage,**values):
+    global last_stage,started
+    now=time.perf_counter()
+    if last_stage:
+        timings[last_stage]=round((now-started)*1000)
+    last_stage,started=stage,now
+    if stage=='review':
+        values['result']['timingsMs']=timings.copy()
     print(json.dumps(dict(stage=stage,**values),allow_nan=False),flush=True)
+
+def page_index(data):
+    thumbs=[]
+    with pdf.PdfDocument(data) as doc:
+        if not 1<=len(doc)<=20:
+            raise ValueError()
+        for page in doc:
+            w,h=page.get_size()
+            if not all(math.isfinite(v) and 20<v<15000 for v in (w,h)):
+                raise ValueError()
+            image=page.render(scale=min(2,240/max(w,h))).to_pil().convert('RGB')
+            out=io.BytesIO()
+            image.save(out,'JPEG',quality=72)
+            thumbs.append('data:image/jpeg;base64,'+base64.b64encode(out.getvalue()).decode())
+            page.close()
+    return thumbs
+
+def embedded_text(data,number,size):
+    # Restrict the fast path to explicit calibration evidence on unrotated sheets.
+    with pdf.PdfDocument(data) as doc:
+        page=doc[number-1]
+        if page.get_rotation():return None
+        text=page.get_textpage()
+        try:
+            count=text.count_chars()
+            if not 1<=count<=16000:return None
+            raw=text.get_text_range(0,count)
+            if not re.search(r'calibrate\s*width',raw,re.I):return None
+            width,height=page.get_size()
+            rows=[]
+            for match in re.finditer(r'[^\r\n]+',raw):
+                line=match.group().strip()
+                if not line:continue
+                a,b,c,d=text.get_charbox(match.start())
+                x=(a+c)*size[0]/(2*width)
+                y=(1-(b+d)/(2*height))*size[1]
+                if math.isfinite(x+y):
+                    rows.append(dict(text=line[:160],at=[x,y]))
+                if len(rows)>=80:break
+            return rows or None
+        finally:text.close()
 
 def decode(data,number=1):
     if data.startswith(b'%PDF-'):
@@ -30,6 +82,10 @@ def run(data,number=1,engine="architecture",fmt="",quick="0"):
         import resource
         resource.setrlimit(resource.RLIMIT_CPU,(85,90))
     emit('decoding')
+    if engine=='pages':
+        try:emit('review',result={'pages':page_index(data)})
+        except Exception:emit('failed',detail='Choose a readable PDF with 1–20 pages.')
+        return
     if engine=='genesis':
         from .genesis import interpret,raster,svg,dxf
         try:
@@ -53,8 +109,15 @@ def run(data,number=1,engine="architecture",fmt="",quick="0"):
     except Exception:
         emit('failed',detail='Select an existing page in a readable PDF (up to 20 pages) or a single PNG/JPEG, at least 120 pixels per side and up to 16 megapixels.')
         return
+    emit('preparing')
+    labels=[] if engine=='lines' else None
+    if data.startswith(b'%PDF-'):
+        try:labels=embedded_text(data,number,im.size) or labels
+        except Exception:pass
     from .ai.vision import analyze
-    im,result=analyze(im,emit,quick=quick=="1")
+    im,result=analyze(im,emit,quick=quick=='1' or engine=='lines',labels=labels)
+    result['textSource']='PDF' if labels else 'manual' if labels==[] else 'OCR'
+    emit('encoding')
     out=io.BytesIO()
     im.save(out,'JPEG',quality=94)
     emit('review',result=dict(result,width=im.width,height=im.height,image='data:image/jpeg;base64,'+base64.b64encode(out.getvalue()).decode()))

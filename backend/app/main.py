@@ -167,7 +167,7 @@ async def process(row,data,key,token,page,engine,fmt,quick=False):
 
 tasks=set()
 @app.post('/api/blueprints/analyze',status_code=202)
-async def analyze(req:Request,page:int=1,engine:Literal['architecture','genesis']='architecture',quick:bool=False):
+async def analyze(req:Request,page:int=1,engine:Literal['architecture','genesis','pages','lines']='architecture',quick:bool=False):
     if not 1<=page<=20:raise HTTPException(422,'Select page 1 to 20.')
     expire()
     if any(j['running'] for j in jobs.values()):raise HTTPException(429,'Another plan is processing. Retry shortly.')
@@ -178,17 +178,18 @@ async def analyze(req:Request,page:int=1,engine:Literal['architecture','genesis'
         start=data[:2048].lstrip()
         if start.startswith((b'<svg',b'<?xml',b'\xef\xbb\xbf<')):fmt='image/svg+xml'
         elif start.startswith((b'0',b'999')) and b'SECTION' in start:fmt='application/dxf'
+    if engine=='pages' and fmt!='application/pdf':raise HTTPException(415,'Choose a PDF.')
     if not fmt or req.headers.get('content-type','').split(';')[0]!=fmt:
         raise HTTPException(415,'Use a supported drawing with a matching file format.')
     if any(j['running'] for j in jobs.values()):
         raise HTTPException(429,'Another plan is processing. Retry shortly.')
-    if len(jobs)>=(8 if LOCAL else 3):jobs.pop(next(iter(jobs)))
     if getattr(req.state,'guest',False):
         now=time.monotonic()
         recent=rates.setdefault('analysis:'+req.state.owner,deque())
         while recent and now-recent[0]>60:recent.popleft()
         if len(recent)>=4:raise HTTPException(429,'Please wait a minute before analyzing another plan.')
         recent.append(now)
+    if len(jobs)>=(8 if LOCAL else 3):jobs.pop(next(iter(jobs)))
     key=str(uuid4())
     jobs[key]=dict(owner=req.state.owner,created=time.monotonic(),stage='received',running=True)
     task=asyncio.create_task(process(jobs[key],data,key,getattr(req.state,'token',None),page,engine,fmt.split('/')[-1].split('+')[0],quick))

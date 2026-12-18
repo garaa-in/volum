@@ -38,3 +38,4 @@ Restored original ivory, graphite and olive theme across the hosted app.
 Removed hardcoded lavender on the visible homepage stage.
 Added single-floor room temperature labels, example and measured readings, comfort profiles, shade comparison and replay. Added optional Quick Scan and simplified scale UI.
 Added on-demand 8K PNG workspace capture and excluded presentation-only temperature overlays from GLB.
+Profiled isolated worker, reused embedded PDF calibration, added page previews and optional manual-width scan.
