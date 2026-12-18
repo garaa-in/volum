@@ -48,3 +48,4 @@ Release a54dcfc live. Generated and verified private editable HTML, scene JSON, 
 New labelled PDF model dimensions use explicit width, depth, height, levels and optional court and setback settings. Review before export.
 Automatic PDF preview live. Private dimensioned drawing delivered separately.
 Added floor-specific furniture and local project opening to the exterior editor. Updated the private offline viewer and GLB with previous copies backed up outside Git.
+Live c7e0c8a verified. Private interactive copy opened in Edge. No user drawings or models published.

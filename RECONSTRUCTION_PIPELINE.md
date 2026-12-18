@@ -24,3 +24,14 @@ Use one roof drawing with a visible selectable text block on the same PDF page. 
     Centre drop 1
 
 Optional entries include Courtyard width and Courtyard depth in m, Core alignment courtyard for detected cores, and Solar panels yes. The scanner extracts the contour from the raster and checks its proportions against the metric table. The table must give a single value per field. It does not infer building height from an elevation length. Conflicting or incomplete input may need manual review. Recheck the preview before confirming measurements. Use the ordinary picker in Studio or GENESIS. This is distinct from general OCR on raster images.
+
+## Open and furnish an exterior
+
+Use Blueprint Studio → Open 3D project, or choose your saved exterior JSON or editable VØLUM GLB with the main upload picker. A flattened model from an earlier version has no project data. Open its companion JSON or original dimensioned sheet instead. Saved data is validated locally. A GLB is reopened only from its embedded VØLUM parameters. Arbitrary GLB geometry and external resources are not imported.
+
+1. Choose Furnish. If the drawing is an automatic preview, review its estimated measurements before accepting.
+2. Choose Ground or a floor. Select Cabinet, Desk, Chair, Bookcase, Table or Bench, then Add. The camera focuses on the new piece. Drag it or choose Move and tap the desired location. Show floor returns to the whole level with a one-metre grid. Use Focus to zoom back in.
+3. Select via click or item list to change the finish, rotate or remove. Undo and redo work within the session. Done closes the floor and groups changes in building history.
+4. Save 3D project downloads JSON. For an editable 3D exchange file, choose Done, then Edit → GLB → Export. Save before leaving or reloading.
+
+Placement is on open floor geometry. It checks the footprint, reduced upper sections, rounded cores and other furniture. The conservative clearance also excludes some spots near walls and wing seams. This feature does not infer classrooms or certify circulation. Limit 100 pieces. No automatic synchronization of local changes.

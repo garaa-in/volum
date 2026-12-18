@@ -30,3 +30,4 @@ Before further geometric claims obtain registered per-floor plans and elevations
 Verify cloud using a synthetic dimensioned PDF. Do not publish the college packet.
 If extending automation, test scanned tables independently before allowing their dimensions to prefill. Retain manual scale fallback.
 Check cloud guest furniture with synthetic drawing. Keep college model private.
+If interior drawings become available, register them to each floor before adding classroom partitions and room-specific constraints.
