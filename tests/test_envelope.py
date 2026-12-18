@@ -43,3 +43,18 @@ def test_elevation():
             cv.rectangle(im,(x,66+j*38),(x+24,84+j*38),40,-1)
     assert elevation(im)['rows']==6
     assert cores(im,100,560,120)==[]
+
+
+def test_dimension_table():
+    from backend.app.envelope import schedule
+    text = '''MODEL DIMENSIONS
+Building width 60 m
+Building depth 40 m
+Building height 16 m
+Storeys 4
+Centre drop 1'''
+    assert schedule(text)['height'] == 16
+    assert schedule(text+'\nBuilding width 25 m') is None
+    assert schedule(text.replace('16 m','120 m')) is None
+    assert schedule(text.replace('Building height','Site height')) is None
+    assert schedule(text.replace('Storeys 4','Storeys 0')) is None

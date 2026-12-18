@@ -88,17 +88,28 @@ def run(data,number=1,engine="architecture",fmt="",quick="0"):
         return
     if engine=='envelope' or (engine in ('architecture','genesis') and number==1 and fmt not in ('svg','dxf')):
         try:
-            from .envelope import extract,preview
+            from .envelope import extract,preview,schedule
             explicit=engine=='envelope'
             # Preserve fast single-sheet processing for ordinary landscape floor PDFs.
             scan=True
-            if not explicit and data.startswith(b'%PDF-'):
+            dims=None
+            if data.startswith(b'%PDF-'):
                 with pdf.PdfDocument(data) as doc:
-                    w,h=doc[0].get_size()
-                    scan=len(doc)>1 or h>w
+                    if not 1<=number<=len(doc)<=20:raise ValueError()
+                    page=doc[number-1]
+                    w,h=page.get_size()
+                    labels=page.get_textpage()
+                    try:
+                        if 0<labels.count_chars()<=16000:
+                            dims=schedule(labels.get_text_range())
+                    finally:labels.close()
+                    scan=explicit or bool(dims) or len(doc)>1 or h>w
             im=decode(data,number,2700 if data.startswith(b'%PDF-') else 1900) if scan else None
-            if im and (explicit or im.height>im.width or im.width>900):
-                result=extract(im,number,emit,auto=not explicit)
+            if im and (dims or explicit or im.height>im.width or im.width>900):
+                result=extract(im,number,emit,auto=not explicit and not dims,dimensions=dims)
+                if dims and not result:
+                    emit('failed',detail='The printed dimensions disagree with the outline or core positions. Check the roof drawing and measurement table.')
+                    return
                 if result:
                     result['references']=[]
                     if data.startswith(b'%PDF-'):

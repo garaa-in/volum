@@ -152,7 +152,33 @@ def elevation(gray):
         return result
 
 
-def extract(im,number,emit,auto=False):
+def schedule(text):
+    """Accept only unambiguous, labelled metric values. Never interpret site spans as heights."""
+    lines=[re.sub(r'\s+',' ',s.strip().lower()) for s in text.splitlines()]
+    if 'model dimensions' not in lines:return
+    out={}
+    fields={'width':'building width','depth':'building depth','height':'building height',
+            'levels':'storeys','drop':'centre drop','courtWidth':'courtyard width','courtDepth':'courtyard depth'}
+    for key,label in fields.items():
+        matches=[s[len(label):].strip(': ') for s in lines if s.startswith(label)]
+        if not matches and key in ('drop','courtWidth','courtDepth'):continue
+        if len(matches)!=1:return
+        if key in ('levels','drop'):
+            if not re.fullmatch(r'\d{1,2}',matches[0]):return
+            out[key]=int(matches[0])
+        else:
+            if not re.fullmatch(r'\d{1,3}(?:\.\d{1,3})?\s*m',matches[0]):return
+            out[key]=float(matches[0][:-1])
+    if not (1<=out['levels']<=16 and out.get('drop',0)<out['levels'] and
+            5<=out['width']<=240 and 5<=out['depth']<=240 and out['height']<=90 and
+            2.4<=out['height']/out['levels']<=8):return
+    for key,span in [('courtWidth','width'),('courtDepth','depth')]:
+        if key in out and not .15<=out[key]/out[span]<=.87:return
+    out.update(inward='core alignment courtyard' in lines,solar='solar panels yes' in lines)
+    return out
+
+
+def extract(im,number,emit,auto=False,dimensions=None):
     rgb=np.array(im)
     gray=cv.cvtColor(rgb,cv.COLOR_RGB2GRAY)
     x,y,w,h=cv.boundingRect((gray<170).astype('uint8'))
@@ -169,6 +195,19 @@ def extract(im,number,emit,auto=False):
     if 'court' in item:
         crop=np.rot90(gray[b:b+dy,a:a+dx],item['turn'])
         item['cores']=cores(crop,*item['court'])
+    if dimensions:
+        W,H=(dy,dx) if item['turn']%2 else (dx,dy)
+        if abs(W/H*dimensions['depth']/dimensions['width']-1)>.10:return
+        if any(dimensions.get(k) for k in ('drop','courtWidth','courtDepth','inward')) and 'court' not in item:return
+        if dimensions['inward'] and not item.get('cores'):return
+        if 'court' in item:
+            l,r,d=item['court']
+            for k,ratio,span in [('courtWidth',(r-l)/W,'width'),('courtDepth',1-d/H,'depth')]:
+                if k in dimensions and abs(dimensions[k]/dimensions[span]-ratio)>.08:return
+        item.update(engine='envelope',page=number,shape=[w,h],levels=[dimensions['levels']],
+                    features=['Printed model dimensions'],dimensions=[],schedule=dimensions,
+                    image=preview(im.crop((x,y,x+w,y+h))))
+        return item
     if auto and (dx*dy>w*h*.45 or len(item.get('cores',[]))!=2):
         return
     emit('reading architectural notes')

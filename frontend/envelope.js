@@ -84,7 +84,7 @@
   label.append(name,input);fields[k]=input
   $e(['width','depth','levels','height','drop','inward'].includes(k)?'Inputs':'Details').append(label)
  }
- let source,viewer,approved=false,history=[],index=-1,active,refs=[],full=false,comparing=false
+ let provisional=false,source,viewer,approved=false,history=[],index=-1,active,refs=[],full=false,comparing=false
  const say=m=>{$e('Info').textContent=m}
  const err=m=>{$e('Error').textContent=m}
  const guard=fn=>(...a)=>{try{return fn(...a)}catch(e){err(e.message);say(e.message)}}
@@ -218,7 +218,7 @@
   render(history[i]);index=i;buttons()
  }
  function open(s,p){
-  source=s;approved=false;history=[];index=-1;refs=[];active=null;err('');say('')
+  provisional=false;source=s;approved=false;history=[];index=-1;refs=[];active=null;err('');say('')
   panel.className='editing';panel.hidden=false;comparing=false
   document.body.classList.add('envOpen')
   $e('Checked').checked=false;$e('Fine').open=false;$e('Source').open=false
@@ -246,6 +246,18 @@
   fill(p||preset(s))
   $('#voText').placeholder='Try “show the front”'
   if(p)apply(p,true)
+  else if(s.schedule){
+   fields.width.value=s.schedule.width;dimensions()
+   fields.depth.value=s.schedule.depth;courtSize()
+   fill({...preset(s),courtWidth:+fields.courtWidth.value,courtDepth:+fields.courtDepth.value,...s.schedule})
+   provisional=true
+   apply(read(),true)
+   $e('Kicker').textContent='PREVIEW / PAGE '+s.page
+   $e('Title').textContent='Check dimensions'
+   $e('Conflict').textContent='Values from the PDF measurement table. Check estimated dimensions and core placement before exporting.'
+   $e('Build').textContent='Confirm measurements ↗'
+   say('PDF dimensions applied · review before export')
+  }
   else fields.width.focus({preventScroll:true})
  }
  function close(){
@@ -261,7 +273,7 @@
  $e('Close').onclick=close
  $e('Build').onclick=guard(()=>{
   if(!approved&&!$e('Checked').checked)throw Error('Review the outline and tick the confirmation box.')
-  apply(read(),!approved)
+  apply(read(),!approved);provisional=false
  })
  $e('View').onchange=guard(e=>selectView(e.target.value))
  $e('Compare').onclick=guard(()=>compare(!comparing))
@@ -283,6 +295,7 @@
   return {format:'volum-envelope-1',units:'m',evidence,parameters:active}
  }
  function download(type){
+  if(provisional){theme('editing',true);$e('Build').scrollIntoView({block:'center'});throw Error('Confirm the PDF measurements before export.')}
   if(type==='json')return dl('VOLUM-exterior.json',JSON.stringify(pack()),'application/json')
   if(type==='report'){
    prepareReport();report.querySelector('img').decode().then(()=>window.print()).catch(()=>say('Report unavailable. Try again.'));return
