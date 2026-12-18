@@ -44,3 +44,4 @@ Added same-floor door routes, stop readings, illustrative profiles, measured tim
 Live d20e242 verified on Render free. Guide in docs/BUILDINGS.md. Guest duplex review, assembly, same-floor route comparison, mobile labels, 8K stability and reading restore delivered.
 Added bounded composite sheet processing to guest worker. No source drawings in repository.
 Completed exterior review, independent wing and centre levels, optional court cores, controls, bounded VORA commands and portable scene exports.
+Release a54dcfc live. Generated and verified private editable HTML, scene JSON, GLB, preview and PDF in Downloads outside the repository.

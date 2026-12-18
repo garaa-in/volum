@@ -26,3 +26,4 @@ Deploy to existing free service. Check hosted sample and independent PDF upload 
 Next add persistent room IDs and user-confirmed stair links to frontend/building.js, levels.js and journey.js. Extend tests/building.py with differently scaled duplex sheets and a blocked stair link. Keep weather simulation disabled until validated.
 Connect manual envelope and auto detection to calibration and a dedicated Three.js view. Do not release the worker alone.
 Release the tested revision to the existing Render service. Use only synthetic fixtures on the hosted site.
+Before further geometric claims obtain registered per-floor plans and elevations. Add tests for partial arcs against borders in tests/test_envelope.py, improve backend/app/envelope.py and add a reviewed outline correction tool to frontend/envelope.js.
