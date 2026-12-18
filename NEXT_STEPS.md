@@ -23,3 +23,4 @@ Verify 8K workspace export on the existing Render service.
 Connect page previews to sequential reviewed floors, align and export.
 Add in-room label placement and route comparison to Live in It. Verify Render and responsive layouts.
 Deploy to existing free service. Check hosted sample and independent PDF upload then record limitations.
+Next add persistent room IDs and user-confirmed stair links to frontend/building.js, levels.js and journey.js. Extend tests/building.py with differently scaled duplex sheets and a blocked stair link. Keep weather simulation disabled until validated.

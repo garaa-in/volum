@@ -41,3 +41,4 @@ Added on-demand 8K PNG workspace capture and excluded presentation-only temperat
 Profiled isolated worker, reused embedded PDF calibration, added page previews and optional manual-width scan.
 Building queue supports 2 or 3 reviewed levels, PDF selection or multiple images, independent dimensions, two-point alignment, floor switching and downloadable reviewed plans.
 Added same-floor door routes, stop readings, illustrative profiles, measured timestamps and reviewed plan restore. Fixed mobile label depth and toolbar overlap.
+Live d20e242 verified on Render free. Guide in docs/BUILDINGS.md. Guest duplex review, assembly, same-floor route comparison, mobile labels, 8K stability and reading restore delivered.
