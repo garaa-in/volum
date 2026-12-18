@@ -58,20 +58,20 @@ def embedded_text(data,number,size):
             return rows or None
         finally:text.close()
 
-def decode(data,number=1):
+def decode(data,number=1,limit=1600):
     if data.startswith(b'%PDF-'):
         with pdf.PdfDocument(data) as doc:
             if not 1<=number<=len(doc)<=20:raise ValueError()
             page=doc[number-1]
             w,h=page.get_size()
             if not all(math.isfinite(x) and 20<x<15000 for x in (w,h)):raise ValueError()
-            im=page.render(scale=min(4,1600/max(w,h))).to_pil().copy()
+            im=page.render(scale=min(3.2 if limit>1600 else 4,limit/max(w,h))).to_pil().copy()
     else:
         im=Image.open(io.BytesIO(data),formats=['PNG','JPEG','WEBP'])
         if im.width*im.height>16000000 or getattr(im,'n_frames',1)!=1:raise ValueError()
         im=ImageOps.exif_transpose(im)
     if min(im.size)<120 or max(im.size)>min(im.size)*8:raise ValueError()
-    im.thumbnail((1600,1600),Image.Resampling.LANCZOS)
+    im.thumbnail((limit,limit),Image.Resampling.LANCZOS)
     white=Image.new('RGB',im.size,'white')
     rgba=im.convert('RGBA')
     white.paste(rgba,mask=rgba.getchannel('A'))
@@ -86,6 +86,39 @@ def run(data,number=1,engine="architecture",fmt="",quick="0"):
         try:emit('review',result={'pages':page_index(data)})
         except Exception:emit('failed',detail='Choose a readable PDF with 1–20 pages.')
         return
+    if engine=='envelope' or (engine in ('architecture','genesis') and number==1 and fmt not in ('svg','dxf')):
+        try:
+            from .envelope import extract,preview
+            explicit=engine=='envelope'
+            im=decode(data,number,2700 if data.startswith(b'%PDF-') else 1900)
+            if explicit or im.height>im.width or im.width>900:
+                result=extract(im,number,emit,auto=not explicit)
+                if result:
+                    result['references']=[]
+                    if data.startswith(b'%PDF-'):
+                        emit('preparing reference views')
+                        budget=2200000
+                        with pdf.PdfDocument(data) as doc:
+                            for i,page in enumerate(doc,1):
+                                if i==number:continue
+                                w,h=page.get_size()
+                                if not all(math.isfinite(n) and 20<n<15000 for n in (w,h)):continue
+                                thumb=page.render(scale=min(2,760/max(w,h))).to_pil().convert('RGB')
+                                frame=preview(thumb,760,78)
+                                page.close()
+                                if len(frame)>budget:break
+                                result['references'].append(dict(page=i,image=frame))
+                                budget-=len(frame)
+                    emit('review',result=result)
+                    return
+            del im
+            if explicit:
+                emit('failed',detail='No clear closed outline. Crop a dark roof or footprint plan on a white background and retry.')
+                return
+        except Exception:
+            if engine=='envelope':
+                emit('failed',detail='Could not read this sheet. Check the page number or crop the roof plan and retry.')
+                return
     if engine=='genesis':
         from .genesis import interpret,raster,svg,dxf
         try:

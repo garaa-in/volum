@@ -1,0 +1,5 @@
+# Campus benchmark
+
+All 19 pages were visually inspected locally. Sheet 1 is a conceptual montage. Its open roof outline, perspective and aerial view support a U with a sky court. The small site plan looks closed. The aerial indicates uneven wing lengths and a canopy on the street side. The photo sequence shows rounded circulation cores, cool white bands, blue-grey accents, open galleries, columns and a stepped central street elevation. The roof plan and the aerial differ in proportions and orientation. Use the roof drawing to propose the footprint and keep edits explicit.
+
+The sheet marks G+6, two towers and a cut-down. The approximate site marks (156 by 120) and a questionable elevation label conflict with preliminary dimensions in the brief. Building width, plot width, ground clearance, court size, height and road length are different measurements. Do not convert one into another. The classroom strip is a typical partial plan only. Actual interiors, services, structural design and surveyed geometry remain unavailable.

@@ -167,7 +167,7 @@ async def process(row,data,key,token,page,engine,fmt,quick=False):
 
 tasks=set()
 @app.post('/api/blueprints/analyze',status_code=202)
-async def analyze(req:Request,page:int=1,engine:Literal['architecture','genesis','pages','lines']='architecture',quick:bool=False):
+async def analyze(req:Request,page:int=1,engine:Literal['architecture','genesis','pages','lines','envelope']='architecture',quick:bool=False):
     if not 1<=page<=20:raise HTTPException(422,'Select page 1 to 20.')
     expire()
     if any(j['running'] for j in jobs.values()):raise HTTPException(429,'Another plan is processing. Retry shortly.')
