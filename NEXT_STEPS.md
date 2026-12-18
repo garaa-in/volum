@@ -18,3 +18,4 @@ Verify rendered stage after deploy.
 Live homepage stage verification complete.
 Verify Live in It and scan modes on existing Render service. Remaining: multi-floor assembly, linked routes, validated thermal simulation and broader benchmarks.
 Live first pass verified. Profile Render CPU stages and implement whole-building import and floor review as specified in the reconstruction brief.
+Verify 8K workspace export on the existing Render service.

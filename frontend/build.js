@@ -155,6 +155,7 @@
    const width=Math.min(2.2,r.w*.84,r.d*1.8)
    if(!(width>0)){texture.dispose();continue}
    const label=new T.Mesh(new T.PlaneGeometry(width,width*192/512),new T.MeshBasicMaterial({map:texture,polygonOffset:true,polygonOffsetFactor:-2}))
+   label.userData.presentationOnly=true
    label.position.z=.018
    label.raycast=()=>{}
    mesh.add(label);layers.push({mesh,label,texture})

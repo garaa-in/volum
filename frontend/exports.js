@@ -10,6 +10,32 @@
   renderer.render(scene,camera)
   renderer.domElement.toBlob(blob=>blob?dl(P.name+'.png',blob,'image/png'):toast('Preview unavailable.'))
  })
+ button('savePreview8k','PNG 8K',()=>{
+  const width=7680,height=4320
+  const gl=renderer.getContext(),limits=gl.getParameter(gl.MAX_VIEWPORT_DIMS)
+  if(limits[0]<width||limits[1]<height||gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)<width){
+   return toast('8K capture is unavailable on this device. Try PNG.')
+  }
+  const size=renderer.getSize(new T.Vector2()),ratio=renderer.getPixelRatio(),aspect=camera.aspect
+  try{
+   renderer.setPixelRatio(1)
+   renderer.setSize(width,height,false)
+   if(camera.isPerspectiveCamera){
+    camera.aspect=width/height
+    camera.updateProjectionMatrix()
+   }
+   renderer.render(scene,camera)
+   renderer.domElement.toBlob(blob=>blob?dl(P.name+'-8K.png',blob,'image/png'):toast('8K capture failed. Try PNG.'))
+  }finally{
+   renderer.setPixelRatio(ratio)
+   renderer.setSize(size.x,size.y,false)
+   if(camera.isPerspectiveCamera){
+    camera.aspect=aspect
+    camera.updateProjectionMatrix()
+   }
+   renderer.render(scene,camera)
+  }
+ })
  button('saveReport','Report',()=>{
   const m=AE.calc()
   const report=['VØLUM · '+P.name,'Concept model · measurements require confirmation.','',
@@ -22,6 +48,9 @@
  })
  button('saveGlb','GLB',()=>{
   const model=root.clone(true)
+  const overlays=[]
+  model.traverse(node=>{if(node.userData.presentationOnly)overlays.push(node)})
+  for(const node of overlays)node.parent.remove(node)
   model.scale.setScalar(1)
   model.children.forEach((m,i)=>{
    m.visible=true
