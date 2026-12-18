@@ -97,3 +97,4 @@ Live da53420 at 1350 and 390 px: #stage and most frequent screenshot pixel both 
 10 pytest passed. Chrome local bungalow reviewed and generated in both modes. One upload-to-review run each gave Quick 3.88 s, Detailed 4.93 s. Measured label and cleanup verified.
 Render 78b78a4 live guest Quick scan, example replay, shade comparison, measured label and cleanup passed. One live scan reached review in 31.12 s. No matched live Detailed benchmark.
 Local Chrome generated PNG at 7680 x 4320 and continued through the room temperature workflow. JS syntax and diff checks passed.
+Live Render 35bc7b3: Chrome verified 7680 x 4320 PNG and parsed exported GLB nodes with room temperatures active to confirm overlay exclusion. Fresh guest scan reached review in 33.74 s.
