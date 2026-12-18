@@ -18,7 +18,7 @@ const api=async(url,data,method='POST',renew=true)=>{
  return body
 }
 const status=s=>{val('analysisStatus').textContent=s}
-val('drop').after(Object.assign(document.createElement('div'),{innerHTML:'<label>PDF page <input id="sheetPage" type="number" min="1" max="20" value="1"></label> · one floor per upload'}))
+val('drop').after(Object.assign(document.createElement('div'),{innerHTML:'<label>PDF page <input id="sheetPage" type="number" min="1" max="20" value="1"></label> · one floor per upload <label>Scan <select id="scanMode"><option value="1">Quick · clean plans</option><option value="0" selected>Detailed · scans and complex plans</option></select></label>'}))
 val('file').accept='image/png,image/jpeg,image/webp,application/pdf'
 $('#drop small').textContent='PNG / JPEG / WebP / PDF · Paste an image'
 $('#handoff p').textContent='Upload a residential floor plan, review the detected walls and explore your model.'
@@ -26,10 +26,12 @@ val('drop').parentNode.insertAdjacentHTML('afterbegin','<p role="status" id="ana
 bp.insertAdjacentHTML('afterend',`
 <div id="review" hidden>
 <button id="usePrinted" hidden></button><div class="row" id="reviewTools"><button data-tool="select">Select / move</button><button data-tool="wall">Add wall</button><button data-tool="d">Door</button><button data-tool="w">Window</button><button data-tool="scale">Calibrate</button><button id="removeWall">Remove wall</button></div>
-<div class="row"><label>Known distance <input id="distance" type="number" min=".01" step="any" placeholder="Length"></label><select id="unit" aria-label="Distance unit"><option>m</option><option>ft</option></select><button id="spanX">Use as full width</button><button id="spanY">Use as full depth</button></div>
+<div class="row"><label>Building width <input id="distance" type="number" min=".01" step="any" placeholder="Length"></label><select id="unit" aria-label="Distance unit"><option>m</option><option>ft</option></select><button id="spanX">Set building width</button></div><details><summary>Other ways to set scale</summary><p>Enter a measurement above, then use it as the full depth or mark two points on the drawing.</p><button id="spanY">Use as full depth</button><button id="scaleTwoPoints" type="button">Mark two points</button></details><div></div>
 <p id="calibration" role="status"></p>
 <button id="checkPlan">Review rooms</button> <button id="compare">Save comparison PNG</button><div id="wallDetails"></div>
 </div>`)
+val('scaleTwoPoints').onclick=()=>val('reviewTools').querySelector('[data-tool=scale]').click()
+val('reviewTools').querySelector('[data-tool=scale]').hidden=true
 const style=document.createElement('style')
 style.textContent='#review .row{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px;margin:8px 0}#review button.on{background:#263227;color:white}#review input{width:96px}#review p,#analysisStatus,#morePlan{font-size:13px;line-height:1.55}#morePlan label,#rooms label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}#morePlan textarea{width:100%;padding:8px}#review[hidden],#morePlan[hidden]{display:none}#rooms input{width:145px}#reviewTools button{font-size:13px}#bp{touch-action:none}'
 style.textContent+=`
@@ -242,7 +244,7 @@ takeFile=async file=>{
  val('srcTag').textContent='Awaiting analysis'
  status('Uploading…')
  try{
-  const {job_id}=await api('blueprints/analyze?page='+(file.type==='application/pdf'?Number(val('sheetPage').value):1),file)
+  const {job_id}=await api('blueprints/analyze?page='+(file.type==='application/pdf'?Number(val('sheetPage').value):1)+'&quick='+val('scanMode').value,file)
   let job
   do{
    await new Promise(r=>setTimeout(r,config?.mode==="cloud"?1500:500))
@@ -324,7 +326,7 @@ function scale(px){
 }
 function calibrated(){
  val('calibration').removeAttribute('data-error');val('usePrinted').hidden=!!+val('ss').value
- val('calibration').textContent='User scale · '+r2(+val('ss').value)+' preview pixels per metre'
+ val('calibration').textContent='Scale set. Review the rooms before generating.'
  wallDetails();invalidate()
 }
 val('ss').oninput=()=>scan?calibrated():drawBP()

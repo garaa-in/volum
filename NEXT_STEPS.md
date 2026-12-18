@@ -16,3 +16,4 @@ Verify deployed theme on Render.
 Theme verification complete.
 Verify rendered stage after deploy.
 Live homepage stage verification complete.
+Verify Live in It and scan modes on existing Render service. Remaining: multi-floor assembly, linked routes, validated thermal simulation and broader benchmarks.

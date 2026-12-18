@@ -100,7 +100,7 @@ def read_text(rgb,technical=False):
     return [dict(text=str(t)[:60],at=np.mean(box,axis=0).round(1).tolist()) for box,t,_ in (rows or [])[:80]
             if technical or re.search(r'[0-9]|kitchen|bed|liv|room|hall|bath|dining|study|office',t,re.I)]
 
-def analyze(im,emit):
+def analyze(im,emit,quick=False):
     emit('normalizing')
     im,angle=deskew(im)
     rgb=np.array(im)
@@ -110,7 +110,8 @@ def analyze(im,emit):
     notes=['Review all measurements, partitions and openings. Automatic extraction targets straight, axis-aligned walls.']
     pred=np.zeros(gray.shape,np.uint8)
     engine='OpenCV'
-    if MODEL.is_file() and .001<(raw>0).mean()<.65:
+    if quick:notes.append('Quick scan uses line extraction. Use Detailed scan if walls or openings are missing.')
+    elif MODEL.is_file() and .001<(raw>0).mean()<.65:
         emit('segmenting')
         try:
             pred=segment(rgb)

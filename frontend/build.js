@@ -95,3 +95,119 @@
   return previous(q.replace(/\bthree metres\b/,'3 metres'))
  }
 })();
+;(()=>{
+ const trigger=document.createElement('button')
+ trigger.textContent='Live in It'
+ trigger.setAttribute('aria-expanded','false')
+ $('#tb').append(trigger)
+ const panel=document.createElement('div')
+ panel.style.cssText='position:absolute;top:52px;right:12px;max-width:min(320px,90%);max-height:75%;overflow:auto;background:#f5f4ef;color:#171917;padding:14px;z-index:12;box-shadow:0 8px 26px #17191733'
+ panel.hidden=true
+ panel.innerHTML=`
+ <strong>Room temperature</strong>
+ <p>Example scenario · choose Measured to enter your own values.</p>
+ <label>Data <select data-source><option>Example</option><option>Measured</option></select></label>
+ <label>Room <select data-room></select></label>
+ <label data-reading hidden>Measured °C <input type="number" step="0.1" min="-30" max="65" style="width:65px"></label>
+ <div data-example>
+ <label>Hour <input type="range" min="0" max="23" value="15"><output>15:00</output></label>
+ <label><input type="checkbox"> Compare with window shade</label>
+ <button type="button" data-replay>Replay day</button>
+ </div>
+ <label>Occupant <select data-person><option>Seated</option><option>Active</option></select></label>
+ <p data-summary role="status"></p>`
+ $('#vp').append(panel)
+ const get=s=>panel.querySelector(s),room=get('[data-room]'),source=get('[data-source]')
+ const readings=new WeakMap()
+ let tracked,meshes=[],layers=[],frame,replayTimer
+ function clear(){
+  for(const {mesh,label,texture} of layers){
+   mesh.remove(label)
+   label.geometry.dispose()
+   label.material.dispose()
+   texture.dispose()
+  }
+  layers=[]
+ }
+ function update(){
+  clear()
+  if(panel.hidden)return
+  const measured=source.value==='Measured',time=+get('[type=range]').value,shade=get('[type=checkbox]').checked
+  get('[data-example]').hidden=measured
+  get('[data-reading]').hidden=!measured
+  get('output').value=String(time).padStart(2,'0')+':00'
+  const values=readings.get(P)||new Map()
+  for(const mesh of meshes){
+   const i=mesh.userData.i,r=P.rooms[i]
+   if(!r)continue
+   const solar=Math.max(0,Math.sin((time-7)*Math.PI/14))
+   const base=23+solar*(2+i%4),shaded=base-solar*1.5
+   const temp=measured?values.get(i):shade?shaded:base
+   const c=document.createElement('canvas');c.width=512;c.height=192
+   const ctx=c.getContext('2d')
+   ctx.fillStyle=temp==null?'#43483e':temp<22?'#235c79':temp<27?'#425a37':'#993a20'
+   ctx.fillRect(0,0,512,192)
+   ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='32px Arial'
+   ctx.fillText(String(r.n||'Room').slice(0,25),256,57,472)
+   ctx.font='bold 60px Arial'
+   ctx.fillText(temp==null?'No reading':temp.toFixed(1)+' °C',256,140,472)
+   const texture=new T.CanvasTexture(c);texture.encoding=T.sRGBEncoding
+   const width=Math.min(2.2,r.w*.84,r.d*1.8)
+   if(!(width>0)){texture.dispose();continue}
+   const label=new T.Mesh(new T.PlaneGeometry(width,width*192/512),new T.MeshBasicMaterial({map:texture,polygonOffset:true,polygonOffsetFactor:-2}))
+   label.position.z=.018
+   label.raycast=()=>{}
+   mesh.add(label);layers.push({mesh,label,texture})
+   if(i===+room.value){
+    const active=get('[data-person]').value==='Active'
+    const comfort=temp==null?'Enter a reading to preview comfort.':temp<(active?18:21)?'Cool':temp>(active?24:26)?'Warm':'Comfortable'
+    const comparison=measured?'':' · unshaded '+base.toFixed(1)+' °C / shaded '+shaded.toFixed(1)+' °C'
+    get('[data-summary]').textContent='Illustrative comfort · '+comfort+comparison
+   }
+  }
+ }
+ function sync(){
+  if(panel.hidden)return
+  if(!$('#v-work').classList.contains('on')){toggle(false);return}
+  const current=root.children.filter(m=>m.userData.k==='room')
+  if(tracked!==P||current.length!==meshes.length||current.some((m,i)=>m!==meshes[i])){
+   tracked=P;meshes=current
+   room.replaceChildren(...meshes.map(m=>new Option(P.rooms[m.userData.i].n,m.userData.i)))
+   get('[type=number]').value=readings.get(P)?.get(+room.value)??''
+   get('[data-summary]').textContent=meshes.length?'':'Generate rooms to attach temperature labels.'
+   update()
+  }
+  frame=requestAnimationFrame(sync)
+ }
+ function toggle(show){
+  panel.hidden=!show
+  trigger.setAttribute('aria-expanded',String(show))
+  cancelAnimationFrame(frame)
+  clearInterval(replayTimer)
+  if(show){tracked=null;window.endBuild?.();sync()}else clear()
+ }
+ trigger.onclick=()=>toggle(panel.hidden)
+ get('[data-replay]').onclick=()=>{
+  clearInterval(replayTimer)
+  const hour=get('[type=range]')
+  hour.value=0
+  update()
+  replayTimer=setInterval(()=>{
+   if(+hour.value>=23){clearInterval(replayTimer);return}
+   hour.value=+hour.value+1
+   update()
+  },450)
+ }
+ panel.oninput=e=>{
+  clearInterval(replayTimer)
+  const input=get('[type=number]')
+  if(e.target===room)input.value=readings.get(P)?.get(+room.value)??''
+  if(e.target===input){
+   if(!readings.has(P))readings.set(P,new Map())
+   const vals=readings.get(P)
+   if(input.value==='')vals.delete(+room.value)
+   else if(input.validity.valid)vals.set(+room.value,input.valueAsNumber)
+  }
+  update()
+ }
+})()

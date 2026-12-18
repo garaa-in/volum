@@ -134,13 +134,13 @@ def expire():
     for key,row in list(jobs.items()):
         if time.monotonic()-row['created']>900:jobs.pop(key,None)
 
-async def process(row,data,key,token,page,engine,fmt):
+async def process(row,data,key,token,page,engine,fmt,quick=False):
     if token:
         from .cloud import record
         await record(token,key,'received')
     proc=None
     try:
-        proc=await asyncio.create_subprocess_exec(sys.executable,'-m','backend.app.worker',str(page),engine,fmt,cwd=ROOT,
+        proc=await asyncio.create_subprocess_exec(sys.executable,'-m','backend.app.worker',str(page),engine,fmt,str(int(quick)),cwd=ROOT,
             stdin=asyncio.subprocess.PIPE,stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.DEVNULL,
             env={**{k:v for k,v in os.environ.items() if k.upper() in ('SYSTEMROOT','PATH','TEMP','TMP','WINDIR','LANG','LOCALAPPDATA','LD_LIBRARY_PATH')},'OPENBLAS_NUM_THREADS':'1','OMP_NUM_THREADS':'1','MALLOC_ARENA_MAX':'2','MALLOC_TRIM_THRESHOLD_':'65536','MALLOC_MMAP_THRESHOLD_':'131072'},
             limit=8*1024*1024)
@@ -167,7 +167,7 @@ async def process(row,data,key,token,page,engine,fmt):
 
 tasks=set()
 @app.post('/api/blueprints/analyze',status_code=202)
-async def analyze(req:Request,page:int=1,engine:Literal['architecture','genesis']='architecture'):
+async def analyze(req:Request,page:int=1,engine:Literal['architecture','genesis']='architecture',quick:bool=False):
     if not 1<=page<=20:raise HTTPException(422,'Select page 1 to 20.')
     expire()
     if any(j['running'] for j in jobs.values()):raise HTTPException(429,'Another plan is processing. Retry shortly.')
@@ -191,7 +191,7 @@ async def analyze(req:Request,page:int=1,engine:Literal['architecture','genesis'
         recent.append(now)
     key=str(uuid4())
     jobs[key]=dict(owner=req.state.owner,created=time.monotonic(),stage='received',running=True)
-    task=asyncio.create_task(process(jobs[key],data,key,getattr(req.state,'token',None),page,engine,fmt.split('/')[-1].split('+')[0]))
+    task=asyncio.create_task(process(jobs[key],data,key,getattr(req.state,'token',None),page,engine,fmt.split('/')[-1].split('+')[0],quick))
     tasks.add(task)
     task.add_done_callback(tasks.discard)
     return {'job_id':key}

@@ -25,7 +25,7 @@ def decode(data,number=1):
     white.paste(rgba,mask=rgba.getchannel('A'))
     return white
 
-def run(data,number=1,engine="architecture",fmt=""):
+def run(data,number=1,engine="architecture",fmt="",quick="0"):
     if sys.platform=='linux':
         import resource
         resource.setrlimit(resource.RLIMIT_CPU,(85,90))
@@ -54,9 +54,9 @@ def run(data,number=1,engine="architecture",fmt=""):
         emit('failed',detail='Select an existing page in a readable PDF (up to 20 pages) or a single PNG/JPEG, at least 120 pixels per side and up to 16 megapixels.')
         return
     from .ai.vision import analyze
-    im,result=analyze(im,emit)
+    im,result=analyze(im,emit,quick=quick=="1")
     out=io.BytesIO()
     im.save(out,'JPEG',quality=94)
     emit('review',result=dict(result,width=im.width,height=im.height,image='data:image/jpeg;base64,'+base64.b64encode(out.getvalue()).decode()))
 
-if __name__=='__main__':run(sys.stdin.buffer.read(),int(sys.argv[1]) if len(sys.argv)>1 else 1,*sys.argv[2:4])
+if __name__=='__main__':run(sys.stdin.buffer.read(),int(sys.argv[1]) if len(sys.argv)>1 else 1,*sys.argv[2:5])

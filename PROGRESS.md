@@ -36,3 +36,4 @@ GENESIS 2d0b428 live on the existing Render free service. Production guest CAD, 
 Compact previews in Genesis and Blueprint Studio with expandable lists.
 Restored original ivory, graphite and olive theme across the hosted app.
 Removed hardcoded lavender on the visible homepage stage.
+Added single-floor room temperature labels, example and measured readings, comfort profiles, shade comparison and replay. Added optional Quick Scan and simplified scale UI.
