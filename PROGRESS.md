@@ -49,3 +49,4 @@ New labelled PDF model dimensions use explicit width, depth, height, levels and 
 Automatic PDF preview live. Private dimensioned drawing delivered separately.
 Added floor-specific furniture and local project opening to the exterior editor. Updated the private offline viewer and GLB with previous copies backed up outside Git.
 Live c7e0c8a verified. Private interactive copy opened in Edge. No user drawings or models published.
+2026-12-18 18:11 UTC — Recovered production HTTP 502 by redeploying 7a4bb17 during Render incident lylmjyylqr15. No runtime changes. Free service wake remains at risk.
