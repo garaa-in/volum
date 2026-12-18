@@ -39,3 +39,4 @@ Removed hardcoded lavender on the visible homepage stage.
 Added single-floor room temperature labels, example and measured readings, comfort profiles, shade comparison and replay. Added optional Quick Scan and simplified scale UI.
 Added on-demand 8K PNG workspace capture and excluded presentation-only temperature overlays from GLB.
 Profiled isolated worker, reused embedded PDF calibration, added page previews and optional manual-width scan.
+Building queue supports 2 or 3 reviewed levels, PDF selection or multiple images, independent dimensions, two-point alignment, floor switching and downloadable reviewed plans.

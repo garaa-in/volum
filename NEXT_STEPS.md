@@ -21,3 +21,4 @@ Live first pass verified. Profile Render CPU stages and implement whole-building
 Verify 8K workspace export on the existing Render service.
 8K and clean GLB verified live. Resume multi-floor and profiling work from the full reconstruction brief.
 Connect page previews to sequential reviewed floors, align and export.
+Add in-room label placement and route comparison to Live in It. Verify Render and responsive layouts.

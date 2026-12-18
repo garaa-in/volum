@@ -8,7 +8,8 @@
  $('#copy p').textContent='Transform technical drawings, engineering blueprints, architectural plans and sketches into intelligent, interactive 3D geometry.'
  const action=$('#copy button')
  action.dataset.v='genesis';action.innerHTML='Upload a Blueprint <i></i>'
- copy.insertAdjacentHTML('beforeend','<div id="heroLinks"><button data-v="genesis">Explore the Workspace</button><button id="heroAsk">Try VØRA</button></div>')
+ copy.insertAdjacentHTML('beforeend','<div id="heroLinks"><button data-v="genesis">Explore the Workspace</button><button id="heroDuplex">Try two floors</button><button id="heroAsk">Try VØRA</button></div>')
+ $('#heroDuplex').onclick=()=>$('#tryDuplex').click()
  $('#heroAsk').onclick=()=>{if($('#voPanel').hidden)$('#voOrb').click()}
  action.onclick=()=>{if(!opening)$('#gFile').click()}
  const strip=document.createElement('div'),canvas=document.createElement('canvas')

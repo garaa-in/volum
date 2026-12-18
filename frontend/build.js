@@ -97,6 +97,7 @@
 })();
 ;(()=>{
  const trigger=document.createElement('button')
+ trigger.id='liveButton'
  trigger.textContent='Live in It'
  trigger.setAttribute('aria-expanded','false')
  $('#tb').append(trigger)

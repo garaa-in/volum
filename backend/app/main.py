@@ -242,7 +242,7 @@ def exports_js():
 @app.get('/vora.js')
 def assistant():
     from fastapi.responses import Response
-    modules=['vora','levels','vora-scene','vora-local','vora-voice']
+    modules=['vora','levels','building','vora-scene','vora-local','vora-voice']
     return Response('\n'.join((ROOT/'frontend'/f'{m}.js').read_text('utf8') for m in modules),media_type='text/javascript')
 
 WHISPER=LOCAL and (Path.home()/'.cache/whisper/tiny.pt').is_file() and (Path(sys._base_executable).parent/'Lib/site-packages/whisper').is_dir()
