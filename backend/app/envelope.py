@@ -161,6 +161,8 @@ def extract(im,number,emit,auto=False):
     if not auto and w*h<gray.size*.95 and (np.mean(gray[y:y+h,x:x+w]<185)>.38 or np.mean(gray[y:y+h,x:x+w]<185)<.1):
         x,y,w,h=0,0,gray.shape[1],gray.shape[0]
     gray=gray[y:y+h,x:x+w]
+    # Reject photographs without a light drawing background.
+    if (gray>225).mean()<.24 and np.std(gray[gray<185])>35:return
     item=locate(gray,auto)
     if not item:return
     a,b,dx,dy=item['rect']

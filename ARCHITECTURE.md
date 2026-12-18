@@ -1,3 +1,4 @@
 # Architecture
 
 FastAPI serves the original Three.js site and feature scripts. Guest sessions isolate temporary jobs, including PDF processing in a subprocess. Three independent interpretations share a bounded file decoder and the job state API. GENESIS handles technical solids, Blueprint Studio reviews walls and rooms, and envelope reconstruction targets exterior massing from plan outlines. Never merge guessed interior rooms into a measured plan.
+The API bundles envelope-model.js, envelope-view.js and envelope.js with the existing assistant. The model uses batched indexed geometry by level, phase and finish. The camera and placement state are isolated from residential P. VORA dispatches a restricted vocabulary only while this view is open. No new dependencies, credentials or database state.

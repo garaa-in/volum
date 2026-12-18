@@ -186,7 +186,15 @@ async function loadFiles(files){
  loading=true;q('Previous').hidden=true;controls()
  try{
   const out=[]
-  for(const f of files){say('Reading '+f.name.slice(0,70));out.push(await inspect(f))}
+  for(const f of files){
+   say('Reading '+f.name.slice(0,70))
+   const sheet=await inspect(f)
+   if(sheet.engine==='envelope'){
+    say('Exterior sheet opened in Blueprint Studio.')
+    go('studio');window.Envelope.open(sheet);return
+   }
+   out.push(sheet)
+  }
   inputs=files;drawings=out;q('Views').replaceChildren()
   files.forEach((f,i)=>{
    const el=document.createElement('select');el.id='gRole'+i

@@ -1,0 +1,89 @@
+#envEntry{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+#envEntry small{display:block;width:100%;font-size:12px;color:#676860}
+#envEntry button{padding:10px;font-size:13px;border:1px solid #575b5244}
+#envEntry #envChoose{background:#32382e;color:white}
+body.envOpen{overflow:hidden!important}
+body.envOpen #vora{z-index:10001;bottom:76px;right:14px}
+body.envOpen #voPanel{border:1px solid #dcdde3;border-radius:6px;background:#faf9ff;box-shadow:0 8px 40px #30313921}
+body.envOpen #voOrb i{background:#686675;color:white;box-shadow:none}
+body.envOpen #voUndo{display:none}
+#env{position:fixed;inset:0;z-index:10000;display:grid;grid-template:"head head" 58px "view side" minmax(0,1fr)/minmax(0,1fr) min(32vw,354px);background:#f7f6f2;color:#20221f;font:14px/1.45 Arial,sans-serif}
+#env[hidden],#env [hidden],#envEntry [hidden],#env:not(.built) :is(#eTools,#eTime,#eCam,#eScene),#env.built #eConfirm,#env.built:not(.compare,.sheetOnly) #eOriginal,#env.built:not(.editing) #eSide{display:none!important}
+#env:not(.editing){grid-template-columns:100% 0}
+#env :is(input,select,button){color:inherit;font:inherit;border:1px solid #2223;padding:8px 10px;border-radius:3px;background:#fff;min-height:35px;max-width:100%;letter-spacing:0;line-height:1.25}
+#env :is(button,select,summary){cursor:pointer}
+#env button:hover{background:#e4e4ed}
+#env button:disabled{opacity:.38;cursor:default}
+#env input[type=number]{width:92px}
+#env input[type=checkbox]{min-height:16px;width:16px;accent-color:#34442e}
+#env input[type=color]{width:62px;padding:2px}
+#env small{font:11px/1.5 Consolas,monospace;letter-spacing:.05em}
+#env h2{font:normal 32px/1.1 Georgia,serif;margin:8px 0 16px;letter-spacing:-.035em}
+#env .ebar{grid-area:head;display:flex;align-items:center;gap:10px;padding:0 20px;background:white;border-bottom:1px solid #0002;font-size:13px}
+#env .ebar b{font-size:23px;letter-spacing:-1px}
+#env .ebar span{color:#63675f}
+#env #eFull{margin-left:auto}
+#env .eview{grid-area:view;position:relative;min-height:0;min-width:0;display:flex;background:#ededea;overflow:hidden}
+#eOriginal,#eScene{position:relative;flex:1;min-width:0;min-height:0;overflow:hidden}
+#eOriginal{background:white;border-right:1px solid #0002}
+#eScene canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#eScene canvas:active{cursor:grabbing}
+#env.sheetOnly #eOriginal{position:absolute;inset:0}
+#ePaper{position:absolute;inset:4% 2% 65px}
+#env.built #ePaper{inset:56px 1% 130px}
+#env #eSheet{width:100%;height:100%}
+#env .eRefs,#eCam,#eWalk,#eTime{position:absolute;display:flex;align-items:center;justify-content:center;gap:5px;font-size:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:96%;padding:5px;background:#fcfcfcf5;box-shadow:0 3px 14px #25292214;border:1px solid #2d302a24;border-radius:5px}
+#env .eRefs{bottom:12px}
+#env.built .eRefs{bottom:85px}
+#env #eCam{top:10px}
+#env #eTime{bottom:10px;width:min(96%,640px);flex-wrap:wrap}
+#env #eWalk{bottom:105px}
+#env #eScrub{min-width:55px;flex:1;padding:0;accent-color:#46583b}
+#env #eStage{font-size:11px;letter-spacing:0}
+#eInfo:not(:empty){position:absolute;bottom:84px;left:10px;padding:6px 12px;background:#242925;color:#fff;font-size:12px;max-width:80%;pointer-events:none}
+#env #eSide{grid-area:side;overflow:auto;padding:24px 20px 146px;background:#fdfdfc;border-left:1px solid #0002;overscroll-behavior:contain}
+#env #eSide p{font:13px/1.5 Arial,sans-serif;margin:10px 0;color:#555951;overflow-wrap:anywhere}
+#env #eSide label{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:9px 0;font-size:13px}
+#env #eSide #eConfirm{justify-content:flex-start;margin:16px 0}
+#env details{border-top:1px solid #16171924;margin-top:10px}
+#env summary{padding:11px 0}
+#env #eSide #eConflict{background:#f3f2f9;padding:10px;color:#40404e}
+#env #eSide #eError{color:#93371c}
+#env #eBuild{background:#2d3829;color:#fff;width:100%;padding:14px;font-size:15px}
+#env .erow{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;font-size:13px}
+#env .erow>*{flex:auto}
+body.envOpen:has(#env:not(.built)) #vora{bottom:9px!important}
+#env #eBuild{scroll-margin-bottom:70px}
+#env #eTools{padding-bottom:30px}
+@media(max-width:819px){
+ #env{grid-template:"head" 46px "view" minmax(0,1fr) "side" min(51dvh,480px)/100%}
+ #env.built:not(.editing){grid-template-rows:46px minmax(0,1fr) 0}
+ #env .ebar{padding:0 10px}
+ #env .ebar span{display:none}
+ #env #eSide{padding:16px 14px 135px}
+ #env .eview{flex-direction:column}
+ #env .eview :is(button,select){padding:6px;font-size:12px}
+ #env #eTime{bottom:4px}
+ #env #eStage{width:100%;text-align:center}
+ #env.built #ePaper{inset:0 0 122px}
+ #env.built .eRefs{bottom:74px}
+ #env #eCam{top:4px}
+ #env #eView{max-width:34vw}
+ #env #eWalk{bottom:112px}
+ body.envOpen #vora{right:8px;bottom:96px!important}
+ body.envOpen #voOrb{font-size:0;padding:2px;gap:0}
+ #env .eRefs select{max-width:60vw}
+ #env .eRefs{bottom:4px}
+}
+
+#envPrint{display:none}
+@media print{
+ body.envOpen>*:not(#envPrint){display:none!important}
+ body.envOpen,body.envOpen:has(#env){overflow:visible!important;height:auto!important;background:white}
+ body.envOpen #envPrint{display:block;color:#222922;padding:12mm 14mm;font:11pt/1.4 Arial,sans-serif}
+ #envPrint b{font-size:10pt;letter-spacing:.11em}
+ #envPrint h1{font:30pt Georgia,serif;letter-spacing:-.03em;margin:8pt 0 12pt}
+ #envPrint img{width:100%;height:95mm;object-fit:contain;background:#f7f7f4}
+ #envPrint h3{font:15pt Georgia,serif;margin:12pt 0 3pt}
+ #envPrint p{color:#333a32;font:10.5pt/1.45 Arial,sans-serif;margin:0}
+}

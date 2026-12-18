@@ -315,8 +315,13 @@ takeFile=async (file,level=null)=>{
   if(!/^(image\/(png|jpeg|webp)|application\/pdf)$/.test(file.type))throw Error('Select PNG, JPEG, WebP or PDF.')
   const page=level?.page??(file.type==='application/pdf'?Number(val('sheetPage').value):1)
   const scanMode=val('scanMode').value
-  const result=await analyzeFile(file,'page='+page+'&quick='+(scanMode==='1')+'&engine='+(scanMode==='2'?'lines':'architecture'),()=>id===revision)
+  const result=await analyzeFile(file,'page='+page+'&quick='+(scanMode==='1')+'&engine='+(!level&&scanMode==='3'?'envelope':scanMode==='2'?'lines':'architecture'),()=>id===revision)
   if(!result)return
+  if(result.engine==='envelope'){
+   if(level)throw Error('This is an exterior reference sheet. Use a single floor plan for this level.')
+   planService.cancel();go('studio');window.Envelope.open(result)
+   return true
+  }
   const img=new Image();img.src=result.image;await img.decode()
   if(id!==revision)return
   reset();scan=result;original=file;previous=null;retry.hidden=scanMode==='0'

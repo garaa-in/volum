@@ -90,8 +90,14 @@ def run(data,number=1,engine="architecture",fmt="",quick="0"):
         try:
             from .envelope import extract,preview
             explicit=engine=='envelope'
-            im=decode(data,number,2700 if data.startswith(b'%PDF-') else 1900)
-            if explicit or im.height>im.width or im.width>900:
+            # Preserve fast single-sheet processing for ordinary landscape floor PDFs.
+            scan=True
+            if not explicit and data.startswith(b'%PDF-'):
+                with pdf.PdfDocument(data) as doc:
+                    w,h=doc[0].get_size()
+                    scan=len(doc)>1 or h>w
+            im=decode(data,number,2700 if data.startswith(b'%PDF-') else 1900) if scan else None
+            if im and (explicit or im.height>im.width or im.width>900):
                 result=extract(im,number,emit,auto=not explicit)
                 if result:
                     result['references']=[]

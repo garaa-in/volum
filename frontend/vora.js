@@ -57,6 +57,10 @@
   try{
    emit('understanding',s)
    if(!s||s.length>450)fail('Give me a shorter command.')
+   if(window.Envelope?.on){
+    const result=window.Envelope.command(s)
+    emit('completed',result);return result
+   }
    let plan=s.split(/\s*(?:[,;]\s*(?:and\s+)?|\s+and\s+then\s+|\s+then\s+|\s+and\s+)\s*/).map(part=>parse(normalize(part)))
    if(plan.includes(undefined)){
     if(!provider)fail('Which action or object do you mean?')

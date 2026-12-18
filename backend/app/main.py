@@ -86,7 +86,7 @@ def bundle():
         html=html.replace('localStorage.', 'volumSession.')
         html=html.replace('<body>', '<body><script>const volumSession={m:new Map(),setItem(k,v){this.m.set(k,v)},getItem(k){return this.m.get(k)},removeItem(k){this.m.delete(k)}}</script>',1)
         html=html.replace('<head>', '<head><meta name="cloud" content="enabled">',1)
-    html=html.replace('</head>', '<link rel="icon" href="data:,"><link href="/genesis/genesis.css" rel="stylesheet"></head>')
+    html=html.replace('</head>', '<link rel="icon" href="data:,"><link href="/envelope.css" rel="stylesheet"><link href="/genesis/genesis.css" rel="stylesheet"></head>')
     html=html.replace('<nav id="nav">','<nav id="nav"><button data-v="genesis">Genesis</button>')
     html=html.replace('</body>',(ROOT/'frontend/genesis/page.html').read_text('utf8')+'</body>')
     return html.replace('</body>', '<script src="/studio.js"></script><script src="/build.js"></script><script src="/GLTFExporter.js"></script><script src="/exports.js"></script><script src="/vora.js"></script><script src="/genesis/exports.js"></script><script src="/genesis/app.js"></script><script src="/genesis/hero.js"></script></body>')
@@ -222,6 +222,10 @@ def genesis_asset(asset:str):
         raise HTTPException(404,'Unknown resource')
     return FileResponse(ROOT/'frontend/genesis'/asset,media_type={'.wasm':'application/wasm','.js':'application/javascript','.css':'text/css','.json':'application/json'}[Path(asset).suffix])
 
+@app.get('/envelope.css')
+def envelope_css():
+    return FileResponse(ROOT/'frontend/envelope.css', media_type='text/css')
+
 @app.get('/studio.js')
 def studio_js():
     return FileResponse(ROOT/'frontend/studio.js',media_type='text/javascript')
@@ -244,7 +248,7 @@ def exports_js():
 @app.get('/vora.js')
 def assistant():
     from fastapi.responses import Response
-    modules=['vora','levels','building','vora-scene','vora-local','vora-voice']
+    modules=['vora','levels','building','vora-scene','vora-local','vora-voice','envelope-model','envelope-view','envelope']
     return Response('\n'.join((ROOT/'frontend'/f'{m}.js').read_text('utf8') for m in modules),media_type='text/javascript')
 
 WHISPER=LOCAL and (Path.home()/'.cache/whisper/tiny.pt').is_file() and (Path(sys._base_executable).parent/'Lib/site-packages/whisper').is_dir()
