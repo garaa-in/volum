@@ -40,3 +40,4 @@ Added single-floor room temperature labels, example and measured readings, comfo
 Added on-demand 8K PNG workspace capture and excluded presentation-only temperature overlays from GLB.
 Profiled isolated worker, reused embedded PDF calibration, added page previews and optional manual-width scan.
 Building queue supports 2 or 3 reviewed levels, PDF selection or multiple images, independent dimensions, two-point alignment, floor switching and downloadable reviewed plans.
+Added same-floor door routes, stop readings, illustrative profiles, measured timestamps and reviewed plan restore. Fixed mobile label depth and toolbar overlap.

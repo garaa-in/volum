@@ -60,6 +60,7 @@
   clear();floors.set(i,{...(active()===i?floors.get(i):{}),plan:clone(P),x,z,b:bounds()});list();msg('Level '+i+' assigned.')
  }
  function display(gap){
+  window.closeClimate?.()
   clear();sync()
   const index=active()
   if(index==null||floors.size<2||![...Array(floors.size).keys()].every(i=>floors.has(i)))return $('#levelMsg').textContent='Assign consecutive floors starting at ground and open one.'

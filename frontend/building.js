@@ -210,7 +210,7 @@
  }
  function save(){
   window.volumFloors.sync()
-  const rows=[...window.volumFloors.floors.values()].map(({review,x,z,angle,page})=>({review,x,z,angle:angle||0,page}))
+  const rows=[...window.volumFloors.floors.values()].map(({review,x,z,angle,page,plan})=>({review,x,z,angle:angle||0,page,readings:roomClimate.save(plan)}))
   dl('VOLUM-reviewed-plans.json',JSON.stringify({version:1,rows}),'application/json')
   toast('Saved reviewed plans and alignment. Later workspace edits are separate.')
  }
@@ -224,10 +224,11 @@
    const data=JSON.parse(await file.text())
    if(data.version!==1||!Array.isArray(data.rows)||![2,3].includes(data.rows.length))throw Error()
    const rows=[]
-   for(const {review,x,z,angle,page} of data.rows){
+   for(const {review,x,z,angle,page,readings} of data.rows){
     if(!review?.confirmed||![x,z,angle].every(Number.isFinite)||Math.max(Math.abs(x),Math.abs(z))>100||Math.abs(angle)>Math.PI*2||!Number.isInteger(page)||page<1||page>20)throw Error()
     const plan=await planService.validate(review)
     plan.level=rows.length
+    roomClimate.load(plan,readings)
     rows.push({...row(plan,review,page),x,z,angle})
    }
    if(id===version){accepted=rows;finish()}

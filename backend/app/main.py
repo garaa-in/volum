@@ -228,7 +228,9 @@ def studio_js():
 
 @app.get('/build.js')
 def build_js():
-    return FileResponse(ROOT/'frontend/build.js',media_type='text/javascript')
+    from fastapi.responses import Response
+    scripts=['journey','build']
+    return Response('\n'.join((ROOT/'frontend'/f'{name}.js').read_text('utf8') for name in scripts),media_type='text/javascript')
 
 @app.get('/GLTFExporter.js')
 def gltf():

@@ -16,17 +16,22 @@
   if(limits[0]<width||limits[1]<height||gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)<width){
    return toast('8K capture is unavailable on this device. Try PNG.')
   }
+  if(gl.isContextLost())return toast('Graphics interrupted. Wait for recovery and retry.')
+  const name=P.name
   const size=renderer.getSize(new T.Vector2()),ratio=renderer.getPixelRatio(),aspect=camera.aspect
   try{
+   renderer.setSize(1,1,false)
    renderer.setPixelRatio(1)
    renderer.setSize(width,height,false)
+   if(gl.drawingBufferWidth!==width||gl.drawingBufferHeight!==height)return toast('8K buffer unavailable. Try PNG.')
    if(camera.isPerspectiveCamera){
     camera.aspect=width/height
     camera.updateProjectionMatrix()
    }
    renderer.render(scene,camera)
-   renderer.domElement.toBlob(blob=>blob?dl(P.name+'-8K.png',blob,'image/png'):toast('8K capture failed. Try PNG.'))
+   renderer.domElement.toBlob(blob=>blob?dl(name+'-8K.png',blob,'image/png'):toast('8K capture failed. Try PNG.'))
   }finally{
+   renderer.setSize(1,1,false)
    renderer.setPixelRatio(ratio)
    renderer.setSize(size.x,size.y,false)
    if(camera.isPerspectiveCamera){

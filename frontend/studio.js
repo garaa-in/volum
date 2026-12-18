@@ -32,6 +32,11 @@ bp.insertAdjacentHTML('afterend',`
 </div>`)
 val('scaleTwoPoints').onclick=()=>val('reviewTools').querySelector('[data-tool=scale]').click()
 val('reviewTools').querySelector('[data-tool=scale]').hidden=true
+const scaleDetails=document.createElement('details')
+scaleDetails.innerHTML='<summary>Advanced scale</summary>'
+const pixels=val('ss').closest('.row')
+pixels.before(scaleDetails)
+scaleDetails.append(pixels)
 const style=document.createElement('style')
 style.textContent='#review .row{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px;margin:8px 0}#review button.on{background:#263227;color:white}#review input{width:96px}#review p,#analysisStatus,#morePlan{font-size:13px;line-height:1.55}#morePlan label,#rooms label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}#morePlan textarea{width:100%;padding:8px}#review[hidden],#morePlan[hidden]{display:none}#rooms input{width:145px}#reviewTools button{font-size:13px}#bp{touch-action:none}'
 style.textContent+=`
@@ -210,6 +215,8 @@ function reset(){
  val('gen').disabled=true
 }
 source=(img,sample=false)=>{
+ if(window.Building?.current)return status('Finish or cancel your building before switching drawing modes.')
+ retry.hidden=restore.hidden=true
  revision++;scan=preview=original=null;val('review').hidden=val('morePlan').hidden=true
  val('trace').hidden=val('undoTr').hidden=false;val('gen').disabled=false
  if(!+val('ss').value)val('ss').value=50
@@ -277,14 +284,19 @@ retry.onclick=()=>{
 window.planService={
  pages:file=>analyzeFile(file,'engine=pages'),
  validate:body=>api('projects/validate',body),
- cancel:()=>{revision++;reviewId++;busy='';scan=preview=original=null;S.src='pending';val('review').hidden=val('morePlan').hidden=retry.hidden=true;progress()}
+ cancel:()=>{
+  revision++;reviewId++;busy='';scan=preview=original=previous=failed=null
+  Object.assign(S,{img:null,tr:[],src:'pending',pend:null})
+  val('review').hidden=val('morePlan').hidden=retry.hidden=restore.hidden=true
+  val('rooms').replaceChildren();status('');progress();drawBP()
+  val('srcTag').textContent='Choose a drawing'
+  generate.textContent='Choose a drawing'
+  step.textContent='';confirmBox.checked=false
+ }
 }
 takeFile=async (file,level=null)=>{
  if(!level&&window.Building?.current)return status('Finish or cancel the current building first.')
  if(!file)return
-
- if(file.size>10485760)return status('Maximum upload size is 10 MiB.')
- if(!/^(image\/(png|jpeg|webp)|application\/pdf)$/.test(file.type))return status('Select PNG, JPEG, WebP or PDF.')
  if(scan&&original&&!level)previous={scan,original,names,scale:val('ss').value,title:val('planName').value,distance:val('distance').value,unit:val('unit').value,state:{img:S.img,tr:S.tr,src:S.src}}
  if(level)previous=null
  restore.hidden=retry.hidden=true;failed=null
@@ -299,6 +311,8 @@ takeFile=async (file,level=null)=>{
  val('srcTag').textContent='Awaiting analysis'
  status('Uploading…')
  try{
+  if(file.size>10485760)throw Error('Maximum upload size is 10 MiB.')
+  if(!/^(image\/(png|jpeg|webp)|application\/pdf)$/.test(file.type))throw Error('Select PNG, JPEG, WebP or PDF.')
   const page=level?.page??(file.type==='application/pdf'?Number(val('sheetPage').value):1)
   const scanMode=val('scanMode').value
   const result=await analyzeFile(file,'page='+page+'&quick='+(scanMode==='1')+'&engine='+(scanMode==='2'?'lines':'architecture'),()=>id===revision)
