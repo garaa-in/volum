@@ -11,3 +11,16 @@ Use Blueprint Studio > Reconstruct building exterior. A multi-view sheet with tw
 - Drag to orbit, shift-drag to pan and use the wheel to zoom. Choose Walk courtyard to move at pedestrian height. Scrub or scroll the bottom timeline to replay structural stages. Measure picks two visible points. Pick a component for its approximate bounding dimensions.
 - In VØRA try “show the third floor”, “hide the roof”, “take me inside the courtyard”, “show the original blueprint”, “switch to nighttime”, “change the exterior colour to white”, or “undo”. VØRA routes recognized speech and typed commands to the active exterior only. No free-form generated code is executed.
 - Model exports contain the whole building for the current settings. Views such as exploded or section do not change it. OBJ and STL are geometry-only and not guaranteed watertight. GLB and glTF include materials. The print command captures the current view. JSON retains numeric measurements, extracted features and the contour. No raw references are embedded. Treat this file as sensitive.
+
+## Automatic preview with a dimensioned sheet
+
+Use one roof drawing with a visible selectable text block on the same PDF page. Example lines follow.
+
+    MODEL DIMENSIONS
+    Building width 60 m
+    Building depth 40 m
+    Building height 16 m
+    Storeys 4
+    Centre drop 1
+
+Optional entries include Courtyard width and Courtyard depth in m, Core alignment courtyard for detected cores, and Solar panels yes. The scanner extracts the contour from the raster and checks its proportions against the metric table. The table must give a single value per field. It does not infer building height from an elevation length. Conflicting or incomplete input may need manual review. Recheck the preview before confirming measurements. Use the ordinary picker in Studio or GENESIS. This is distinct from general OCR on raster images.

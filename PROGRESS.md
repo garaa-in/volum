@@ -46,3 +46,4 @@ Added bounded composite sheet processing to guest worker. No source drawings in 
 Completed exterior review, independent wing and centre levels, optional court cores, controls, bounded VORA commands and portable scene exports.
 Release a54dcfc live. Generated and verified private editable HTML, scene JSON, GLB, preview and PDF in Downloads outside the repository.
 New labelled PDF model dimensions use explicit width, depth, height, levels and optional court and setback settings. Review before export.
+Automatic PDF preview live. Private dimensioned drawing delivered separately.
