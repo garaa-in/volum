@@ -95,3 +95,4 @@ Live 4625fdc Chrome computed ivory rgb(246,244,237) on body, Genesis and source 
 Previous theme check missed #stage. Added computed stage regression to tests/hero.py and passed locally.
 Live da53420 at 1350 and 390 px: #stage and most frequent screenshot pixel both RGB 246 244 237.
 10 pytest passed. Chrome local bungalow reviewed and generated in both modes. One upload-to-review run each gave Quick 3.88 s, Detailed 4.93 s. Measured label and cleanup verified.
+Render 78b78a4 live guest Quick scan, example replay, shade comparison, measured label and cleanup passed. One live scan reached review in 31.12 s. No matched live Detailed benchmark.

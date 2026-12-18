@@ -20,6 +20,10 @@ with sync_playwright() as pw:
  p.get_by_role('button',name='Live in It',exact=True).click()
  p.wait_for_selector('[data-summary]')
  assert p.evaluate("root.children.filter(m=>m.userData.k==='room'&&m.children.length).length")>=1
+ p.get_by_role('button',name='Replay day').click()
+ p.locator('[data-example] output').filter(has_text='01:00').wait_for(timeout=5000)
+ p.check('[data-example] input[type=checkbox]')
+ assert 'unshaded' in p.inner_text('[data-summary]')
  p.select_option('[data-source]','Measured')
  p.fill('[data-reading] input','28.5')
  assert p.evaluate("root.children.filter(m=>m.userData.k==='room').some(m=>m.children.some(c=>c.material.map.image.width===512))")
