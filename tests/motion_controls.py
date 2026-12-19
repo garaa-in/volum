@@ -8,6 +8,13 @@ with sync_playwright() as pw:
     b=pw.chromium.launch(channel='chrome',args=['--enable-unsafe-swiftshader'])
     p=b.new_page(viewport={'width':1440,'height':850},reduced_motion='reduce')
     p.set_default_timeout(9500)
+    # Poll via the test runner. Production CSP prohibits in-page eval.
+    def until(expression,arg=None):
+        import time
+        end=time.monotonic()+10
+        while not p.evaluate(expression,arg):
+            if time.monotonic()>end:raise AssertionError(expression)
+            p.wait_for_timeout(50)
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)[:120]))
     p.goto(os.getenv('VOLUM_TEST_URL','http://127.0.0.1:8918'),timeout=100000)
@@ -18,9 +25,9 @@ with sync_playwright() as pw:
         route.fulfill(status=503,body='Service unavailable')
     p.route('**/api/blueprints/analyze**',reject)
     p.set_input_files('#file','frontend/sheets/bungalow-1.png')
-    p.wait_for_function("document.querySelector('#analysisStatus').innerText.includes('retained')")
+    until("document.querySelector('#analysisStatus').innerText.includes('retained')")
     p.get_by_text('Retry with detailed scan',exact=True).click()
-    p.wait_for_function("document.querySelector('#analysisStatus').innerText.includes('retained')")
+    until("document.querySelector('#analysisStatus').innerText.includes('retained')")
     assert len(attempts)==2 and attempts[0]==attempts[1]>0
     p.click('nav [data-v=work]')
     p.go_back()

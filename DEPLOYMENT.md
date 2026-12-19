@@ -22,3 +22,4 @@ Verified d20e242074da84cf613704bdcd00b8285b463f9f live on the same free service.
 Envelope release a54dcfc900b87ca190d1620efd46d00cbd719012 verified live, replacing d20e242 on volum-residential main. Health returned cloud / ok. Manual free deployment only. No migration, new dependencies or billing changes. For an exterior smoke test run tests/envelope_browser.py against VOLUM_TEST_URL using synthetic inputs only.
 8e8bead live on the existing free Render service. Verified automatic PDF preview and confirmation with a synthetic drawing.
 Release c7e0c8a verified live on volum-residential. Free manual Render service. Health ok in cloud mode. Production browser check uses a synthetic courtyard only.
+Manual Render deployment dep-dcjf9eifngtc73dk6ms0 live at 7e9990f on https://volum-residential.onrender.com/. Verified cloud health and new journey marker. Public HTML excludes audio. Local VOLUM.html preserves private playback. Do not publish that file.
