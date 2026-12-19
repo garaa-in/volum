@@ -55,3 +55,4 @@ Motion 2. Restored first-visit construction, nine scroll chapters through human 
 Motion 3. Desktop wheel damping outside the pinned timeline, view history, controls, touch zoom, session camera bookmarks, furniture snapping, motion-aware work shadows, exterior and level transitions, thermal label reuse, bounded retries and wide PNG capture. Offline HTML refreshed privately.
 Motion release 7e9990f live and tested on volum-residential. No database, billing or hosting plan change.
 Rolled back the motion overhaul at user request. Restored the 6d24f17 offline HTML and pre-motion frontend. Private track stays local.
+Rollback 60a1f94 live and verified.

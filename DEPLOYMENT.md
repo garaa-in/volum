@@ -23,3 +23,4 @@ Envelope release a54dcfc900b87ca190d1620efd46d00cbd719012 verified live, replaci
 8e8bead live on the existing free Render service. Verified automatic PDF preview and confirmation with a synthetic drawing.
 Release c7e0c8a verified live on volum-residential. Free manual Render service. Health ok in cloud mode. Production browser check uses a synthetic courtyard only.
 Manual Render deployment dep-dcjf9eifngtc73dk6ms0 live at 7e9990f on https://volum-residential.onrender.com/. Verified cloud health and new journey marker. Public HTML excludes audio. Local VOLUM.html preserves private playback. Do not publish that file.
+60a1f94 restored pre-motion behavior on volum-residential (dep-dcjfqnifngtc73dm0p2g).
