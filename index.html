@@ -273,6 +273,15 @@ body.work header:after{color:#605b50}
 @media(max-width:900px){.headerActions{margin-left:auto}#musicToggle{min-width:40px}}
 @media(max-width:540px){.headerActions{gap:7px}#musicToggle svg{width:31px;height:31px}}
 @media(max-width:365px){#create i{display:none}#burger{margin-left:0}}
+</style><style>
+#journeyFill{position:absolute;top:-1px;left:0;width:100%;height:2px;background:#59674a;transform-origin:left;pointer-events:none}
+#skip{position:absolute;padding:10px 18px;border:1px solid #17191755}
+.intro #chapter,.intro #vora,.intro #gObjects{visibility:hidden}
+.intro #stage:before{animation:plotIn .9s ease-out}
+@keyframes plotIn{from{opacity:0}to{opacity:1}}
+#workspaceQuality{padding:7px;width:100%;margin-top:10px}
+#renderQuality{background:transparent;border:1px solid #17191735;padding:7px}
+@media(max-width:900px){#stage #chapter h2{font-size:min(9.5vw,5.3svh)}}
 </style></head><body>
 <header><button class="logo" data-v="home" aria-label="VØLUM home"><svg width="34" height="36" viewBox="0 0 34 36" fill="currentColor"><path d="M0 4l7 4v11l7 4V12l3 2v19L0 23zm19 10L34 5v18l-15 10zm4 2v10l7-4V12z" fill-rule="evenodd"/><path d="M3 2l14 8L31 2l-7 0-7 4-7-4z"/></svg>VØLUM</button>
 <nav id="nav"><button data-v="home">Overview</button><button data-v="studio">Blueprint Studio</button><button data-v="work">Workspace</button><button data-v="intel">Intelligence</button><button data-v="proj">Projects</button></nav>
@@ -295,7 +304,7 @@ body.work header:after{color:#605b50}
 <button class="pri" data-v="studio">Create Project <i></i></button>
 </div>
 <div id="chapter"><div class="mono" id="number"></div><h2></h2><p></p><div id="swatches"></div><button id="enterHome" hidden>Enter house <i></i></button></div><div id="inspect" hidden></div><div id="walking" hidden><button id="exitHome">Exit walk</button></div>
-<div id="rail">
+<div id="rail"><span id="journeyFill" aria-hidden="true"></span>
 <button id="scroll" class="mono"><b>↓</b> Scroll to explore</button>
 
 <button id="explore"></button><button id="sound" aria-label="Sound settings"></button><span id="caption" class="mono">Fig. 01 &nbsp; / &nbsp; Courtyard House</span>
@@ -750,7 +759,7 @@ $('#gen').onclick=()=>{for(let input of [$('#ss'),$('#sh'),$('#st')])if(!input.r
  PM.put(p);loadProject(p,true);go('work');toast('3D model generated from '+(S.src==='sample'?'sample data.':'your traced walls.'))};
 
 /* ---------- Navigation and wiring ---------- */
-function go(v){window.endBuild?.();if(opening)return;clearDetail();walkOut=null;if(walking)view('reset');resume();returning=false;walkOut=null;Object.assign(free,zero);scrollPose=0;let home=v==='home';if(!home)story?.disable();if($('#v-work').classList.contains('on'))snapThumb();document.body.classList.toggle('work',v==='work');$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#nav').classList.remove('open');
+function go(v){window.endBuild?.();if(opening)introStop?.();clearDetail();walkOut=null;if(walking)view('reset');resume();returning=false;walkOut=null;Object.assign(free,zero);scrollPose=0;let home=v==='home';if(!home)story?.disable();if($('#v-work').classList.contains('on'))snapThumb();document.body.classList.toggle('work',v==='work');$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#nav').classList.remove('open');
  if(v!=='work')sel=null;
 if(v==='work'){host($('#vp'));fitCam();rp();flags()}if(home){story?.enable();story?.refresh();homeDirty=true;update(0)}if(!reduced&&window.gsap)gsap.fromTo('#v-'+v,{opacity:.2},{opacity:1,duration:.28});
  if(v==='studio')drawBP();if(v==='intel')intel();if(v==='proj')projView();scrollTo(0,0)}
@@ -1055,28 +1064,52 @@ function show(g,a,h=1){
  if(semi!==m.transparent){m.transparent=semi;m.depthWrite=!semi&&m.userData.write}
  }}
 const furnitureMotion=[...furn.children,...topRoom.children].map((m,i)=>({m,y:m.position.y,scale:m.scale.clone(),delay:(i%6)*.011}))
+// Illustrative utility runs follow the core, rear wall and kitchen island.
+const utilities=group(),routes=[]
+for(const [color,points] of [
+ [0x246c9d,[[-5.55,.1,2],[-5.55,.1,-3.65],[2.25,.1,-3.65],[2.25,.94,-3.65]]],
+ [0x246c9d,[[.25,.1,-3.65],[.25,3.7,-3.65],[-1.8,3.7,-3.65]]],
+ [0xd68a25,[[5.38,.1,.6],[5.38,2.64,.6],[5.38,2.64,-2.18],[-3.95,2.64,-2.18],[-3.95,.48,-2.18]]],
+ [0xd68a25,[[1.52,2.64,-2.18],[1.52,1.98,-2.18]]]
+]){
+ const mat=new T.MeshBasicMaterial({color,transparent:true,depthTest:false,depthWrite:false})
+ for(let i=1;i<points.length;i++){
+  const a=new T.Vector3(...points[i-1]),delta=new T.Vector3(...points[i]).sub(a)
+  const mesh=new T.Mesh(cube,mat)
+  mesh.renderOrder=4;utilities.add(mesh)
+  routes.push({a,delta,mesh,t:(i-1)/(points.length-1),n:points.length-1})
+ }
+}
 let assemblyKey=[]
 function assemble(p,cut,open){
  if(assemblyKey[0]===p&&assemblyKey[1]===cut&&assemblyKey[2]===open)return
  assemblyKey=[p,cut,open]
- const stoneIn=ramp(p,.28,.397),finishIn=ramp(p,.512,.605),floorIn=ramp(p,.552,.638),glassIn=ramp(p,.585,.67),roofIn=ramp(p,.716,.811),lit=ramp(p,.669,.773)
+ const stoneIn=ramp(p,.243,.304),finishIn=ramp(p,.55,.604),floorIn=ramp(p,.566,.641),glassIn=ramp(p,.61,.677),roofIn=ramp(p,.62,.676),lit=ramp(p,.736,.802)
+ utilities.visible=p>.45&&p<.55
+ if(utilities.visible)for(const {a,delta,mesh,t,n} of routes){
+  const f=clamp((ramp(p,.45,.512)-t)*n)
+  mesh.visible=f>0
+  mesh.position.copy(a).addScaledVector(delta,f*.5)
+  mesh.scale.set(Math.abs(delta.x)*f+.044,Math.abs(delta.y)*f+.044,Math.abs(delta.z)*f+.044)
+  mesh.material.opacity=1-ramp(p,.523,.55)
+ }
  const foot=ramp(p,.10,.203)
  show(found,foot*(1-ramp(p,.35,.456)));found.position.y=-.37*(1-foot)
- show(cages,1-ramp(p,.34,.405),ramp(p,.184,.305))
+ show(cages,1-ramp(p,.34,.405),ramp(p,.2,.267))
  show(posts,1-ramp(p,.47,.58),stoneIn)
- const beamIn=ramp(p,.315,.39)
+ const beamIn=ramp(p,.267,.319)
  show(beams,beamIn*(1-ramp(p,.47,.565)));beams.position.y=-.33*(1-beamIn)
- show(frameRaft,ramp(p,.29,.395)*(1-ramp(p,.518,.603)))
- show(upper,ramp(p,.354,.435)*(1-cut));upper.position.y=-.32*(1-ramp(p,.354,.435))
- layBricks(ramp(p,.375,.535))
- show(courses,1-finishIn)
+ show(frameRaft,ramp(p,.241,.31)*(1-ramp(p,.518,.603)))
+ show(upper,ramp(p,.297,.34)*(1-cut));upper.position.y=-.32*(1-ramp(p,.297,.34))+.65*cut
+ layBricks(ramp(p,.32,.45))
+ show(courses,(1-finishIn)*(1-.73*ramp(p,.448,.473)*(1-ramp(p,.525,.555))))
  show(walls,finishIn);show(base,ramp(p,.47,.59));show(deck,floorIn);show(stairs,floorIn)
  show(glass,glassIn);glass.position.y=(1-glassIn)*.24
  show(door,glassIn);door.rotation.y=open*1.49
- show(joinery,ramp(p,.595,.687));show(cap,roofIn*(1-cut));cap.position.y=(1-roofIn)*.8
- show(furn,ramp(p,.61,.68));show(topRoom,ramp(p,.647,.74)*(1-cut))
+ show(joinery,ramp(p,.63,.705));show(cap,roofIn*(1-cut));cap.position.y=(1-roofIn)*.8+cut*1.6
+ show(furn,ramp(p,.68,.749));show(topRoom,ramp(p,.719,.784)*(1-cut))
  for(let {m,y,scale,delay} of furnitureMotion){
- const f=ramp(p,.615+delay,.687+delay)
+ const f=ramp(p,.685+delay,.743+delay)
  m.visible=f>.001
  m.scale.copy(scale);m.scale.y*=Math.max(f,.0001);m.position.y=y+.095*(1-f)
  }
@@ -1087,19 +1120,24 @@ function assemble(p,cut,open){
  if(lift){m.scale.y=(m.userData.height??=m.scale.y)*Math.max(.0001,1-cut);m.visible=cut<.999}
  }
  ground.visible=p>.095;ground.material.opacity=.16*ramp(p,.095,.217)
- sun.intensity=.61-.12*lit;kitchenLight.intensity=lit*.59;upperLight.intensity=lit*.68;bulb.intensity=lit*.52
+ sun.position.x=-8+3*lit;sun.intensity=.61-.12*lit;kitchenLight.intensity=lit*.59;upperLight.intensity=lit*.68;bulb.intensity=lit*.52
 }
 
-/* Natural scroll | hero, five architectural chapters, studio hand-off */
+/* Chapter times are normalized scroll positions, independent of camera ownership. */
 const chapters=[
  ['Overview','','',0],
- ['Imagination','The first line.','A measured drawing sets out the courtyard, rooms and entrance.',.102],
- ['Structure','From the ground up.','Concrete footings trace the plan. Steel cages rise to meet the beams.',.299],
- ['Formation','Room by room.','Brick courses frame each opening. Plaster, oak and glass follow.',.506],
- ['Completion','A living space.','The rooms take on texture, furniture and warm light.',.697],
- ['Experience','A home takes shape.','Explore the finished Courtyard House, or step through the front door.',.839]
+ ['Imagination','The first line.','A measured plan sets out the courtyard, rooms and entrance.',.071],
+ ['Foundation','Below ground.','Footings trace the load paths beneath the plan. Illustrative construction.',.16],
+ ['Structure','Steel to stone.','Reinforcement, columns and beams form an illustrative frame.',.27],
+ ['Masonry','Room by room.','Brick courses rise around windows and doorways.',.405],
+ ['Services','Inside the walls.','Illustrative routes only. Blue carries water. Amber marks electrical runs.',.5],
+ ['Materials','Oak and glass.','Texture, reflections and the grain of the floor give each room its character.',.63],
+ ['Interior','A place to live.','The roof lifts. Furniture settles into place as warm light fills the rooms.',.76],
+ ['Living spaces','Up close.','From the lounge to the kitchen and the bedroom above.',.864],
+ ['Experience','From a line to a living space.','Walk inside the Courtyard House, or start with your own plan.',1]
 ]
-const chapterIndex=p=>p<.052?0:p<.152?1:p<.38?2:p<.604?3:p<.772?4:5
+const chapterBounds=[0,.032,.10,.20,.32,.45,.55,.68,.80,.92,1]
+const chapterIndex=p=>Math.min(9,chapterBounds.findLastIndex(b=>p>=b))
 let current=-1,exploring=false,scrollPose=0,gesture=null,held=new Map(),returning=false,walkHome=false,enterRequested=false
 let previous=0,elapsed=0,panMode=false
 const zero={a:0,e:0,x:0,z:0,zoom:1,cut:0,over:0},free={...zero},aim={...zero}
@@ -1115,28 +1153,29 @@ function update(p){
  $('#copy').hidden=!!n;chapter.style.display=n?'block':'none'
  $('#number').textContent='0'+n+' / '+chapters[n][0]
  $('#chapter h2').textContent=chapters[n][1];$('#chapter p').textContent=chapters[n][2]
- $('#enterHome').hidden=n!==5
+ $('#enterHome').hidden=n!==9
  $('#caption').textContent=n?'0'+n+'  /  '+chapters[n][0]:'Fig. 01  /  Ground floor plan'
  $('#modes').style.display=n?'none':'flex'
- $('#scroll').innerHTML=n===5?'<b>↓</b> Open studio section':'<b>↓</b> '+(n?'Continue':'Scroll to explore')
+ $('#scroll').innerHTML=n===9?'<b>↓</b> Open studio section':'<b>↓</b> '+(n?'Continue':'Scroll to explore')
  }
- let node=n?chapter:$('#copy'),bounds=[0,.052,.152,.38,.604,.772,1]
- let a=n?ramp(p,bounds[n],bounds[n]+.017):1,b=n===5?0:ramp(p,bounds[n+1]-.017,bounds[n+1])
- if(!reduced){node.style.opacity=a*(1-b);node.style.translate='0 '+(26*(1-a-b))+'px'}
- const cue=[.024,.128,.213,.32,.421,.56,.619,.937].findLastIndex(x=>p>=x)
- if(cue!==update.cue){update.cue=cue;if(cue>=0)soundFx(['line','soil','metal','pour','brick','wood','glass','door'][cue])}
+ const node=n?chapter:$('#copy'),bounds=chapterBounds
+ const a=n?ramp(p,bounds[n],bounds[n]+.009):1,b=n===9?0:ramp(p,bounds[n+1]-.009,bounds[n+1])
+ if(!reduced){node.style.opacity=a*(1-b);node.style.translate='0 '+(16*(1-a-b))+'px'}
+ $('#journeyFill').style.transform='scaleX('+p+')'
+ const cue=[.024,.11,.21,.28,.336,.571,.629,.965].findLastIndex(x=>p>=x)
+ if(cue!==update.cue){update.cue=cue;if(cue>=0&&!opening)soundFx(['line','soil','metal','pour','brick','wood','glass','door'][cue])}
 }
 function scrollToPose(value){
  if(!story)return
  window.scrollTo({top:story.start+(story.end-story.start)*clamp(value/finishedPose),behavior:reduced?'instant':'smooth'})
 }
 function seek(n){
- resume();if(n>5){$('#handoff').scrollIntoView({behavior:reduced?'instant':'smooth'});return}
+ resume();if(n>9){$('#handoff').scrollIntoView({behavior:reduced?'instant':'smooth'});return}
  scrollToPose(chapters[n][3])
 }
 // ScrollTrigger supplies a position, never a playback clock.
 // A critically damped follower evens out wheel notches and settles on the exact input.
-const finishedPose=.84
+const finishedPose=1,exteriorPose=.906
 let followRate=0,doorTrip=null
 function initScroll(){
  gsap.registerPlugin(ScrollTrigger)
@@ -1150,18 +1189,18 @@ function initScroll(){
 function followScroll(target,dt){
  const gap=progress-target
  if(Math.abs(gap)<.000004||reduced){followRate=0;if(progress!==target)update(target);return}
- const omega=14,k=Math.exp(-dt*omega)
+ const omega=18,k=Math.exp(-dt*omega)
  if(followRate*gap>0)followRate=0
  const v=followRate+omega*gap
  const next=target+(gap+v*dt)*k
  followRate=(followRate-omega*v*dt)*k
- const delta=Math.max(-dt*.49,Math.min(dt*.49,next-progress))
+ const speed=returning||manualPose!==null?.82:1.28;const delta=Math.max(-dt*speed,Math.min(dt*speed,next-progress))
  update((gap+delta)*gap<=0?target:progress+delta)
 }
 function approach(){
  if(doorTrip)return
- if(reduced){beginWalk();return}
- resume();explore(true)
+ if(reduced||progress>.998){beginWalk();return}
+ resume();explore(true);manualPose=null
  const t={p:progress}
  doorTrip=gsap.to(t,{p:1,duration:Math.max(2.7,7*(1-progress)),ease:'power1.inOut',onUpdate:()=>update(t.p),onComplete:()=>{doorTrip=null;beginWalk()}})
 }
@@ -1169,6 +1208,7 @@ function approach(){
 function explore(active){
  if(!active){resume();return}
  if(opening)return
+ if(!walkHome&&!exploring&&progress>.925)manualPose=exteriorPose
  followRate=0;exploring=true;returning=false;stage.classList.add('inspecting');model.classList.add('free')
  $('#explore').innerHTML=icon('orbit')+'Resume Journey'
  $('#inspect').hidden=walkHome;homeDirty=true
@@ -1189,7 +1229,7 @@ function preset(k){
  if(walkHome)return
  explore(true);mode=0;Object.assign(aim,zero)
  if(k==='reset'){manualPose=null;return}
- manualPose=.84
+ manualPose=exteriorPose
  if(k==='top'){aim.over=1;aim.cut=1}
  if(k==='interior'){aim.cut=1;aim.over=.56;aim.zoom=.76}
  if(k==='exterior'){aim.e=-.2;aim.a=-.4}
@@ -1203,7 +1243,10 @@ function beginWalk(){
 function manualFrame(){
  const dt=frameDt
  let damp=reduced?1:1-Math.exp(-dt*10)
+ if(opening)return
  if(walkHome){moveDemo(dt);return}
+ const desired=exploring||reduced?0:hover*ramp(progress,.105,.26)*(1-ramp(progress,.82,.92))
+ if(Math.abs(desired-turn)>.0003){turn=mix(turn,desired,damp);homeDirty=true}
  if(walkOut){walkOut.t-=reduced?1:dt*2.2;if(walkOut.t<=0)walkOut=null;homeDirty=true;return}
  for(let k in aim)if(Math.abs(aim[k]-free[k])>.00001){free[k]=mix(free[k],aim[k],damp);homeDirty=true}
  if(doorTrip)return
@@ -1252,7 +1295,7 @@ for(const r of [vr,renderer])if(r){
  r.domElement.addEventListener('webglcontextrestored',()=>{lastShadow=-1;homeDirty=workDirty=true;resize()})
 }
 const detailCanvas=$('#detailView'),detailButton=$('#resolution')
-let lastMotion=-1000,lastShadow=-1,lastP=-1,sharpen=false
+let lastTurn=0,lastMotion=-1000,lastShadow=-1,lastP=-1,sharpen=false
 
 let fine=false,detailTimer,detailJob=null
 function clearDetail(){
@@ -1307,36 +1350,39 @@ detailButton.onclick=()=>{
 }
 function renderHouse(cameraMoving=false){
  vr?.domElement.style.removeProperty('visibility')
- if(progress!==lastP||cameraMoving){
- lastP=progress;lastMotion=performance.now();sharpen=true
+ if(progress!==lastP||cameraMoving||opening||Math.abs(turn-lastTurn)>.0002){
+ lastTurn=turn;lastP=progress;lastMotion=performance.now();sharpen=true
  }
  const w=model.clientWidth,h=model.clientHeight;if(!w||!h||vr?.getContext().isContextLost())return
  const small=w<580,p=progress
  const planMode=mode===2||!vr
  const tilt=ramp(p,.072,.288)
- const plan=planMode?1:1-ramp(p,.126,.247)
- const draw=planMode?1:.965+.035*ramp(p,0,.105)
+ const plan=planMode?1:1-ramp(p,.106,.202)
+ const draw=opening?introInk:planMode?1:.54+.46*ramp(p,0,.092)
  const built=planMode?0:p
- const entry=ramp(p,.846,.962),through=ramp(p,.962,1)
- const cut=Math.max(free.cut,ramp(p,.545,.645)*(1-ramp(p,.692,.79)))
- assemble(built,cut,ramp(p,.925,.966))
- const detail=ramp(p,.178,.286)*(1-ramp(p,.286,.406)),brick=ramp(p,.38,.464)*(1-ramp(p,.464,.57))
-
- const lookIn=ramp(p,.536,.669)*(1-ramp(p,.691,.808))
- const iso=planMode?0:ramp(p,.766,.82)*(1-ramp(p,.844,.887))
-
+ const entry=ramp(p,.92,.972),through=ramp(p,.971,1)
+ const tour=opening||planMode?0:1-free.over
+ const lounge=ramp(p,.785,.81)*(1-ramp(p,.812,.846))*tour
+ const kitchen=ramp(p,.815,.847)*(1-ramp(p,.848,.88))*tour
+ const bedroom=ramp(p,.85,.877)*(1-ramp(p,.878,.905))*tour
+ const lookIn=ramp(p,.68,.746)*(1-ramp(p,.844,.87))
+ const cut=Math.max(free.cut,lookIn)
+ assemble(built,cut,ramp(p,.945,.972))
+ // The bedroom sits above the slab. Lift only the roof for this stop.
+ if(bedroom>0){show(cap,(1-cut)*(1-bedroom));cap.position.y=1.6*Math.max(cut,bedroom)}
+ const detail=ramp(p,.178,.254)*(1-ramp(p,.254,.34)),brick=ramp(p,.325,.407)*(1-ramp(p,.407,.48))
+ const iso=planMode?0:ramp(p,.886,.904)*(1-ramp(p,.918,.935))
  const aspect=w/h
- // Span is a world-space width. Limit it by both the façade width and roof-to-ground height.
- const finished=Math.max(19.48,13.82*aspect)
- const rising=Math.max(20.6,15.9*aspect)
- const framing=mix(rising,finished,ramp(p,.731,.824))
- const span=mix(Math.max(16,11.3*aspect),framing,tilt)*(1-detail*(small?.06:.15)-brick*.088-lookIn*.068)*(1-.058*ramp(p,0,.078)*(1-tilt))*free.zoom
- const elevation=mix(Math.PI/2-.0001,.405-.052*ramp(p,.745,.824),tilt)+.122*detail+.115*brick+.555*lookIn
- let yaw=planMode?0:tilt*(.41+.46*ramp(p,.198,.478)-.455*ramp(p,.478,.668)+.225*ramp(p,.668,.824))+free.a+turn
+ const finished=Math.max(18.9,13.4*aspect),rising=Math.max(20.6,15.9*aspect)
+ const framing=mix(rising,finished,ramp(p,.67,.9))
+ const close=lounge+kitchen+bedroom
+ const span=mix(Math.max(15.4,10.7*aspect),framing,tilt)*(1-detail*(small?.05:.105)-brick*.073-lookIn*.08-close*.285)*free.zoom
+ const elevation=mix(Math.PI/2-.0001,.405-.052*ramp(p,.87,.906),tilt)+.122*detail+.115*brick+.59*lookIn+.5*bedroom
+ let yaw=planMode?0:tilt*(.41+.46*ramp(p,.198,.423)-.455*ramp(p,.423,.672)+.225*ramp(p,.672,.906))+free.a+turn+introOrbit
  let pitch=planMode?-Math.PI/2+.0001:-mix(Math.min(1.5705,Math.max(.055,elevation+free.e)),1.5705,free.over)
 
  let fov=mix(4,67,entry),radius=span*.5/(aspect*Math.tan(fov*Math.PI/360))
- const x=free.x-(small?.3:1.28)*detail+1.12*brick-.48*lookIn,y=planMode?.31:mix(.31,2.72,tilt)-lookIn*1.6,z=free.z+.32*lookIn
+ const x=free.x-(small?.3:1.28)*detail+1.12*brick-.48*lookIn-2*lounge+2.3*kitchen-bedroom,y=planMode?.31:mix(.31,2.72,tilt)-lookIn*1.6+1.56*bedroom,z=free.z+.32*lookIn-.9*close
  yaw*=1-entry;pitch=mix(pitch,-.045,entry)
  const cam=eye
  cam.position.set(mix(x+radius*Math.cos(pitch)*Math.sin(yaw),3.17,entry),mix(y-radius*Math.sin(pitch),1.67,entry),mix(z+radius*Math.cos(pitch)*Math.cos(yaw),4.38,entry)-4.36*through)
@@ -1349,7 +1395,7 @@ function renderHouse(cameraMoving=false){
  cam.near=Math.max(.035,cam.position.length()-24);cam.fov=fov;cam.aspect=aspect;cam.rotation.order='YXZ';cam.rotation.set(pitch,yaw,0)
  cam.updateProjectionMatrix();cam.updateMatrixWorld()
  if(vr){
- const moving=performance.now()-lastMotion<210
+ const moving=performance.now()-lastMotion<235
  if(moving)sampleCost(performance.now())
  const dpi=pixelBudget(w,h,moving)
  if(vrW!==w||vrH!==h||vr.getPixelRatio()!==dpi){vr.setDrawingBufferSize(w,h,dpi);vrW=w;vrH=h}
@@ -1363,7 +1409,7 @@ function renderHouse(cameraMoving=false){
  }
  if(!moving)scheduleDetail(w,h);else clearDetail()
  }
- if(!plan&&!iso&&!(p>.23&&p<.38)){
+ if(!plan&&!iso&&!(p>.21&&p<.34)){
  if(draft.firstChild)draft.replaceChildren()
  return
  }
@@ -1393,10 +1439,10 @@ function renderHouse(cameraMoving=false){
  for(let j=0;j<3;j++)furniture+=rect(-3.63+j*.55,-2.69,-3.1+j*.55,-2.06)
  for(let j=0;j<5;j++)furniture+=rect(1.97,2.77+j*.54,4.86,3.27+j*.54)
  svg+='<path d="'+axes+'" stroke="#766d62" stroke-dasharray="5 5" opacity=".45"/><path d="'+deckLines+'" stroke-width=".5" opacity=".38"/><path d="'+rect(-5.82,2.84,1.47,5.29)+'" fill="#e0e9e5" stroke="#8e9892"/><path d="'+rect(-5.69,2.97,1.34,5.16)+'" stroke="#9ca59f"/><path d="'+furniture+'" fill="#f4f2eb" stroke-width=".9"/>'
- svg+='<path stroke-width="3" pathLength="1" stroke-dasharray="1" stroke-dashoffset="'+(1-draw)+'" d="'
+ let segment=0
 
- for(let [a,b,c,d] of [[-5.65,2.1,-5.65,-4.15],[-5.65,-4.15,5.53,-4.15],[5.53,-4.15,5.53,.96],[5.53,.96,3.88,.96],[2.46,.96,.83,.96],[.83,.96,.83,2.1],[.83,2.1,-5.65,2.1],[.45,-4.15,.45,.32],[.45,1.95,.45,2.1],[4.1,-4.15,4.1,-1.7],[4.1,-1.7,5.53,-1.7]])svg+=path(pt(a,b),pt(c,d));
- svg+='"/><g opacity="'+(.76+.24*ramp(p,0,.092))+'">' 
+ for(let [a,b,c,d] of [[-5.65,2.1,-5.65,-4.15],[-5.65,-4.15,5.53,-4.15],[5.53,-4.15,5.53,.96],[5.53,.96,3.88,.96],[2.46,.96,.83,.96],[.83,.96,.83,2.1],[.83,2.1,-5.65,2.1],[.45,-4.15,.45,.32],[.45,1.95,.45,2.1],[4.1,-4.15,4.1,-1.7],[4.1,-1.7,5.53,-1.7]])svg+='<path stroke-width="3" pathLength="1" stroke-dasharray="1" stroke-dashoffset="'+(1-clamp(draw*11-segment++))+'" d="'+path(pt(a,b),pt(c,d))+'"/>' 
+ svg+='<g opacity="'+(opening?ramp(draw,.65,1):.66+.34*ramp(p,0,.092))+'">' 
  for(let j=0;j<=18;j++)svg+='<path d="'+path(pt(-5.12,1.55-j*.255),pt(-4.13,1.55-j*.255))+'"/>'
  for(let j of [2,2.2])svg+='<path d="'+path(pt(-5.5,j),pt(.83,j))+'"/>'
  svg+='<path d="M'+pt(2.46,.96)+'L'+pt(2.46,-.45)+'Q'+pt(3.88,-.45)+' '+pt(3.88,.96)+'"/>'
@@ -1404,9 +1450,9 @@ function renderHouse(cameraMoving=false){
  for(let [a,b,t] of [[-2.67,.52,'LOUNGE'],[2.12,-1.47,'KITCHEN'],[3.12,1.83,'ENTRY'],[-2.2,4.08,'POOL']])svg+='<text transform="translate('+pt(a,b)+')" fill="#171917" stroke="none" text-anchor="middle">'+t+'</text>';
  for(let [a,b,c,d] of [[-3.8,-2.87,-1.8,-1.96],[-3.5,-1.59,-2.06,-.89],[.85,-2.9,3.45,-1.83],[-5.7,2,0,2.4]])svg+='<path d="M'+pt(a,b)+'L'+pt(c,b)+'L'+pt(c,d)+'L'+pt(a,d)+'Z"/>';
  }svg+='</g></g>';
- if(p>.23&&p<.38&&!exploring){
+ if(p>.21&&p<.34&&!exploring){
  const [u,v]=pt(-2.6,-4.1,Math.min(6,6*ramp(p,.216,.315)))
- svg+='<g opacity="'+ramp(p,.23,.265)*(1-ramp(p,.325,.38))+'"><path d="M'+u+' '+v+'l-22 -22h-65" fill="none" stroke="#655f52"/><text x="'+(u-87)+'" y="'+(v-28)+'">REINFORCEMENT</text></g>'
+ svg+='<g opacity="'+ramp(p,.21,.24)*(1-ramp(p,.293,.34))+'"><path d="M'+u+' '+v+'l-22 -22h-65" fill="none" stroke="#655f52"/><text x="'+(u-87)+'" y="'+(v-28)+'">REINFORCEMENT</text></g>'
  }
 
  draft.style.font=(small?'9':'12')+'px monospace';draft.innerHTML=svg;
@@ -1422,28 +1468,58 @@ model.onpointerdown=e=>{
 }
 function spread(){let [a,b]=held.values();return Math.hypot(a[0]-b[0],a[1]-b[1])}
 model.onpointermove=e=>{
- if(!gesture||!held.has(e.pointerId)){if(progress===0&&!exploring&&!reduced&&e.pointerType==='mouse')hover=(e.offsetX/model.clientWidth-.5)*.15;return}
+ if(!gesture||!held.has(e.pointerId)){if(!exploring&&!reduced&&e.pointerType==='mouse')hover=((e.clientX-model.getBoundingClientRect().left)/model.clientWidth-.5)*.105;return}
  const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y
  if(!exploring&&Math.abs(dx)+Math.abs(dy)<4)return
  if(!exploring&&e.pointerType==='touch'&&Math.abs(dy)>Math.abs(dx))return
  if(walkHome){gesture.x=e.clientX;gesture.y=e.clientY;gaze.yaw-=dx*.004;gaze.pitch=Math.max(-1.1,Math.min(1.05,gaze.pitch-dy*.004));return}
- if(doorTrip)return
- if(!exploring)explore(true);held.set(e.pointerId,[e.clientX,e.clientY]);gesture.x=e.clientX;gesture.y=e.clientY
+ if(doorTrip){doorTrip.kill();doorTrip=null}
+ manualPose=null;if(!exploring)explore(true);held.set(e.pointerId,[e.clientX,e.clientY]);gesture.x=e.clientX;gesture.y=e.clientY
  if(held.size===2){let r=spread();aim.zoom=Math.max(.23,Math.min(2.2,aim.zoom*gesture.dist/Math.max(1,r)));gesture.dist=r;return}
  if(gesture.pan){aim.x-=dx*.014;aim.z-=dy*.014}
  else{aim.a-=dx*.008;aim.e=Math.min(1.12,Math.max(-.8,aim.e+dy*.006))}
 }
 model.onlostpointercapture=e=>{held.delete(e.pointerId);if(!held.size)gesture=null;else [gesture.x,gesture.y]=held.values().next().value}
 model.onpointerleave=()=>hover=0
-model.addEventListener('wheel',e=>{if(!exploring||e.ctrlKey)return;e.preventDefault();if(walkHome)return;aim.zoom=Math.max(.23,Math.min(2.2,aim.zoom*Math.exp(e.deltaY*(e.deltaMode===1?.023:.0014))))},{passive:false})
+model.addEventListener('wheel',e=>{if(!exploring||e.ctrlKey)return;e.preventDefault();if(walkHome)return;if(doorTrip){doorTrip.kill();doorTrip=null}aim.zoom=Math.max(.23,Math.min(2.2,aim.zoom*Math.exp(e.deltaY*(e.deltaMode===1?.023:.0014))))},{passive:false})
 
 function reveal(){
  if(window.gsap&&!reduced)gsap.fromTo('#eyebrow,h1 span,#copy p,#copy button',{clipPath:'inset(0 0 105% 0)',y:18},{clipPath:'inset(-10% -10% -15% -5%)',y:0,duration:.62,stagger:.065,ease:'power3.out',clearProps:'clipPath,transform'})
 }
+let introInk=1,introOrbit=0
 function playIntro(){
- if(reduced)return
- let seen=false;try{seen=sessionStorage.getItem('volum.light');sessionStorage.setItem('volum.light','1')}catch{}
- if(!seen)reveal()
+ if(reduced||!vr||!window.gsap||!story)return
+ try{if(sessionStorage.getItem('volum.light.v2'))return;sessionStorage.setItem('volum.light.v2','1')}catch{return}
+ const overlay=$('#opening'),skip=$('#skip'),word=$('#word'),state={t:0}
+ let timer,tween
+ function end(){
+  if(!opening)return
+  clearTimeout(timer);tween?.kill()
+  opening=false;introOrbit=0;introInk=1;introStop=null
+  document.body.classList.remove('intro');overlay.hidden=true
+  model.style.removeProperty('opacity');model.style.removeProperty('transform')
+  document.removeEventListener('keydown',escape)
+  window.removeEventListener('wheel',end);window.removeEventListener('touchmove',end)
+  update(scrollPose);reveal()
+ }
+ function escape(e){if(e.key==='Escape')end()}
+ opening=true;introStop=end;overlay.hidden=false;skip.onclick=end
+ document.body.classList.add('intro')
+ document.addEventListener('keydown',escape)
+ window.addEventListener('wheel',end,{passive:true});window.addEventListener('touchmove',end,{passive:true})
+ timer=setTimeout(end,6900)
+ const phone=innerWidth<901
+ model.style.transform=phone?'translateY(-25%)':'translateX(-29%)'
+ model.style.opacity=0
+ tween=gsap.to(state,{t:5.5,duration:phone?3.8:5.5,ease:'none',onUpdate(){
+  const t=state.t
+  introInk=ramp(t,.77,1.96)
+  introOrbit=-.42*(1-ramp(t,4.25,5.35))
+  const p=t<2?.09*introInk:t<3.5?.09+.36*ramp(t,2,3.5):.45+.456*ramp(t,3.5,4.55)
+  update(p)
+  model.style.opacity=ramp(t,.35,1.16)*(1-ramp(t,5.11,5.5))
+  word.style.opacity=ramp(t,4.25,4.78)*(1-ramp(t,5.1,5.5))
+ },onComplete:end})
 }
 
 /* Demand-driven rendering */
@@ -1454,7 +1530,7 @@ function tick(){
  if(document.hidden)return;
  if($('#v-home').classList.contains('on')){manualFrame();
  const movingCamera=homeDirty&&(exploring||returning||!!walkOut)
-  if(sharpen&&performance.now()-lastMotion>=210){homeDirty=true;sharpen=false}
+  if(sharpen&&performance.now()-lastMotion>=235){homeDirty=true;sharpen=false}
  if(homeDirty){homeDirty=false;renderHouse(movingCamera)}else if(detailJob)detailTile()
  }else if(hostEl&&renderer&&root&&$('#v-work').classList.contains('on')){advance();
  for(const k in C)if(Math.abs(G[k]-C[k])>.0001){C[k]+=(G[k]-C[k])*(reduced?1:1-Math.exp(-10*frameDt));workDirty=true}
@@ -1653,9 +1729,9 @@ function bindHouse(){
  $('#scroll').onclick=()=>seek(current+1)
  $('#explore').onclick=()=>exploring?resume():explore(true)
  $('#enterHome').onclick=()=>preset('walk')
- $('#exitHome').onclick=()=>seek(5)
+ $('#exitHome').onclick=()=>{resume();scrollToPose(exteriorPose)}
  $$('#modes button').forEach((b,i)=>b.onclick=()=>{
- if(i===2)resume();else{explore(true);mode=i;manualPose=finishedPose}
+ if(i===2)resume();else{explore(true);mode=i;manualPose=exteriorPose}
  $$('#modes button').forEach(q=>q.classList.toggle('active',q===b))
  })
  $$('#modes button')[2].classList.add('active')
@@ -1849,7 +1925,8 @@ syncSound();bindHouse();
 document.addEventListener('visibilitychange',()=>{workDirty=homeDirty=true});if(window.gsap)gsap.ticker.add(tick);else requestAnimationFrame(function loop(){tick();requestAnimationFrame(loop)});
 (function boot(){let list=PM.all();let p=list.find(q=>q.id===PM.cur())||list[0];if(!p){p=PM.make('Sample house')}
  try{loadProject(p)}catch(e){p=PM.make('Sample house');loadProject(p)}
-history.scrollRestoration='manual';go('home');initScroll();playIntro();if(!vr)toast('WebGL unavailable · Showing the plan view')})();
+history.scrollRestoration='manual';go('home')
+ try{initScroll();playIntro()}catch{introStop?.();update(0);toast('Use Explore to inspect the house.')}if(!vr)toast('WebGL unavailable · Showing the plan view')})();
 </script></body></html>
 
 

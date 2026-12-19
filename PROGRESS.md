@@ -51,3 +51,4 @@ Added floor-specific furniture and local project opening to the exterior editor.
 Live c7e0c8a verified. Private interactive copy opened in Edge. No user drawings or models published.
 2026-12-18 18:11 UTC — Recovered production HTTP 502 by redeploying 7a4bb17 during Render incident lylmjyylqr15. No runtime changes. Free service wake remains at risk.
 Motion checkpoint 1. Backup codex/pre-motion-6d24f17. Batched static villa parts, adaptive profiles, frame-independent workspace easing and compressed HTML. Preserved private audio in ignored VOLUM.html and loopback cache. Public working tree removes embedded recording. Prior Git history unchanged.
+Motion 2. Restored first-visit construction, nine scroll chapters through human eye height and illustrative utility routes. Native scrolling drives a damped GSAP clock.
