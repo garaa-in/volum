@@ -10,8 +10,9 @@
  <button id="showStack">Stack</button><button id="pullApart">Explode</button><button id="isolateFloor">Isolate</button>
  <button id="clearStack">Clear assembly</button><p id="levelMsg" role="status"></p>`
  $('#sideR').prepend(panel)
- let stack
+ let stack,separate
  function clear(){
+  separate?.kill()
   if(stack){scene.remove(stack);disp(stack);stack=null;workDirty=true;picker.value=active()??''}
  }
  const switcher=document.createElement('div')
@@ -41,12 +42,14 @@
  }
  function select(i){
   if(!floors.has(i))Vora.fail('Assign a reviewed drawing to that floor first.')
+  const prev=active()
   sync();clear();Vora.studio()
   const target=floors.get(i)
   if(active()!==i)loadProject(clone(target.plan),false)
   if(P.id!==target.plan.id)Vora.fail('Floor did not open.')
   $('#levelSlot').selectedIndex=i;$('#levelX').value=target.x;$('#levelZ').value=target.z
   view('reset')
+  if(!reduced&&prev!==i)vp.animate([{opacity:.28,translate:'0 '+(i>prev?10:-10)+'px'},{opacity:1,translate:'0 0'}],{duration:360,easing:'ease-out'})
   picker.value=i
   return 'Level '+i+' active.'
  }
@@ -60,6 +63,7 @@
   clear();floors.set(i,{...(active()===i?floors.get(i):{}),plan:clone(P),x,z,b:bounds()});list();msg('Level '+i+' assigned.')
  }
  function display(gap){
+  const startGap=stack&&picker.value==='split'?2:0
   window.closeClimate?.()
   clear();sync()
   const index=active()
@@ -70,6 +74,13 @@
   scene.add(stack)
   const box=new T.Box3().setFromObject(stack).union(new T.Box3().setFromObject(root))
   const size=box.getSize(new T.Vector3()),center=box.getCenter(new T.Vector3())
+  if(!reduced&&startGap!==gap){
+   const items=stack.children[0].children.map(f=>({pos:f.position,y:f.position.y,i:f.userData.level-index}))
+   const step={v:startGap-gap}
+   const move=()=>{for(const part of items)part.pos.y=part.y+part.i*step.v;workDirty=true;renderer.shadowMap.needsUpdate=true}
+   move()
+   separate=gsap.to(step,{v:0,duration:.82,ease:'power2.inOut',onUpdate:move})
+  }
   G.x=center.x;G.z=center.z
   G.r=Math.max(G.r,(Math.hypot(size.x,size.z)+size.y*1.75)*Math.max(1,vp.clientHeight/Math.max(1,vp.clientWidth))/.73)
   workDirty=true

@@ -20,16 +20,30 @@
   let center=new V(),yaw=.62,pitch=.52,d=100,t=1,playing=false,speed=1,frame,last=0,hilite
   let pointer,keys=new Set(),fingers=new Map(),pinch=0,measuring=false,start,measureLine
   const stages=['Original sheet','Footprint','Footing','Reinforcement & columns','Slabs & walls','Windows & rails','Terraces & entrance','Complete']
-  function light(v){
+  const direction=new V(),look=new V(),velocity=new V()
+  let travelTween,lightTween,spreadAmount=0
+  function light(v,fade=false){
    night=v
-   scene.background=new T.Color(v?'#1a2436':'#eeede9')
-   sun.color.set(v?'#9cbbff':'#ffefd9');sun.intensity=v?.44:.67;sky.intensity=v?.22:.61
-   model?.building.traverse(o=>{if(o.material?.transparent)o.material.emissive.set(v?'#ecae60':'#000000')})
-   invalidate()
+   lightTween?.kill()
+   const daylight=new T.Color('#eeede9'),evening=new T.Color('#1a2436'),warm=new T.Color('#ffefd9'),cool=new T.Color('#9cbbff')
+   const glow=new Set()
+   model?.building.traverse(o=>{if(o.material?.transparent&&o.material.emissive)glow.add(o.material.emissive)})
+   const lamp=new T.Color('#ecae60')
+   scene.background??=daylight.clone()
+   const state={a:cap((.67-sun.intensity)/.23,0,1)}
+   function paint(){
+    const a=state.a
+    scene.background.copy(daylight).lerp(evening,a)
+    sun.color.copy(warm).lerp(cool,a);sun.intensity=.67-.23*a;sky.intensity=.61-.39*a
+    for(const color of glow)color.copy(lamp).multiplyScalar(a)
+    invalidate()
+   }
+   if(fade&&!reduced&&window.gsap)lightTween=gsap.to(state,{a:+v,duration:.85,ease:'sine.inOut',onUpdate:paint})
+   else{state.a=+v;paint()}
   }
   function invalidate(shadow=false){
    if(shadow)renderer.shadowMap.needsUpdate=true
-   if(live&&!frame)frame=requestAnimationFrame(draw)
+   if(live&&!frame){frame=true;nextPaint(draw)}
   }
   function resize(){
    const w=host.clientWidth,h=host.clientHeight
@@ -47,18 +61,21 @@
   }
   function camera(){
    cam.fov=walk?68:34;cam.updateProjectionMatrix()
-   const dir=new V(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch))
+   const dir=direction.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch))
    if(walk){
     cam.position.copy(center)
-    cam.lookAt(center.clone().sub(dir))
+    cam.lookAt(look.copy(center).sub(dir))
    }else{
     cam.position.copy(center).addScaledVector(dir,d)
     cam.lookAt(center)
    }
   }
   function move(dt){
-   const speed=dt*6
-   const f=(+keys.has('w')-keys.has('s'))*speed,r=(+keys.has('d')-keys.has('a'))*speed
+   const forward=+keys.has('w')-keys.has('s'),right=+keys.has('d')-keys.has('a')
+   const speed=3/Math.max(1,Math.hypot(forward,right)),a=1-Math.exp(-dt*14)
+   velocity.x+=(speed*right-velocity.x)*a
+   velocity.z+=(speed*forward-velocity.z)*a
+   const f=velocity.z*dt,r=velocity.x*dt
    const x=center.x-f*Math.sin(yaw)+r*Math.cos(yaw),z=center.z-f*Math.cos(yaw)-r*Math.sin(yaw)
    const inCourt=(X,Z)=>{
     if(X<model.L+1||X>model.R-1||Z< -p.depth*.62||Z>model.inner-1)return false
@@ -83,9 +100,10 @@
     if(t===1)playing=false
     present()
    }
-   if(walk&&keys.size)move(dt)
+   const stepping=walk&&(keys.size||velocity.lengthSq()>.0001)
+   if(stepping)move(dt)
    camera();renderer.render(scene,cam)
-   if(playing||walk&&keys.size)invalidate()
+   if(playing||stepping)invalidate()
   }
   function selection(g){
    if(hilite){scene.remove(hilite);disp(hilite);hilite=null}
@@ -116,7 +134,7 @@
     }
     const amount=cap((stage-phase+1)*1.25-Math.max(0,level)/p.levels*.25,0,1)
     g.visible=amount>.001&&(solo<0||level===solo)&&(!g.userData.illustrative||stage<4.8&&phase!==2||phase===2&&stage<6.95)
-    g.position.y=base+(explode?Math.max(0,level)*model.top*.75:0)
+    g.position.y=base+spreadAmount*Math.max(0,level)*model.top*.75
     g.scale.y=Math.max(.002,amount)
    }
    outline.visible=stage>=.5&&stage<3
@@ -126,6 +144,7 @@
   }
   let outline
   function build(source,params,reset=false){
+   travelTween?.kill();spreadAmount=0
    const next=EnvelopeModel.assemble(source,params)
    try{FloorFurniture.sync(next,params.furniture||[])}catch(e){disp(next.building);throw e}
    selection(null);measure(false)
@@ -150,7 +169,28 @@
    invalidate(true)
   }
   function view(action){
-   if(action==='night'){light(!night);return}
+   if(action==='night'){light(!night,true);return}
+   if(['wire','section','measure'].includes(action))return changeView(action)
+   travelTween?.kill()
+   const from={yaw,pitch,d,center:center.clone(),spreadAmount}
+   const animate=!walk&&action!=='walk'&&!editor.on()&&!reduced&&window.gsap
+   changeView(action)
+   spreadAmount=+explode
+   if(!animate){present();return}
+   const to={yaw,pitch,d,center:center.clone(),spreadAmount},state={a:0}
+   const angle=Math.atan2(Math.sin(yaw-from.yaw),Math.cos(yaw-from.yaw))
+   const apply=()=>{
+    const a=state.a
+    yaw=from.yaw+a*angle;pitch=from.pitch+(to.pitch-from.pitch)*a;d=from.d+(to.d-from.d)*a
+    center.lerpVectors(from.center,to.center,a)
+    if(from.spreadAmount!==to.spreadAmount){
+     spreadAmount=from.spreadAmount+(to.spreadAmount-from.spreadAmount)*a;present()
+    }else invalidate()
+   }
+   apply()
+   travelTween=gsap.to(state,{a:1,duration:.68,ease:'power2.inOut',onUpdate:apply})
+  }
+  function changeView(action){
    if(action==='wire'){wire=!wire;style();return}
    if(action==='section'){section=!section;style();return}
    if(action==='measure'){measure(!measuring);return}
@@ -167,7 +207,7 @@
    if(action==='top'){yaw=0;pitch=Math.PI*.5-.0001}
    if(action==='iso'&&s.court&&cam.aspect>1.05)d*=.91
    if(action==='walk'){
-    walk=true;center.set((model.L+model.R)/2,1.48,model.inner-(model.inner+p.depth/2)*.78)
+    velocity.set(0,0,0);walk=true;center.set((model.L+model.R)/2,1.65,model.inner-(model.inner+p.depth/2)*.78)
     yaw=Math.PI;pitch=-.12;el.focus()
    }
    if(action==='entrance'){center.set(model.entrance[0],model.top*.65,model.entrance[1]);yaw=.28;pitch=.12;d=Math.max(24,p.width*.44)}
@@ -221,6 +261,7 @@
   }
   el.oncontextmenu=e=>e.preventDefault()
   el.onpointerdown=e=>{
+   travelTween?.kill()
    if(pointer?.item)el.onpointercancel()
    el.focus();el.setPointerCapture(e.pointerId);fingers.set(e.pointerId,e)
    pointer={x:e.clientX,y:e.clientY,dist:0,pan:e.button!==0||e.shiftKey}
@@ -267,9 +308,10 @@
    pointer=null;fingers.clear()
   }
   el.onwheel=e=>{
+   travelTween?.kill()
    e.preventDefault()
    if(walk)return
-   d=cap(d*Math.exp(e.deltaY*.001),3,cam.far*.8);invalidate()
+   d=cap(d*Math.exp(cap(e.deltaY*(e.deltaMode===1?.025:.001),-.65,.65)),3,cam.far*.8);invalidate()
   }
   el.onkeydown=e=>{
    if(e.key==='Escape'&&walk)view('iso')
@@ -358,7 +400,7 @@
    play(on){if(walk||explode||solo>=0)view('iso');if(on&&t===1)t=0;playing=on;present()},
    seek(v){if(walk||explode||solo>=0)view('iso');playing=false;t=cap(v,0,1);present()},
    rate(v){speed=v},step(k){keys.add(k);move(.19);keys.delete(k);invalidate()},
-   stop(){playing=false;live=false;keys.clear();fingers.clear();pointer=null}}
+   stop(){travelTween?.kill();lightTween?.kill();playing=false;live=false;keys.clear();fingers.clear();pointer=null}}
  }
  window.EnvelopeView=create
 })()

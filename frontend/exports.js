@@ -10,30 +10,33 @@
   renderer.render(scene,camera)
   renderer.domElement.toBlob(blob=>blob?dl(P.name+'.png',blob,'image/png'):toast('Preview unavailable.'))
  })
- button('savePreview8k','PNG 8K',()=>{
-  const width=7680,height=4320
+ const output=document.createElement('select')
+ output.id='captureSize';output.setAttribute('aria-label','Wide PNG resolution')
+ for(const n of [1920,2560,3840,7680])output.add(new Option(n+' × '+n*9/16,n))
+ output.value='1920'
+ $('#tb').append(output)
+ button('savePreview8k','Wide PNG',()=>{
+  const width=Number(output.value),height=width*9/16
+  if(![1920,2560,3840,7680].includes(width))return
+  if(width===7680&&(navigator.deviceMemory<=4||innerWidth<720))return toast('Choose 4K or smaller on this device.')
   const gl=renderer.getContext(),limits=gl.getParameter(gl.MAX_VIEWPORT_DIMS)
   if(limits[0]<width||limits[1]<height||gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)<width){
-   return toast('8K capture is unavailable on this device. Try PNG.')
+   return toast('Choose a smaller capture size or use PNG.')
   }
   if(gl.isContextLost())return toast('Graphics interrupted. Wait for recovery and retry.')
   const name=P.name
   const size=renderer.getSize(new T.Vector2()),ratio=renderer.getPixelRatio(),aspect=camera.aspect
   try{
-   renderer.setSize(1,1,false)
-   renderer.setPixelRatio(1)
-   renderer.setSize(width,height,false)
-   if(gl.drawingBufferWidth!==width||gl.drawingBufferHeight!==height)return toast('8K buffer unavailable. Try PNG.')
+   renderer.setDrawingBufferSize(width,height,1)
+   if(gl.drawingBufferWidth!==width||gl.drawingBufferHeight!==height)return toast('Buffer unavailable. Try a smaller size.')
    if(camera.isPerspectiveCamera){
     camera.aspect=width/height
     camera.updateProjectionMatrix()
    }
    renderer.render(scene,camera)
-   renderer.domElement.toBlob(blob=>blob?dl(name+'-8K.png',blob,'image/png'):toast('8K capture failed. Try PNG.'))
+   renderer.domElement.toBlob(blob=>blob?dl(name+'-'+width+'x'+height+'.png',blob,'image/png'):toast('Capture failed. Try a smaller size.'))
   }finally{
-   renderer.setSize(1,1,false)
-   renderer.setPixelRatio(ratio)
-   renderer.setSize(size.x,size.y,false)
+   renderer.setDrawingBufferSize(size.x,size.y,ratio)
    if(camera.isPerspectiveCamera){
     camera.aspect=aspect
     camera.updateProjectionMatrix()
