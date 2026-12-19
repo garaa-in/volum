@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-url = os.getenv("VOLUM_TEST_URL", "http://127.0.0.1:8919")
+url = os.getenv("VOLUM_TEST_URL", "http://127.0.0.1:8916")
 out = Path(".cache")
 out.mkdir(exist_ok=True)
 with sync_playwright() as pl:
@@ -71,3 +71,16 @@ with sync_playwright() as pl:
     assert not errors, errors
     print("Tablet, mobile navigation, upload access and page errors checked", flush=True)
     browser.close()
+
+    fallback = pl.chromium.launch(channel="chrome", args=["--disable-webgl"])
+    p = fallback.new_page(reduced_motion="reduce")
+    p.on("pageerror", lambda exc: errors.append(str(exc)[:160]))
+    p.goto(url, timeout=110000)
+    p.wait_for_selector("#gPick")
+    assert p.evaluate("!renderer && !!P && !!document.querySelector('#dims')")
+    for name in ("studio", "work", "proj", "intel", "home", "genesis"):
+        p.evaluate("view=>go(view)", name)
+        assert p.locator("#v-" + name + ".on").is_visible()
+    assert not errors, errors
+    print("WebGL-disabled startup and all views passed", flush=True)
+    fallback.close()

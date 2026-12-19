@@ -278,7 +278,8 @@
  const climate=$('#climatePanel'),room=climate.querySelector('[data-room]')
  const climateStage=el('div','climateStage'),roomTitle=heading('INTELLIGENCE &nbsp; / &nbsp; 03','Room climate')
  const info=intelView.querySelector('.wrap'),anchors=el('div','anchors')
- intelView.prepend(climateStage);climateStage.append(roomTitle)
+ if(renderer)intelView.prepend(climateStage)
+ climateStage.append(roomTitle)
  const climateDock=el('div','pearlDock')
  climateStage.append(climateDock)
  command(climateDock,'cube','Isometric',()=>view('reset'))
@@ -413,6 +414,7 @@
    return
   }
   const name=el('p','');name.textContent=P.name;menu.append(name)
+  if(!renderer){action('Project · JSON',()=>$('#bJson').click());return}
   for(let [id,label] of [['savePreview','Viewport · PNG'],['savePreview8k','High resolution · PNG 8K'],['saveGlb','3D scene · GLB'],['bObj','Geometry · OBJ'],['bJson','Project · JSON'],['saveReport','Report']])
    action(label,()=>{if(!active(work))go('work');$('#'+id).click()})
  }

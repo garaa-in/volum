@@ -475,7 +475,7 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clea
 let P,scene,camera,renderer,root,grid,roof,sel=null,drag=null,introStop=null;
 const V={cut:true,grid:false,wire:false,roof:false},C={th:.8,ph:.9,r:18,x:5,z:4},G={...C};
 let amb,dir,hostEl=null;
-try{renderer=new T.WebGLRenderer({antialias:true,alpha:true});}catch{renderer=null;$('#vp').innerHTML='<p style="padding:8%">WebGL unavailable. Enable hardware acceleration for 3D editing. Blueprint drawing and JSON export are still available.</p>'}
+try{renderer=new T.WebGLRenderer({antialias:true,alpha:true});}catch{renderer=null;$('#vp').insertAdjacentHTML('beforeend','<p style="padding:8%">WebGL unavailable. Enable hardware acceleration for 3D editing. Blueprint drawing and JSON export are still available.</p>')}
 if(renderer){
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.domElement.className='gl';renderer.setClearColor(0x212425,0);
 renderer.shadowMap.type=T.PCFSoftShadowMap}
