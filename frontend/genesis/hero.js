@@ -24,8 +24,7 @@
   if(!active||!gl||canvas.hidden)return
   const w=canvas.clientWidth,h=canvas.clientHeight
   if(!w||!h)return
-  if(Math.abs(canvas.width-w*gl.getPixelRatio())>1||Math.abs(canvas.height-h*gl.getPixelRatio())>1)gl.setSize(w,h,false)
-  camera.aspect=w/h;camera.position.z=4.6*Math.max(1,h/w);camera.updateProjectionMatrix()
+  gl.setSize(w,h,false);camera.aspect=w/h;camera.position.z=4.6*Math.max(1,h/w);camera.updateProjectionMatrix()
   gl.render(scene,camera)
  }
  function choose(i){
@@ -84,7 +83,7 @@
  })
  choose(0)
  canvas.onpointerdown=e=>{pose?.progress(1);drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)}
- canvas.onpointermove=e=>{if(!drag||!group)return;group.rotation.y+=(e.clientX-drag[0])*.012;group.rotation.x+=(e.clientY-drag[1])*.012;drag=[e.clientX,e.clientY];nextPaint(render)}
+ canvas.onpointermove=e=>{if(!drag||!group)return;group.rotation.y+=(e.clientX-drag[0])*.012;group.rotation.x+=(e.clientY-drag[1])*.012;drag=[e.clientX,e.clientY];render()}
  canvas.onpointercancel=canvas.onpointerup=()=>drag=null
  new ResizeObserver(render).observe(canvas)
  window.addEventListener('scroll',()=>{if(active&&scrollY>2)choose(0)},{passive:true})

@@ -36,3 +36,4 @@ Next implement reversible nine-stage timeline in index.html and verify with test
 Review framing on mobile and cutaway, then finish interaction, studio, temperature and connection recovery checks before deployment.
 Deploy tested main to the designated free service and verify hosted tests/motion.py, health and a synthetic upload. On Windows run Start-VOLUM.cmd without --reload.
 Release verified. For further work profile real trackpads and mobile GPUs, camera clipping at extreme angles, memory during high-resolution export and free-host cold starts. Test sequentially with VOLUM_TEST_URL and python tests/motion.py, tests/motion_controls.py, tests/comfort.py and tests/envelope_furniture.py. Prior Git history contains an earlier audio embed. History rewrite would require separate coordination.
+Verify production after rollback. Check the cloud HTML against the pre-motion bundle and open the studio. Do not reapply motion changes.

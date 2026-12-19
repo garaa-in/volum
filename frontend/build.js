@@ -184,7 +184,7 @@
   placements.set(r,best)
   return best
  }
- let tracked,meshes=[],layers=[],replayTimer
+ let tracked,meshes=[],layers=[],frame,replayTimer
  function clear(){
   for(const {mesh,label,texture} of layers){
    mesh.remove(label)
@@ -195,8 +195,8 @@
   layers=[];workDirty=true
  }
  function update(){
+  clear()
   if(panel.hidden)return
-  workDirty=true
   const measured=source.value==='Measured',time=+get('[type=range]').value,shade=get('[type=checkbox]').checked
   get('[data-example]').hidden=measured
   get('[data-reading]').hidden=!measured
@@ -214,17 +214,7 @@
    stops[i]=measured?lines.at(-1):r.n+' (example at '+get('output').value+' · unshaded '+base.toFixed(1)+' / shaded '+shaded.toFixed(1)+' °C)'
    const {x,z,width}=placement(r)
    if(!width)continue
-   let item=layers.find(entry=>entry.mesh===mesh)
-   if(!item){
-    const canvas=document.createElement('canvas');canvas.width=512;canvas.height=192
-    const texture=new T.CanvasTexture(canvas);texture.encoding=T.sRGBEncoding
-    const label=new T.Mesh(new T.PlaneGeometry(width,width*192/512),new T.MeshBasicMaterial({map:texture,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-16}))
-    label.userData.presentationOnly=true
-    label.position.set(x-mesh.position.x,mesh.position.z-z,.018)
-    label.raycast=()=>{}
-    mesh.add(label);item={mesh,label,texture};layers.push(item)
-   }
-   const c=item.texture.image
+   const c=document.createElement('canvas');c.width=512;c.height=192
    const ctx=c.getContext('2d')
    ctx.fillStyle=temp==null?'#43483e':temp<22?'#235c79':temp<27?'#425a37':'#993a20'
    ctx.fillRect(0,0,512,192)
@@ -232,7 +222,12 @@
    ctx.fillText(String(r.n||'Room').slice(0,25),256,57,472)
    ctx.font='bold 70px Arial'
    ctx.fillText(temp==null?'No reading':temp.toFixed(1)+' °C',256,140,472)
-   item.texture.needsUpdate=true
+   const texture=new T.CanvasTexture(c);texture.encoding=T.sRGBEncoding
+   const label=new T.Mesh(new T.PlaneGeometry(width,width*192/512),new T.MeshBasicMaterial({map:texture,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-16}))
+   label.userData.presentationOnly=true
+   label.position.set(x-mesh.position.x,mesh.position.z-z,.018)
+   label.raycast=()=>{}
+   mesh.add(label);layers.push({mesh,label,texture})
    if(i===+room.value){
     const person=get('[data-person]').value,active=person==='Active'
     const comfort=temp==null?'Enter a reading to preview comfort.':temp<(active?18:21)?'Cool':temp>(active?24:person==='resident'?25:26)?'Warm':'Comfortable'
@@ -248,9 +243,8 @@
   if(panel.hidden)return
   if(walking){toggle(false);return}
   if(!$('#v-work').classList.contains('on')){toggle(false);return}
-  if(tracked!==P||meshes.some(m=>m.parent!==root)||!meshes.length&&root.children.some(m=>m.userData.k==='room')){
-   clear()
-   const current=root.children.filter(m=>m.userData.k==='room')
+  const current=root.children.filter(m=>m.userData.k==='room')
+  if(tracked!==P||current.length!==meshes.length||current.some((m,i)=>m!==meshes[i])){
    clearInterval(replayTimer)
    if(tracked!==P&&!walking)view('top')
    tracked=P;meshes=current
@@ -262,12 +256,12 @@
    get('[data-summary]').textContent=meshes.length?'':'Generate rooms to attach temperature labels.'
    update()
   }
-  nextPaint(sync)
+  frame=requestAnimationFrame(sync)
  }
  function toggle(show){
   panel.hidden=!show
   trigger.setAttribute('aria-expanded',String(show))
-  stopPaint(sync)
+  cancelAnimationFrame(frame)
   clearInterval(replayTimer)
   journey.clear()
   if(show){tracked=null;if(walking)view('top');window.endBuild?.();window.volumFloors.isolate();sync()}else{clear();if(!walking&&$('#v-work').classList.contains('on'))fitCam()}

@@ -273,51 +273,6 @@ body.work header:after{color:#605b50}
 @media(max-width:900px){.headerActions{margin-left:auto}#musicToggle{min-width:40px}}
 @media(max-width:540px){.headerActions{gap:7px}#musicToggle svg{width:31px;height:31px}}
 @media(max-width:365px){#create i{display:none}#burger{margin-left:0}}
-</style><style>
-#journeyFill{position:absolute;top:-1px;left:0;width:100%;height:2px;background:#59674a;transform-origin:left;pointer-events:none}
-#skip{position:absolute;padding:10px 18px;border:1px solid #17191755}
-.intro #chapter,.intro #vora,.intro #gObjects{visibility:hidden}
-.intro #stage:before{animation:plotIn .9s ease-out}
-@keyframes plotIn{from{opacity:0}to{opacity:1}}
-#workspaceQuality{padding:7px;width:100%;margin-top:10px}
-#renderQuality{background:transparent;border:1px solid #17191735;padding:7px}
-@media(max-width:900px){#stage #chapter h2{font-size:min(9.5vw,5.3svh)}}
-</style><style>
-:root{--motion:cubic-bezier(.2,.78,.25,1)}
-:focus-visible{outline:2px solid #879869;outline-offset:3px}
-#v-work :focus-visible{outline-color:#d4dbbc}
-input[type=range],summary{cursor:pointer}
-#bp:active,#vp:active,#gCanvas:active,#eViewport canvas:active{cursor:grabbing}
-#vp[data-cursor=focus],#bp[data-mode=wall],#bp[data-mode=scale]{cursor:crosshair}
-#bp[data-mode=select],#vp[data-cursor=pan]{cursor:grab}
-#v-work .cameraShelf{display:flex;gap:6px;margin-top:8px}
-#v-work .cameraShelf button{flex:1;border:1px solid #ffffff36;min-height:32px}
-#v-work .cameraShelf button:disabled{opacity:.45}
-#mix select,#workspaceQuality{font-size:13px}
-#vora:has(#voPanel[hidden]) #voOrb i:before{animation:voBreathe 5s ease-in-out infinite}
-body:has(#stage.inspecting) #vora:has(#voPanel[hidden]){bottom:calc(12svh + 76px)}
-body:has(#stage.inside) #vora:has(#voPanel[hidden]){bottom:12svh}
-@keyframes voBreathe{50%{scale:.86;opacity:.65}}
-@keyframes liftPanel{from{opacity:0;translate:0 9px}}
-@keyframes tracePanel{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@media(prefers-reduced-motion:no-preference){
- #mix:not([hidden]),#inspect:not([hidden]),#voPanel:not([hidden]),#morePlan:not([hidden]),#sideR.open,#sideL.open,details[open]>:not(summary),#review:not([hidden]),#gTools:not([hidden]){animation:liftPanel .32s var(--motion)}
- #vora[data-state=completed] #voAnswer{animation:liftPanel .25s var(--motion)}
- :where(button,input,textarea,select,#drop,summary){transition:color .17s,background-color .17s,border-color .22s,box-shadow .22s,scale .16s var(--motion),translate .22s var(--motion)}
- button:not(:disabled):active{scale:.965}
- #drop.over{outline:1px solid #5e7253;outline-offset:-6px;scale:1.01}
- input:focus-visible,textarea:focus-visible{box-shadow:0 0 0 5px #87986926}
- #scroll:hover b{translate:0 3px}
- #scroll b,#voOrb,#heroLinks button{transition:translate .24s var(--motion),color .2s,transform .28s var(--motion)}
- #heroLinks button:hover{translate:0 -2px;color:#4b603b}
- nav button.on{box-shadow:none}
- nav button.on:after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;transform-origin:left;animation:tracePanel .4s var(--motion)}
- nav button{position:relative}
- #model,#v-work #vp{transition:opacity .24s}
- #journeyFill{will-change:transform}
-}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-@media(max-width:720px){#studioAudio,#voOrb{touch-action:manipulation}#reviewTools button{min-height:42px}#mix{max-height:65svh;overflow:auto;overscroll-behavior:contain}}
 </style></head><body>
 <header><button class="logo" data-v="home" aria-label="VØLUM home"><svg width="34" height="36" viewBox="0 0 34 36" fill="currentColor"><path d="M0 4l7 4v11l7 4V12l3 2v19L0 23zm19 10L34 5v18l-15 10zm4 2v10l7-4V12z" fill-rule="evenodd"/><path d="M3 2l14 8L31 2l-7 0-7 4-7-4z"/></svg>VØLUM</button>
 <nav id="nav"><button data-v="home">Overview</button><button data-v="studio">Blueprint Studio</button><button data-v="work">Workspace</button><button data-v="intel">Intelligence</button><button data-v="proj">Projects</button></nav>
@@ -340,7 +295,7 @@ body:has(#stage.inside) #vora:has(#voPanel[hidden]){bottom:12svh}
 <button class="pri" data-v="studio">Create Project <i></i></button>
 </div>
 <div id="chapter"><div class="mono" id="number"></div><h2></h2><p></p><div id="swatches"></div><button id="enterHome" hidden>Enter house <i></i></button></div><div id="inspect" hidden></div><div id="walking" hidden><button id="exitHome">Exit walk</button></div>
-<div id="rail"><span id="journeyFill" aria-hidden="true"></span>
+<div id="rail">
 <button id="scroll" class="mono"><b>↓</b> Scroll to explore</button>
 
 <button id="explore"></button><button id="sound" aria-label="Sound settings"></button><span id="caption" class="mono">Fig. 01 &nbsp; / &nbsp; Courtyard House</span>
@@ -529,8 +484,7 @@ amb=new T.HemisphereLight(0xffffff,0xC5C8C5,.7);dir=new T.DirectionalLight(0xfff
 Object.assign(dir.shadow.camera,{left:-10,right:10,top:10,bottom:-10,far:60});scene.add(amb,dir);
 grid=new T.GridHelper(40,40,0xb4af9f,0xd6d0c4);grid.position.set(5,0,4);scene.add(grid);
 function host(el){if(!renderer)return;hostEl=el;el.appendChild(renderer.domElement);resize()}
-function resize(){if(!hostEl?.clientWidth||!renderer)return;const w=hostEl.clientWidth||300,h=hostEl.clientHeight||300;const dpi=pixelBudget(w,h,workLow)
-if(renderer.getPixelRatio()!==dpi||renderer.domElement.width!==Math.floor(w*dpi)||renderer.domElement.height!==Math.floor(h*dpi))renderer.setDrawingBufferSize(w,h,dpi);camera.aspect=w/h;camera.updateProjectionMatrix()}
+function resize(){if(!hostEl)return;const w=hostEl.clientWidth||300,h=hostEl.clientHeight||300;renderer.setPixelRatio(Math.min(devicePixelRatio,Math.max(1,Math.sqrt(2600000/(w*h))),2));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 addEventListener('resize',()=>{resize();if(hostEl?.clientWidth&&P)fitCam()});
 function disp(o){o.traverse(m=>{if(m.geometry)m.geometry.dispose();if(m.material)[].concat(m.material).forEach(x=>{if(x.map?.userData?.local&&(o!==root||m.userData.k!=="room"||!P.rooms.some(r=>surfaceCache.get(r)?.texture===x.map)))x.map.dispose();x.dispose()})})}
 function bounds(){let a=1e9,b=1e9,c=-1e9,d=-1e9;P.walls.forEach(w=>[w.a,w.b].forEach(p=>{a=Math.min(a,p[0]);c=Math.max(c,p[0]);b=Math.min(b,p[1]);d=Math.max(d,p[1])}));if(a>c){a=b=0;c=d=1}return{x:a,z:b,w:c-a,d:d-b}}
@@ -592,7 +546,7 @@ function build(){window.endBuild?.();
  root.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});
  const l=P.light||1;amb.intensity=.64*l;dir.intensity=.41*l;flags()}
 let outline;
-function flags(){workDirty=true;if(renderer)renderer.shadowMap.needsUpdate=true;if(outline){scene.remove(outline);disp(outline);outline=null}displayLayers();grid.visible=V.grid;
+function flags(){workDirty=true;if(outline){scene.remove(outline);disp(outline);outline=null}displayLayers();grid.visible=V.grid;
  root.traverse(o=>{if(o.isMesh)[].concat(o.material).forEach(m=>{m.wireframe=V.wire;if(m.emissive&&!m.transparent&&!(o.parent.userData.k==='f'&&o.parent.children.indexOf(o)<0))m.emissive.setHex(0)})});
  if(sel){const o=selObj();if(o){outline=new T.BoxHelper(o,0xd5ec97);scene.add(outline);displayLayers()}if(o)o.traverse(q=>{if(q.isMesh&&!q.material.transparent&&q.material.emissive)q.material.emissive.setHex(0x3A4A30)})}}
 function selObj(){if(!sel)return null;return root.children.find(o=>o.userData.k===sel.k&&(sel.k==='f'?o.userData.id===sel.id:o.userData.i===sel.i))}
@@ -612,15 +566,12 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr={x:e.clientX,y:e.clientY,moved:0,pan:panTool||e.shiftKey||e.button>0};
  if($('#v-work').classList.contains('on')){const h=pick(e);if(navMode==='select'&&!ptr.pan&&h&&h.k==='f'){sel={k:'f',id:h.id};const f=P.furniture.find(q=>q.id===h.id);ndc(e);ray.ray.intersectPlane(plane,pt);drag={f,ox:f.x-pt.x,oz:f.z-pt.z,o:selObj()};flags();rp()}}else drag=null});
 cv.addEventListener('pointermove',e=>{if(!ptr)return;const dx=e.clientX-ptr.x,dy=e.clientY-ptr.y;ptr.moved+=Math.abs(dx)+Math.abs(dy);ptr.x=e.clientX;ptr.y=e.clientY;
- if(walking){G.th-=dx*.006;G.ph=Math.min(2.8,Math.max(.25,G.ph+dy*.006));return}if(drag&&drag.f){ndc(e);if(ray.ray.intersectPlane(plane,pt)){const [x,z]=dragPoint(drag.f,pt.x+drag.ox,pt.z+drag.oz,e)
- const valid=fitsPiece({...drag.f,x,z})
- outline?.material.color.setHex(valid?0xd5ec97:0xea825d)
- if(!valid)return;drag.f.x=x;drag.f.z=z;drag.o.position.set(drag.f.x,0,drag.f.z);outline?.update()}}
+ if(walking){G.th-=dx*.006;G.ph=Math.min(2.8,Math.max(.25,G.ph+dy*.006));return}if(drag&&drag.f){ndc(e);if(ray.ray.intersectPlane(plane,pt)){const x=r2(pt.x+drag.ox),z=r2(pt.z+drag.oz);if(!fitsPiece({...drag.f,x,z}))return;drag.f.x=x;drag.f.z=z;drag.o.position.set(drag.f.x,0,drag.f.z);outline?.update()}}
  else if(ptr.pan){const k=C.r*.0015;G.x-=(dx*Math.cos(C.th)-dy*Math.sin(C.th))*k;G.z+=(dx*Math.sin(C.th)-dy*Math.cos(C.th))*k;}
  else{G.th-=dx*.006;G.ph=Math.min(1.5,Math.max(.02,G.ph-dy*.006));}});
 cv.addEventListener('pointerup',e=>{const wasDrag=drag&&drag.f;if(navMode!=='orbit'&&!walking&&ptr&&ptr.moved<5&&!wasDrag&&$('#v-work').classList.contains('on')){const h=pick(e);sel=h?(h.k==='f'?{k:'f',id:h.id}:{k:h.k,i:h.i}):null;if(h?.k==='room'&&(navMode==='focus'||e.detail===2))focusRoom(h.i);flags();rp()}
- if(wasDrag){outline?.material.color.setHex(0xd5ec97);if(ptr.moved>=5)commit()}ptr=null;drag=null});
-cv.addEventListener('wheel',e=>{e.preventDefault();if(walking)return;G.r=Math.min(250,Math.max(4,G.r*Math.exp(Math.max(-.65,Math.min(.65,e.deltaY*(e.deltaMode===1?.025:.001))))))},{passive:false});
+ if(wasDrag&&ptr.moved>=5)commit();ptr=null;drag=null});
+cv.addEventListener('wheel',e=>{e.preventDefault();if(walking)return;G.r=Math.min(250,Math.max(4,G.r*(1+e.deltaY*.001)))},{passive:false});
 cv.onpointercancel=()=>{if(drag)commit();ptr=drag=null};
 let panTool=false;cv.ondblclick=e=>{let o=pick(e);if(!walking&&o?.k==="room")focusRoom(o.i)};$('#panTool').onclick=e=>e.currentTarget.classList.toggle('on',panTool=!panTool);
 /* ---------- History + persistence ---------- */
@@ -652,27 +603,6 @@ function tint(c,old){
 function setWC(c){let w=P.walls[sel.i],old=w.c;w.c=c;build();tint(c,old);commit()}
 function setFloor(k){let r=P.rooms[sel.i],old=r.f;r.f=k;build();tint(k==='oak'?'#bc9169':FLOORS[k],old==='oak'?'#bc9169':FLOORS[old]);commit()}
 function setFC(c){let f=P.furniture.find(q=>q.id===sel.id),old=f.c;f.c=c;build();tint(c,old);commit()}
-// Hold Shift for a 10 cm grid, Alt to align to the nearest axis-aligned wall.
-function dragPoint(f,x,z,event){
- if(event.shiftKey){x=Math.round(x*10)/10;z=Math.round(z*10)/10}
- if(event.altKey){
-  const [w,d]=FP[f.t].map(v=>v*(f.size||1)),c=Math.abs(Math.cos(f.r)),sn=Math.abs(Math.sin(f.r))
-  let best=.32,ax=x,az=z
-  for(const wall of P.walls){
-   const [a,b]=wall.a,[u,v]=wall.b
-   if(a===u&&(z-b)*(z-v)<=0){
-    const q=a+(x<a?-1:1)*((c*w+sn*d+wall.t)/2+.04)
-    if(Math.abs(x-q)<best){best=Math.abs(x-q);ax=q;az=z}
-   }
-   if(b===v&&(x-a)*(x-u)<=0){
-    const q=b+(z<b?-1:1)*((sn*w+c*d+wall.t)/2+.04)
-    if(Math.abs(z-q)<best){best=Math.abs(z-q);az=q;ax=x}
-   }
-  }
-  x=ax;z=az
- }
- return [r2(x),r2(z)]
-}
 function fitsPiece(f){
  const [w,d]=FP[f.t].map(x=>x*(f.size||1)),a=Math.cos(f.r),b=Math.sin(f.r)
  const hx=(Math.abs(a)*w+Math.abs(b)*d)/2+.025,hz=(Math.abs(b)*w+Math.abs(a)*d)/2+.025
@@ -790,26 +720,7 @@ function source(img,isSample=false){
 function zoomPlan(k,x=450,y=280){let next=Math.min(6,Math.max(.15,zoom*k));offset=[x-(x-offset[0])*next/zoom,y-(y-offset[1])*next/zoom];zoom=next;drawBP()}
 const bp=$('#bp');
 function pixel(e){let r=bp.getBoundingClientRect();return[(e.clientX-r.left)*900/r.width,(e.clientY-r.top)*560/r.height]}
-bp.onwheel=e=>{
- e.preventDefault()
- zoomPlan(Math.exp(Math.max(-.45,Math.min(.45,-e.deltaY*(e.deltaMode===1?.025:.0015)))),...pixel(e))
-}
-const planTouches=new Map()
-bp.addEventListener('pointerdown',e=>{
- if(e.pointerType==='touch')planTouches.set(e.pointerId,pixel(e))
- if(planTouches.size>1){pan=null;panned=true;e.stopImmediatePropagation();bp.setPointerCapture(e.pointerId)}
-},true)
-bp.addEventListener('pointermove',e=>{
- if(!planTouches.has(e.pointerId))return
- const prev=planTouches.get(e.pointerId),next=pixel(e)
- planTouches.set(e.pointerId,next)
- if(planTouches.size!==2)return
- e.stopImmediatePropagation();panned=true;pan=null
- const other=[...planTouches.values()].find(pt=>pt!==next)
- const dist=pt=>Math.hypot(pt[0]-other[0],pt[1]-other[1])
- if(dist(prev)>3)zoomPlan(dist(next)/dist(prev),...other)
-},true)
-for(const key of ['pointerup','pointercancel','lostpointercapture'])bp.addEventListener(key,e=>planTouches.delete(e.pointerId),true)
+bp.onwheel=e=>{e.preventDefault();zoomPlan(e.deltaY<0?1.12:.89,...pixel(e))};
 let panned=false;bp.onpointerdown=e=>{panned=false;bp.setPointerCapture(e.pointerId);pan=pixel(e)};
 bp.onpointermove=e=>{if(!pan)return;let q=pixel(e);if(!panned&&Math.hypot(q[0]-pan[0],q[1]-pan[1])<5)return;panned=true;offset=offset.map((v,i)=>v+q[i]-pan[i]);pan=q;drawBP()};
 bp.onpointerup=bp.onpointercancel=()=>pan=null;
@@ -839,24 +750,10 @@ $('#gen').onclick=()=>{for(let input of [$('#ss'),$('#sh'),$('#st')])if(!input.r
  PM.put(p);loadProject(p,true);go('work');toast('3D model generated from '+(S.src==='sample'?'sample data.':'your traced walls.'))};
 
 /* ---------- Navigation and wiring ---------- */
-let activePage,homePosition=0
-function go(v,back=false){
- const next=document.getElementById('v-'+v)
- if(!next?.classList.contains('view'))return
- cancelGlide()
- if(activePage==='home'&&story)homePosition=scrollY
- if(!back&&activePage!==v){
-  try{history[activePage?'pushState':'replaceState']({volum:v},'')}catch{}
- }
- activePage=v
- window.endBuild?.();if(opening)introStop?.();clearDetail();walkOut=null;if(walking)view('reset');resume();returning=false;walkOut=null;Object.assign(free,zero);scrollPose=0;let home=v==='home';if(!home)story?.disable();if($('#v-work').classList.contains('on'))snapThumb();document.body.classList.toggle('work',v==='work');$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#nav').classList.remove('open');
+function go(v){window.endBuild?.();if(opening)return;clearDetail();walkOut=null;if(walking)view('reset');resume();returning=false;walkOut=null;Object.assign(free,zero);scrollPose=0;let home=v==='home';if(!home)story?.disable();if($('#v-work').classList.contains('on'))snapThumb();document.body.classList.toggle('work',v==='work');$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#nav').classList.remove('open');
  if(v!=='work')sel=null;
-if(v==='work'){host($('#vp'));fitCam();rp();flags()}if(home){story?.enable();story?.refresh();homeDirty=true;update(0)}if(!reduced&&window.gsap)gsap.fromTo(next,{opacity:.28},{opacity:1,duration:.42,ease:'power2.out',overwrite:true,clearProps:'opacity'});
- if(v==='studio')drawBP();if(v==='intel')intel();if(v==='proj')projView()
- scrollTo({top:home&&back?homePosition:0,behavior:'instant'})
- if(home&&back&&story){story.update();scrollPose=story.progress;update(scrollPose)}
-}
-addEventListener('popstate',e=>{if(typeof e.state?.volum==='string')go(e.state.volum,true)})
+if(v==='work'){host($('#vp'));fitCam();rp();flags()}if(home){story?.enable();story?.refresh();homeDirty=true;update(0)}if(!reduced&&window.gsap)gsap.fromTo('#v-'+v,{opacity:.2},{opacity:1,duration:.28});
+ if(v==='studio')drawBP();if(v==='intel')intel();if(v==='proj')projView();scrollTo(0,0)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b&&b.id!=='intro')go(b.dataset.v)});
 $('#burger').onclick=()=>$('#nav').classList.toggle('open');
 $('#tL').onclick=()=>{$('#sideR').classList.remove('open');$('#sideL').classList.toggle('open')};$('#tR').onclick=()=>{$('#sideL').classList.remove('open');$('#sideR').classList.toggle('open')};
@@ -980,8 +877,7 @@ function grain(timber=false){
  }
  let tex=new T.CanvasTexture(c);tex.anisotropy=4;tex.wrapS=tex.wrapT=T.RepeatWrapping;return tex
 }
-const grainOak=new T.CanvasTexture(document.createElement('canvas')),aggregate=grain()
-grainOak.wrapS=grainOak.wrapT=T.RepeatWrapping;grainOak.anisotropy=4
+const grainOak=grain(true),aggregate=grain()
 const veneer=document.createElement('canvas');veneer.width=2048;veneer.height=1024
 const brush=veneer.getContext('2d')
 brush.fillStyle='#fffaf2';brush.fillRect(0,0,2048,1024)
@@ -1103,7 +999,6 @@ const blockwork=instances(courses,clay,bricks)
 const leading=new T.Matrix4(),stagger=54
 let lastFront=0
 function layBricks(t){
- if(t*(bricks.length+stagger)===lastFront&&blockwork.count===0)return
  const front=t*(bricks.length+stagger),limit=Math.min(bricks.length,Math.ceil(front))
  blockwork.count=limit
  const first=Math.max(0,Math.floor(Math.min(lastFront,front))-stagger)
@@ -1116,30 +1011,6 @@ function layBricks(t){
 }
 blockwork.instanceMatrix.setUsage(T.DynamicDrawUsage)
 
-// Combine only opaque, fixed subassemblies with identical shadow and cut behaviour.
-function batchVilla(parent){
- const buckets=new Map()
- for(const m of parent.children){
-  if(m.geometry!==cube||m.isInstancedMesh||m.material.transparent||m.children.length)continue
-  const high=(parent===walls||parent===glass)&&m.position.y>=3.42
-  const key=[m.material.uuid,m.castShadow,m.receiveShadow,high].join('/')
-  if(!buckets.has(key))buckets.set(key,[])
-  buckets.get(key).push(m)
- }
- for(const parts of buckets.values()){
-  if(parts.length<2)continue
-  const first=parts[0],batch=new T.InstancedMesh(cube,first.material,parts.length)
-  batch.castShadow=first.castShadow;batch.receiveShadow=first.receiveShadow
-  batch.userData.up=first.position.y>=3.42
-  const pivot=batch.userData.up?3.43:0
-  batch.position.y=pivot
-  parts.forEach((m,i)=>{
-   m.position.y-=pivot;m.updateMatrix();batch.setMatrixAt(i,m.matrix);parent.remove(m)
-  })
-  parent.add(batch)
- }
-}
-for(const g of [base,deck,walls,glass,cap,joinery,stairs,garden,door,found,beams,upper])batchVilla(g)
 // Each group owns its opacity so scrubbing is deterministic, including in reverse.
 for(let g of [cages,beams,posts,courses,found,frameRaft,upper,base,deck,walls,glass,door,cap,joinery,furn,topRoom,stairs,garden]){
  const cache=new Map()
@@ -1158,52 +1029,25 @@ function show(g,a,h=1){
  if(semi!==m.transparent){m.transparent=semi;m.depthWrite=!semi&&m.userData.write}
  }}
 const furnitureMotion=[...furn.children,...topRoom.children].map((m,i)=>({m,y:m.position.y,scale:m.scale.clone(),delay:(i%6)*.011}))
-// Illustrative utility runs follow the core, rear wall and kitchen island.
-const utilities=group(),routes=[]
-for(const [color,points] of [
- [0x246c9d,[[-5.55,.1,2],[-5.55,.1,-3.65],[2.25,.1,-3.65],[2.25,.94,-3.65]]],
- [0x246c9d,[[.25,.1,-3.65],[.25,3.7,-3.65],[-1.8,3.7,-3.65]]],
- [0xd68a25,[[5.38,.1,.6],[5.38,2.64,.6],[5.38,2.64,-2.18],[-3.95,2.64,-2.18],[-3.95,.48,-2.18]]],
- [0xd68a25,[[1.52,2.64,-2.18],[1.52,1.98,-2.18]]]
-]){
- const mat=new T.MeshBasicMaterial({color,transparent:true,depthTest:false,depthWrite:false})
- for(let i=1;i<points.length;i++){
-  const a=new T.Vector3(...points[i-1]),delta=new T.Vector3(...points[i]).sub(a)
-  const mesh=new T.Mesh(cube,mat)
-  mesh.renderOrder=4;utilities.add(mesh)
-  routes.push({a,delta,mesh,t:(i-1)/(points.length-1),n:points.length-1})
- }
-}
-let assemblyKey=[]
 function assemble(p,cut,open){
- if(assemblyKey[0]===p&&assemblyKey[1]===cut&&assemblyKey[2]===open)return
- assemblyKey=[p,cut,open]
- const stoneIn=ramp(p,.243,.304),finishIn=ramp(p,.55,.604),floorIn=ramp(p,.566,.641),glassIn=ramp(p,.61,.677),roofIn=ramp(p,.62,.676),lit=ramp(p,.736,.802)
- utilities.visible=p>.45&&p<.55
- if(utilities.visible)for(const {a,delta,mesh,t,n} of routes){
-  const f=clamp((ramp(p,.45,.512)-t)*n)
-  mesh.visible=f>0
-  mesh.position.copy(a).addScaledVector(delta,f*.5)
-  mesh.scale.set(Math.abs(delta.x)*f+.044,Math.abs(delta.y)*f+.044,Math.abs(delta.z)*f+.044)
-  mesh.material.opacity=1-ramp(p,.523,.55)
- }
+ const stoneIn=ramp(p,.28,.397),finishIn=ramp(p,.512,.605),floorIn=ramp(p,.552,.638),glassIn=ramp(p,.585,.67),roofIn=ramp(p,.716,.811),lit=ramp(p,.669,.773)
  const foot=ramp(p,.10,.203)
  show(found,foot*(1-ramp(p,.35,.456)));found.position.y=-.37*(1-foot)
- show(cages,1-ramp(p,.34,.405),ramp(p,.2,.267))
+ show(cages,1-ramp(p,.34,.405),ramp(p,.184,.305))
  show(posts,1-ramp(p,.47,.58),stoneIn)
- const beamIn=ramp(p,.267,.319)
+ const beamIn=ramp(p,.315,.39)
  show(beams,beamIn*(1-ramp(p,.47,.565)));beams.position.y=-.33*(1-beamIn)
- show(frameRaft,ramp(p,.241,.31)*(1-ramp(p,.518,.603)))
- show(upper,ramp(p,.297,.34)*(1-cut));upper.position.y=-.32*(1-ramp(p,.297,.34))+.65*cut
- layBricks(ramp(p,.32,.45))
- show(courses,(1-finishIn)*(1-.73*ramp(p,.448,.473)*(1-ramp(p,.525,.555))))
+ show(frameRaft,ramp(p,.29,.395)*(1-ramp(p,.518,.603)))
+ show(upper,ramp(p,.354,.435)*(1-cut));upper.position.y=-.32*(1-ramp(p,.354,.435))
+ layBricks(ramp(p,.375,.535))
+ show(courses,1-finishIn)
  show(walls,finishIn);show(base,ramp(p,.47,.59));show(deck,floorIn);show(stairs,floorIn)
  show(glass,glassIn);glass.position.y=(1-glassIn)*.24
  show(door,glassIn);door.rotation.y=open*1.49
- show(joinery,ramp(p,.63,.705));show(cap,roofIn*(1-cut));cap.position.y=(1-roofIn)*.8+cut*1.6
- show(furn,ramp(p,.68,.749));show(topRoom,ramp(p,.719,.784)*(1-cut))
+ show(joinery,ramp(p,.595,.687));show(cap,roofIn*(1-cut));cap.position.y=(1-roofIn)*.8
+ show(furn,ramp(p,.61,.68));show(topRoom,ramp(p,.647,.74)*(1-cut))
  for(let {m,y,scale,delay} of furnitureMotion){
- const f=ramp(p,.685+delay,.743+delay)
+ const f=ramp(p,.615+delay,.687+delay)
  m.visible=f>.001
  m.scale.copy(scale);m.scale.y*=Math.max(f,.0001);m.position.y=y+.095*(1-f)
  }
@@ -1214,24 +1058,19 @@ function assemble(p,cut,open){
  if(lift){m.scale.y=(m.userData.height??=m.scale.y)*Math.max(.0001,1-cut);m.visible=cut<.999}
  }
  ground.visible=p>.095;ground.material.opacity=.16*ramp(p,.095,.217)
- sun.position.x=-8+3*lit;sun.intensity=.61-.12*lit;kitchenLight.intensity=lit*.59;upperLight.intensity=lit*.68;bulb.intensity=lit*.52
+ sun.intensity=.61-.12*lit;kitchenLight.intensity=lit*.59;upperLight.intensity=lit*.68;bulb.intensity=lit*.52
 }
 
-/* Chapter times are normalized scroll positions, independent of camera ownership. */
+/* Natural scroll | hero, five architectural chapters, studio hand-off */
 const chapters=[
  ['Overview','','',0],
- ['Imagination','The first line.','A measured plan sets out the courtyard, rooms and entrance.',.071],
- ['Foundation','Below ground.','Footings trace the load paths beneath the plan. Illustrative construction.',.16],
- ['Structure','Steel to stone.','Reinforcement, columns and beams form an illustrative frame.',.27],
- ['Masonry','Room by room.','Brick courses rise around windows and doorways.',.405],
- ['Services','Inside the walls.','Illustrative routes only. Blue carries water. Amber marks electrical runs.',.5],
- ['Materials','Oak and glass.','Texture, reflections and the grain of the floor give each room its character.',.63],
- ['Interior','A place to live.','The roof lifts. Furniture settles into place as warm light fills the rooms.',.76],
- ['Living spaces','Up close.','From the lounge to the kitchen and the bedroom above.',.864],
- ['Experience','From a line to a living space.','Walk inside the Courtyard House, or start with your own plan.',1]
+ ['Imagination','The first line.','A measured drawing sets out the courtyard, rooms and entrance.',.102],
+ ['Structure','From the ground up.','Concrete footings trace the plan. Steel cages rise to meet the beams.',.299],
+ ['Formation','Room by room.','Brick courses frame each opening. Plaster, oak and glass follow.',.506],
+ ['Completion','A living space.','The rooms take on texture, furniture and warm light.',.697],
+ ['Experience','A home takes shape.','Explore the finished Courtyard House, or step through the front door.',.839]
 ]
-const chapterBounds=[0,.032,.10,.20,.32,.45,.55,.68,.80,.92,1]
-const chapterIndex=p=>Math.min(9,chapterBounds.findLastIndex(b=>p>=b))
+const chapterIndex=p=>p<.052?0:p<.152?1:p<.38?2:p<.604?3:p<.772?4:5
 let current=-1,exploring=false,scrollPose=0,gesture=null,held=new Map(),returning=false,walkHome=false,enterRequested=false
 let previous=0,elapsed=0,panMode=false
 const zero={a:0,e:0,x:0,z:0,zoom:1,cut:0,over:0},free={...zero},aim={...zero}
@@ -1247,61 +1086,28 @@ function update(p){
  $('#copy').hidden=!!n;chapter.style.display=n?'block':'none'
  $('#number').textContent='0'+n+' / '+chapters[n][0]
  $('#chapter h2').textContent=chapters[n][1];$('#chapter p').textContent=chapters[n][2]
- $('#enterHome').hidden=n!==9
+ $('#enterHome').hidden=n!==5
  $('#caption').textContent=n?'0'+n+'  /  '+chapters[n][0]:'Fig. 01  /  Ground floor plan'
- $('#modes').style.display=n&&!exploring?'none':'flex'
- $('#scroll').innerHTML=n===9?'<b>↓</b> Open studio section':'<b>↓</b> '+(n?'Continue':'Scroll to explore')
+ $('#modes').style.display=n?'none':'flex'
+ $('#scroll').innerHTML=n===5?'<b>↓</b> Open studio section':'<b>↓</b> '+(n?'Continue':'Scroll to explore')
  }
- const node=n?chapter:$('#copy'),bounds=chapterBounds
- const a=n?ramp(p,bounds[n],bounds[n]+.009):1,b=n===9?0:ramp(p,bounds[n+1]-.009,bounds[n+1])
- if(!reduced){node.style.opacity=.24+.76*a*(1-b);node.style.translate='0 '+(16*(1-a-b))+'px'}
- $('#journeyFill').style.transform='scaleX('+p+')'
- const cue=[.024,.11,.21,.28,.336,.571,.629,.965].findLastIndex(x=>p>=x)
- if(cue!==update.cue){update.cue=cue;if(cue>=0&&!opening)soundFx(['line','soil','metal','pour','brick','wood','glass','door'][cue])}
+ let node=n?chapter:$('#copy'),bounds=[0,.052,.152,.38,.604,.772,1]
+ let a=n?ramp(p,bounds[n],bounds[n]+.017):1,b=n===5?0:ramp(p,bounds[n+1]-.017,bounds[n+1])
+ if(!reduced){node.style.opacity=a*(1-b);node.style.translate='0 '+(26*(1-a-b))+'px'}
+ const cue=[.024,.128,.213,.32,.421,.56,.619,.937].findLastIndex(x=>p>=x)
+ if(cue!==update.cue){update.cue=cue;if(cue>=0)soundFx(['line','soil','metal','pour','brick','wood','glass','door'][cue])}
 }
 function scrollToPose(value){
  if(!story)return
  window.scrollTo({top:story.start+(story.end-story.start)*clamp(value/finishedPose),behavior:reduced?'instant':'smooth'})
 }
 function seek(n){
- resume();if(n>9){$('#handoff').scrollIntoView({behavior:reduced?'instant':'smooth'});return}
+ resume();if(n>5){$('#handoff').scrollIntoView({behavior:reduced?'instant':'smooth'});return}
  scrollToPose(chapters[n][3])
 }
 // ScrollTrigger supplies a position, never a playback clock.
 // A critically damped follower evens out wheel notches and settles on the exact input.
-const finishedPose=1,exteriorPose=.906
-// Only coarse desktop wheel steps on the page need interpolation. The pinned
-// timeline already damps the scene, and fine trackpad input stays native.
-let glide=null
-function cancelGlide(){glide=null}
-for(const k of ['pointerdown','keydown','touchstart','resize','blur'])addEventListener(k,cancelGlide,{passive:true})
-addEventListener('wheel',e=>{
- if(reduced||opening||e.defaultPrevented||!e.cancelable||e.ctrlKey||e.metaKey||e.shiftKey||
-    e.deltaX||e.deltaMode===2||(!e.deltaMode&&(Math.abs(e.deltaY)<85||!Number.isInteger(e.deltaY)))||
-    (activePage==='home'&&story&&scrollY<story.end)||
-    e.target.closest('canvas,dialog,input,textarea,select,[contenteditable],#model,#mix,#vora,#vp,.side,[role=dialog]')){
-  cancelGlide();return
- }
- for(let el=e.target;el&&el!==document.body&&el!==document.documentElement;el=el.parentElement){
-  if(el.scrollHeight>el.clientHeight&&/(auto|scroll)/.test(getComputedStyle(el).overflowY)){cancelGlide();return}
- }
- const limit=document.documentElement.scrollHeight-innerHeight
- if(limit<1)return
- const delta=e.deltaY*(e.deltaMode===1?18:1)
- const start=glide&&(glide.goal-scrollY)*delta>0?glide.goal:scrollY
- const goal=Math.min(limit,Math.max(0,start+delta))
- if(goal===scrollY){cancelGlide();return}
- e.preventDefault()
- glide={goal,y:scrollY,last:scrollY,rate:Math.min(27,18+Math.abs(goal-scrollY)*.016)}
-},{passive:false})
-function glideStep(dt){
- if(Math.abs(scrollY-glide.last)>2)return cancelGlide()
- const g=glide
- g.y+=(g.goal-g.y)*(1-Math.exp(-dt*g.rate))
- if(Math.abs(g.goal-g.y)<.7){g.y=g.goal;cancelGlide()}
- scrollTo({top:g.y,behavior:'instant'})
- g.last=scrollY
-}
+const finishedPose=.84
 let followRate=0,doorTrip=null
 function initScroll(){
  gsap.registerPlugin(ScrollTrigger)
@@ -1315,18 +1121,18 @@ function initScroll(){
 function followScroll(target,dt){
  const gap=progress-target
  if(Math.abs(gap)<.000004||reduced){followRate=0;if(progress!==target)update(target);return}
- const omega=18,k=Math.exp(-dt*omega)
+ const omega=14,k=Math.exp(-dt*omega)
  if(followRate*gap>0)followRate=0
  const v=followRate+omega*gap
  const next=target+(gap+v*dt)*k
  followRate=(followRate-omega*v*dt)*k
- const speed=returning||manualPose!==null?.82:1.28;const delta=Math.max(-dt*speed,Math.min(dt*speed,next-progress))
+ const delta=Math.max(-dt*.49,Math.min(dt*.49,next-progress))
  update((gap+delta)*gap<=0?target:progress+delta)
 }
 function approach(){
  if(doorTrip)return
- if(reduced||progress>.998){beginWalk();return}
- resume();explore(true);manualPose=null
+ if(reduced){beginWalk();return}
+ resume();explore(true)
  const t={p:progress}
  doorTrip=gsap.to(t,{p:1,duration:Math.max(2.7,7*(1-progress)),ease:'power1.inOut',onUpdate:()=>update(t.p),onComplete:()=>{doorTrip=null;beginWalk()}})
 }
@@ -1334,12 +1140,9 @@ function approach(){
 function explore(active){
  if(!active){resume();return}
  if(opening)return
- if(!walkHome&&!exploring&&(progress>.925||progress<.001))manualPose=exteriorPose
  followRate=0;exploring=true;returning=false;stage.classList.add('inspecting');model.classList.add('free')
  $('#explore').innerHTML=icon('orbit')+'Resume Journey'
- $('#modes').style.display=walkHome?'none':'flex'
  $('#inspect').hidden=walkHome;homeDirty=true
- $$('#modes button').forEach((b,i)=>b.classList.toggle('active',i===mode))
 }
 function resume(){
  doorTrip?.kill();doorTrip=null;followRate=0;enterRequested=false
@@ -1349,7 +1152,6 @@ function resume(){
  exploring=false;returning=true;Object.assign(aim,zero)
  stage.classList.remove('inspecting','inside');model.classList.remove('free')
  $('#inspect').hidden=true;$('#explore').innerHTML=icon('orbit')+'Explore'
- $('#modes').style.display=current>0?'none':'flex'
  $$('#modes button').forEach((q,i)=>q.classList.toggle('active',i===2));homeDirty=true
 }
 function preset(k){
@@ -1358,7 +1160,7 @@ function preset(k){
  if(walkHome)return
  explore(true);mode=0;Object.assign(aim,zero)
  if(k==='reset'){manualPose=null;return}
- manualPose=exteriorPose
+ manualPose=.84
  if(k==='top'){aim.over=1;aim.cut=1}
  if(k==='interior'){aim.cut=1;aim.over=.56;aim.zoom=.76}
  if(k==='exterior'){aim.e=-.2;aim.a=-.4}
@@ -1370,82 +1172,23 @@ function beginWalk(){
  walkHome=true;explore(true);stage.classList.add('inside');$('#walking').hidden=false
 }
 function manualFrame(){
- const dt=frameDt
+ const now=performance.now(),dt=Math.min(.055,(now-previous)/1000);previous=now
  let damp=reduced?1:1-Math.exp(-dt*10)
- if(opening)return
  if(walkHome){moveDemo(dt);return}
- const desired=exploring||reduced?0:hover*ramp(progress,.105,.26)*(1-ramp(progress,.82,.92))
- if(Math.abs(desired-turn)>.0003){turn=mix(turn,desired,damp);homeDirty=true}
  if(walkOut){walkOut.t-=reduced?1:dt*2.2;if(walkOut.t<=0)walkOut=null;homeDirty=true;return}
  for(let k in aim)if(Math.abs(aim[k]-free[k])>.00001){free[k]=mix(free[k],aim[k],damp);homeDirty=true}
  if(doorTrip)return
  if(!exploring||manualPose!==null){
  const target=manualPose??scrollPose
  followScroll(target,dt)
- if(progress===target){
-   returning=false
-   if(manualPose===0&&exploring){mode=2;homeDirty=true}
-   manualPose=null
-  }
+ if(progress===target){returning=false;manualPose=null}
  }
 
 }
 /* Optional 8K supersampling. Render one tile per idle frame, then composite
    at display resolution. The normal interactive canvas stays live underneath. */
-const qualityProfiles={
- performance:[.56,1.2,1.25],balanced:[1.03,3.1,1.85],high:[1.65,4.5,2.2],ultra:[2.2,6.4,2.5]
-}
-const qualityPicker=document.createElement('select')
-qualityPicker.id='renderQuality';qualityPicker.setAttribute('aria-label','Rendering quality')
-for(const key in qualityProfiles)qualityPicker.add(new Option(key[0].toUpperCase()+key.slice(1),key))
-qualityPicker.value=navigator.hardwareConcurrency<=4?'performance':'balanced'
-const qualityLabel=document.createElement('label')
-qualityLabel.append('Rendering quality ',qualityPicker)
-$('#mix').prepend(qualityLabel)
-const mirror=qualityPicker.cloneNode(true);mirror.id='workspaceQuality'
-mirror.value=qualityPicker.value
-$('#visual').after(mirror)
-const shelf=document.createElement('div')
-shelf.className='cameraShelf'
-shelf.innerHTML='<button>Save view</button><button disabled>Recall</button>'
-mirror.after(shelf)
-const cameraMarks=new WeakMap()
-shelf.firstChild.onclick=()=>{
- if(walking)return toast('Exit walkthrough to save a camera view.')
- const {th,ph,lens,x,z,r}=G
- cameraMarks.set(P,{th,ph,lens,x,z,r});shelf.lastChild.disabled=false;toast('View saved for this session.')
-}
-shelf.lastChild.onclick=()=>{
- if(!cameraMarks.has(P))return toast('Save a view first.')
- if(walking)view('reset')
- const mark=cameraMarks.get(P),a=G.th
- Object.assign(G,mark,{th:a+Math.atan2(Math.sin(mark.th-a),Math.cos(mark.th-a))})
- workDirty=true
-}
-let pressure=1,lastSample=0,slowFrames=0,fastFrames=0
-function pixelBudget(w,h,moving){
- const [active,still,cap]=qualityProfiles[qualityPicker.value]
- const pixels=moving?active*pressure:still
- return Math.min(cap,Math.max(devicePixelRatio,moving?1:1.5),Math.sqrt(pixels*1e6/(w*h)))
-}
-function sampleCost(now){
- const dt=now-lastSample;lastSample=now
- if(dt>120)return
- slowFrames=dt>25?slowFrames+1:0
- fastFrames=dt<19?fastFrames+1:0
- if(slowFrames>=7){pressure=Math.max(.48,pressure*.72);slowFrames=0}
- if(fastFrames>=95){pressure=Math.min(1,pressure+.15);fastFrames=0}
-}
-for(const q of [qualityPicker,mirror])q.onchange=()=>{
- qualityPicker.value=mirror.value=q.value;pressure=1
- homeDirty=workDirty=true;resize()
-}
-for(const r of [vr,renderer])if(r){
- r.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();clearDetail();toast('Graphics paused. Waiting for recovery.')})
- r.domElement.addEventListener('webglcontextrestored',()=>{lastShadow=-1;homeDirty=workDirty=true;resize()})
-}
 const detailCanvas=$('#detailView'),detailButton=$('#resolution')
-let lastTurn=0,lastMotion=-1000,lastShadow=-1,lastP=-1,sharpen=false
+let lastMotion=-1000,lastShadow=-1,lastP=-1,sharpen=false
 
 let fine=false,detailTimer,detailJob=null
 function clearDetail(){
@@ -1500,39 +1243,36 @@ detailButton.onclick=()=>{
 }
 function renderHouse(cameraMoving=false){
  vr?.domElement.style.removeProperty('visibility')
- if(progress!==lastP||cameraMoving||opening||Math.abs(turn-lastTurn)>.0002){
- lastTurn=turn;lastP=progress;lastMotion=performance.now();sharpen=true
+ if(progress!==lastP||cameraMoving){
+ lastP=progress;lastMotion=performance.now();sharpen=true
  }
- const w=model.clientWidth,h=model.clientHeight;if(!w||!h||vr?.getContext().isContextLost())return
+ const w=model.clientWidth,h=model.clientHeight;if(!w||!h)return
  const small=w<580,p=progress
  const planMode=mode===2||!vr
- const tilt=planMode?0:ramp(p,.072,.288)
- const plan=planMode?1:1-ramp(p,.106,.202)
- const draw=opening?introInk:planMode?1:.54+.46*ramp(p,0,.092)
+ const tilt=ramp(p,.072,.288)
+ const plan=planMode?1:1-ramp(p,.126,.247)
+ const draw=planMode?1:.965+.035*ramp(p,0,.105)
  const built=planMode?0:p
- const entry=planMode?0:ramp(p,.92,.972),through=planMode?0:ramp(p,.971,1)
- const tour=opening||planMode?0:1-free.over
- const lounge=ramp(p,.785,.81)*(1-ramp(p,.812,.846))*tour
- const kitchen=ramp(p,.815,.847)*(1-ramp(p,.848,.88))*tour
- const bedroom=ramp(p,.85,.877)*(1-ramp(p,.878,.905))*tour
- const lookIn=opening||planMode?0:ramp(p,.68,.746)*(1-ramp(p,.844,.87))
- const cut=Math.max(free.cut,lookIn)
- assemble(built,cut,ramp(p,.945,.972))
- // The bedroom sits above the slab. Lift only the roof for this stop.
- if(bedroom>0){show(cap,(1-cut)*(1-bedroom));cap.position.y=1.6*Math.max(cut,bedroom)}
- const detail=ramp(p,.178,.254)*(1-ramp(p,.254,.34)),brick=ramp(p,.325,.407)*(1-ramp(p,.407,.48))
- const iso=planMode?0:ramp(p,.886,.904)*(1-ramp(p,.918,.935))
+ const entry=ramp(p,.846,.962),through=ramp(p,.962,1)
+ const cut=Math.max(free.cut,ramp(p,.545,.645)*(1-ramp(p,.692,.79)))
+ assemble(built,cut,ramp(p,.925,.966))
+ const detail=ramp(p,.178,.286)*(1-ramp(p,.286,.406)),brick=ramp(p,.38,.464)*(1-ramp(p,.464,.57))
+
+ const lookIn=ramp(p,.536,.669)*(1-ramp(p,.691,.808))
+ const iso=planMode?0:ramp(p,.766,.82)*(1-ramp(p,.844,.887))
+
  const aspect=w/h
- const finished=Math.max(18.9,13.4*aspect),rising=Math.max(20.6,15.9*aspect)
- const framing=mix(rising,finished,ramp(p,.67,.9))
- const close=lounge+kitchen+bedroom
- const span=mix(Math.max(15.4,10.7*aspect),framing,tilt)*(1-detail*(small?.05:.095)-brick*.06+lookIn*.112-close*.32)*free.zoom
- const elevation=mix(Math.PI/2-.0001,.405-.052*ramp(p,.87,.906),tilt)+.122*detail+.115*brick+.59*lookIn+.5*bedroom
- let yaw=planMode?0:tilt*(.41+.46*ramp(p,.198,.423)-.455*ramp(p,.423,.672)+.225*ramp(p,.672,.906))+free.a+turn+introOrbit
+ // Span is a world-space width. Limit it by both the façade width and roof-to-ground height.
+ const finished=Math.max(19.48,13.82*aspect)
+ const rising=Math.max(20.6,15.9*aspect)
+ const framing=mix(rising,finished,ramp(p,.731,.824))
+ const span=mix(Math.max(16,11.3*aspect),framing,tilt)*(1-detail*(small?.06:.15)-brick*.088-lookIn*.068)*(1-.058*ramp(p,0,.078)*(1-tilt))*free.zoom
+ const elevation=mix(Math.PI/2-.0001,.405-.052*ramp(p,.745,.824),tilt)+.122*detail+.115*brick+.555*lookIn
+ let yaw=planMode?0:tilt*(.41+.46*ramp(p,.198,.478)-.455*ramp(p,.478,.668)+.225*ramp(p,.668,.824))+free.a+turn
  let pitch=planMode?-Math.PI/2+.0001:-mix(Math.min(1.5705,Math.max(.055,elevation+free.e)),1.5705,free.over)
 
  let fov=mix(4,67,entry),radius=span*.5/(aspect*Math.tan(fov*Math.PI/360))
- const x=free.x-(small?.3:1.28)*detail+1.12*brick-.48*lookIn-2*lounge+2.3*kitchen-bedroom,y=planMode?.31:mix(.31,2.72,tilt)-lookIn*1.6+1.56*bedroom,z=free.z+.32*lookIn-.9*close
+ const x=free.x-(small?.3:1.28)*detail+1.12*brick-.48*lookIn,y=planMode?.31:mix(.31,2.72,tilt)-lookIn*1.6,z=free.z+.32*lookIn
  yaw*=1-entry;pitch=mix(pitch,-.045,entry)
  const cam=eye
  cam.position.set(mix(x+radius*Math.cos(pitch)*Math.sin(yaw),3.17,entry),mix(y-radius*Math.sin(pitch),1.67,entry),mix(z+radius*Math.cos(pitch)*Math.cos(yaw),4.38,entry)-4.36*through)
@@ -1545,27 +1285,27 @@ function renderHouse(cameraMoving=false){
  cam.near=Math.max(.035,cam.position.length()-24);cam.fov=fov;cam.aspect=aspect;cam.rotation.order='YXZ';cam.rotation.set(pitch,yaw,0)
  cam.updateProjectionMatrix();cam.updateMatrixWorld()
  if(vr){
- const moving=performance.now()-lastMotion<235
- if(moving)sampleCost(performance.now())
- const dpi=pixelBudget(w,h,moving)
- if(vrW!==w||vrH!==h||vr.getPixelRatio()!==dpi){vr.setDrawingBufferSize(w,h,dpi);vrW=w;vrH=h}
+ const moving=performance.now()-lastMotion<210
+ const maxPixels=moving?(small?950000:1800000):5200000
+ const dpi=Math.min(Math.max(devicePixelRatio,moving?1.5:1.75),small?2.5:2.25,Math.sqrt(maxPixels/(w*h)))
+ if(vrW!==w||vrH!==h||vr.getPixelRatio()!==dpi){vr.setPixelRatio(dpi);vr.setSize(w,h,false);vrW=w;vrH=h}
  villa.overrideMaterial=mode===1?lineMat:null
  vr.domElement.style.opacity=planMode||p<.099?0:1
  if(p>=.099&&!planMode){
- const shadowKey=Math.floor(p*80)+1000*Math.round(cut*12)
+ const shadowKey=Math.floor(p*275)
  vr.shadowMap.autoUpdate=false
  if(!moving||shadowKey!==lastShadow){vr.shadowMap.needsUpdate=true;lastShadow=shadowKey}
  vr.render(villa,eye)
  }
  if(!moving)scheduleDetail(w,h);else clearDetail()
  }
- if(!plan&&!iso&&!(p>.21&&p<.34)){
+ if(!plan&&!iso&&!(p>.23&&p<.38)){
  if(draft.firstChild)draft.replaceChildren()
  return
  }
 
  draft.setAttribute('viewBox','0 0 '+w+' '+h);
- function pt(a,b,c=0){let u=projection.set(a,c,b).project(eye);return[Math.round((u.x+1)*w*5)/10,Math.round((1-u.y)*h*5)/10]}
+ function pt(a,b,c=0){let u=new T.Vector3(a,c,b).project(eye);return[(u.x+1)*w/2,(1-u.y)*h/2]}
  function path(a,b){return 'M'+a+'L'+b}
 
  let svg='<g fill="none" stroke="#54584f" stroke-width=".75" opacity="'+iso*.66+'">';
@@ -1589,14 +1329,10 @@ function renderHouse(cameraMoving=false){
  for(let j=0;j<3;j++)furniture+=rect(-3.63+j*.55,-2.69,-3.1+j*.55,-2.06)
  for(let j=0;j<5;j++)furniture+=rect(1.97,2.77+j*.54,4.86,3.27+j*.54)
  svg+='<path d="'+axes+'" stroke="#766d62" stroke-dasharray="5 5" opacity=".45"/><path d="'+deckLines+'" stroke-width=".5" opacity=".38"/><path d="'+rect(-5.82,2.84,1.47,5.29)+'" fill="#e0e9e5" stroke="#8e9892"/><path d="'+rect(-5.69,2.97,1.34,5.16)+'" stroke="#9ca59f"/><path d="'+furniture+'" fill="#f4f2eb" stroke-width=".9"/>'
- let segment=0
+ svg+='<path stroke-width="3" pathLength="1" stroke-dasharray="1" stroke-dashoffset="'+(1-draw)+'" d="'
 
- for(let [a,b,c,d] of [[-5.65,2.1,-5.65,-4.15],[-5.65,-4.15,5.53,-4.15],[5.53,-4.15,5.53,.96],[5.53,.96,3.88,.96],[2.46,.96,.83,.96],[.83,.96,.83,2.1],[.83,2.1,-5.65,2.1],[.45,-4.15,.45,.32],[.45,1.95,.45,2.1],[4.1,-4.15,4.1,-1.7],[4.1,-1.7,5.53,-1.7]]){
-  const line=path(pt(a,b),pt(c,d))
-  if(!opening&&draw<1)svg+='<path stroke-width="1" opacity=".38" d="'+line+'"/>'
-  svg+='<path stroke-width="3" pathLength="1" stroke-dasharray="1" stroke-dashoffset="'+(1-clamp(draw*11-segment++))+'" d="'+line+'"/>'
- }
- svg+='<g opacity="'+(opening?ramp(draw,.65,1):.66+.34*ramp(p,0,.092))+'">' 
+ for(let [a,b,c,d] of [[-5.65,2.1,-5.65,-4.15],[-5.65,-4.15,5.53,-4.15],[5.53,-4.15,5.53,.96],[5.53,.96,3.88,.96],[2.46,.96,.83,.96],[.83,.96,.83,2.1],[.83,2.1,-5.65,2.1],[.45,-4.15,.45,.32],[.45,1.95,.45,2.1],[4.1,-4.15,4.1,-1.7],[4.1,-1.7,5.53,-1.7]])svg+=path(pt(a,b),pt(c,d));
+ svg+='"/><g opacity="'+(.76+.24*ramp(p,0,.092))+'">' 
  for(let j=0;j<=18;j++)svg+='<path d="'+path(pt(-5.12,1.55-j*.255),pt(-4.13,1.55-j*.255))+'"/>'
  for(let j of [2,2.2])svg+='<path d="'+path(pt(-5.5,j),pt(.83,j))+'"/>'
  svg+='<path d="M'+pt(2.46,.96)+'L'+pt(2.46,-.45)+'Q'+pt(3.88,-.45)+' '+pt(3.88,.96)+'"/>'
@@ -1604,15 +1340,15 @@ function renderHouse(cameraMoving=false){
  for(let [a,b,t] of [[-2.67,.52,'LOUNGE'],[2.12,-1.47,'KITCHEN'],[3.12,1.83,'ENTRY'],[-2.2,4.08,'POOL']])svg+='<text transform="translate('+pt(a,b)+')" fill="#171917" stroke="none" text-anchor="middle">'+t+'</text>';
  for(let [a,b,c,d] of [[-3.8,-2.87,-1.8,-1.96],[-3.5,-1.59,-2.06,-.89],[.85,-2.9,3.45,-1.83],[-5.7,2,0,2.4]])svg+='<path d="M'+pt(a,b)+'L'+pt(c,b)+'L'+pt(c,d)+'L'+pt(a,d)+'Z"/>';
  }svg+='</g></g>';
- if(p>.21&&p<.34&&!exploring){
+ if(p>.23&&p<.38&&!exploring){
  const [u,v]=pt(-2.6,-4.1,Math.min(6,6*ramp(p,.216,.315)))
- svg+='<g opacity="'+ramp(p,.21,.24)*(1-ramp(p,.293,.34))+'"><path d="M'+u+' '+v+'l-22 -22h-65" fill="none" stroke="#655f52"/><text x="'+(u-87)+'" y="'+(v-28)+'">REINFORCEMENT</text></g>'
+ svg+='<g opacity="'+ramp(p,.23,.265)*(1-ramp(p,.325,.38))+'"><path d="M'+u+' '+v+'l-22 -22h-65" fill="none" stroke="#655f52"/><text x="'+(u-87)+'" y="'+(v-28)+'">REINFORCEMENT</text></g>'
  }
 
  draft.style.font=(small?'9':'12')+'px monospace';draft.innerHTML=svg;
 
 }
-const projection=new T.Vector3();let vrW=0,vrH=0;const lineMat=new T.MeshBasicMaterial({color:0x484e44,wireframe:true,transparent:true,opacity:.34});
+let vrW=0,vrH=0;const lineMat=new T.MeshBasicMaterial({color:0x484e44,wireframe:true,transparent:true,opacity:.34});
 
 model.oncontextmenu=e=>e.preventDefault()
 model.onpointerdown=e=>{
@@ -1622,98 +1358,45 @@ model.onpointerdown=e=>{
 }
 function spread(){let [a,b]=held.values();return Math.hypot(a[0]-b[0],a[1]-b[1])}
 model.onpointermove=e=>{
- if(!gesture||!held.has(e.pointerId)){if(!exploring&&!reduced&&e.pointerType==='mouse')hover=((e.clientX-model.getBoundingClientRect().left)/model.clientWidth-.5)*.105;return}
+ if(!gesture||!held.has(e.pointerId)){if(progress===0&&!exploring&&!reduced&&e.pointerType==='mouse')hover=(e.offsetX/model.clientWidth-.5)*.15;return}
  const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y
  if(!exploring&&Math.abs(dx)+Math.abs(dy)<4)return
  if(!exploring&&e.pointerType==='touch'&&Math.abs(dy)>Math.abs(dx))return
  if(walkHome){gesture.x=e.clientX;gesture.y=e.clientY;gaze.yaw-=dx*.004;gaze.pitch=Math.max(-1.1,Math.min(1.05,gaze.pitch-dy*.004));return}
- if(doorTrip){doorTrip.kill();doorTrip=null}
- if(progress>.1&&progress<.92)manualPose=null;if(!exploring)explore(true);held.set(e.pointerId,[e.clientX,e.clientY]);gesture.x=e.clientX;gesture.y=e.clientY
+ if(doorTrip)return
+ if(!exploring)explore(true);held.set(e.pointerId,[e.clientX,e.clientY]);gesture.x=e.clientX;gesture.y=e.clientY
  if(held.size===2){let r=spread();aim.zoom=Math.max(.23,Math.min(2.2,aim.zoom*gesture.dist/Math.max(1,r)));gesture.dist=r;return}
- if(gesture.pan||mode===2){aim.x-=dx*.014;aim.z-=dy*.014}
+ if(gesture.pan){aim.x-=dx*.014;aim.z-=dy*.014}
  else{aim.a-=dx*.008;aim.e=Math.min(1.12,Math.max(-.8,aim.e+dy*.006))}
 }
 model.onlostpointercapture=e=>{held.delete(e.pointerId);if(!held.size)gesture=null;else [gesture.x,gesture.y]=held.values().next().value}
 model.onpointerleave=()=>hover=0
-model.addEventListener('wheel',e=>{if(!exploring||e.ctrlKey)return;e.preventDefault();if(walkHome)return;if(doorTrip){doorTrip.kill();doorTrip=null}aim.zoom=Math.max(.23,Math.min(2.2,aim.zoom*Math.exp(e.deltaY*(e.deltaMode===1?.023:.0014))))},{passive:false})
+model.addEventListener('wheel',e=>{if(!exploring||e.ctrlKey)return;e.preventDefault();if(walkHome)return;aim.zoom=Math.max(.23,Math.min(2.2,aim.zoom*Math.exp(e.deltaY*(e.deltaMode===1?.023:.0014))))},{passive:false})
 
 function reveal(){
  if(window.gsap&&!reduced)gsap.fromTo('#eyebrow,h1 span,#copy p,#copy button',{clipPath:'inset(0 0 105% 0)',y:18},{clipPath:'inset(-10% -10% -15% -5%)',y:0,duration:.62,stagger:.065,ease:'power3.out',clearProps:'clipPath,transform'})
 }
-let introInk=1,introOrbit=0
 function playIntro(){
- if(reduced||!vr||!window.gsap||!story)return
- try{if(sessionStorage.getItem('volum.light.v2'))return;sessionStorage.setItem('volum.light.v2','1')}catch{return}
- const overlay=$('#opening'),skip=$('#skip'),word=$('#word'),state={t:0}
- let timer,tween
- function end(){
-  if(!opening)return
-  clearTimeout(timer);tween?.kill()
-  opening=false;introOrbit=0;introInk=1;introStop=null
-  document.body.classList.remove('intro');overlay.hidden=true
-  model.style.removeProperty('opacity');model.style.removeProperty('transform')
-  document.removeEventListener('keydown',escape)
-  window.removeEventListener('wheel',end);window.removeEventListener('touchmove',end)
-  update(scrollPose);reveal()
- }
- function escape(e){if(e.key==='Escape')end()}
- opening=true;introStop=end;overlay.hidden=false;skip.onclick=end
- document.body.classList.add('intro')
- document.addEventListener('keydown',escape)
- window.addEventListener('wheel',end,{passive:true});window.addEventListener('touchmove',end,{passive:true})
- timer=setTimeout(end,6900)
- const phone=innerWidth<901
- model.style.transform=phone?'translateY(-25%)':'translateX(-29%)'
- model.style.opacity=0
- tween=gsap.to(state,{t:5.5,duration:phone?3.8:5.5,ease:'none',onUpdate(){
-  const t=state.t
-  introInk=ramp(t,.77,1.96)
-  introOrbit=-.42*(1-ramp(t,4.25,5.35))
-  const p=t<2?.09*introInk:t<3.5?.09+.36*ramp(t,2,3.5):.45+.456*ramp(t,3.5,4.55)
-  update(p)
-  model.style.opacity=ramp(t,.35,1.16)*(1-ramp(t,5.11,5.5))
-  word.style.opacity=ramp(t,4.25,4.78)*(1-ramp(t,5.1,5.5))
- },onComplete:end})
+ if(reduced)return
+ let seen=false;try{seen=sessionStorage.getItem('volum.light');sessionStorage.setItem('volum.light','1')}catch{}
+ if(!seen)reveal()
 }
 
 /* Demand-driven rendering */
-let tickAt=0,frameDt=1/60,lastWorkMotion=0,workLow=false
-const motionHooks=new Set()
-function nextPaint(fn){motionHooks.add(fn)}
-function stopPaint(fn){motionHooks.delete(fn)}
-let heroVisible=true
-if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{
- heroVisible=entry.isIntersecting
- if(heroVisible)homeDirty=true
-}).observe(stage)
 function tick(){
- const clock=performance.now()
- frameDt=Math.min(.064,(clock-tickAt)/1000);tickAt=clock
  if(document.hidden)return;
- if(glide)glideStep(frameDt)
- if(motionHooks.size)for(const fn of [...motionHooks]){motionHooks.delete(fn);fn(clock)}
- if($('#v-home').classList.contains('on')&&(heroVisible||opening)){manualFrame();
+ if($('#v-home').classList.contains('on')){manualFrame();
  const movingCamera=homeDirty&&(exploring||returning||!!walkOut)
-  if(sharpen&&performance.now()-lastMotion>=235){homeDirty=true;sharpen=false}
+  if(sharpen&&performance.now()-lastMotion>=210){homeDirty=true;sharpen=false}
  if(homeDirty){homeDirty=false;renderHouse(movingCamera)}else if(detailJob)detailTile()
  }else if(hostEl&&renderer&&root&&$('#v-work').classList.contains('on')){advance();
- for(const k in C)if(Math.abs(G[k]-C[k])>.0001){C[k]+=(G[k]-C[k])*(reduced?1:1-Math.exp(-10*frameDt));workDirty=true}
- const navigating=ptr||walking&&keys.size||Math.abs(C.r-G.r)+Math.abs(C.th-G.th)+Math.abs(C.ph-G.ph)+Math.abs(C.x-G.x)+Math.abs(C.z-G.z)>.005
- if(navigating)lastWorkMotion=clock
- const low=clock-lastWorkMotion<190
- if(workLow!==low){workLow=low;resize();workDirty=true}
- if(workDirty||settling){
-  workDirty=settling=false;applyCam()
-  renderer.shadowMap.autoUpdate=false
-  if(!low||drag||settling||Math.abs(C.split-G.split)>.0001)renderer.shadowMap.needsUpdate=true
-  renderer.render(scene,camera)
- }
+ for(const k in C)if(Math.abs(G[k]-C[k])>.0001){C[k]+=(G[k]-C[k])*(reduced?1:.15);workDirty=true}
+ if(workDirty||settling){workDirty=settling=false;applyCam();renderer.render(scene,camera)}
  }
 }
 new ResizeObserver(()=>{homeDirty=workDirty=true;resize()}).observe(stage);
 new ResizeObserver(()=>{if($('#vp').clientWidth){resize();workDirty=true}}).observe($('#vp'));
-for(const event of ['pointerup','input','click','keydown'])$('#v-work').addEventListener(event,()=>{workDirty=true},{passive:true})
-cv.addEventListener('pointermove',()=>{if(ptr)workDirty=true},{passive:true})
+for(let event of ['pointermove','pointerup','input','click','keydown'])document.addEventListener(event,()=>{workDirty=true},{passive:true});
 /* Studio controls */
 const paths={
  select:'M5 3L19 13L12 14L9 21Z',pan:'M12 2V22M2 12H22M9 5L12 2L15 5M9 19L12 22L15 19M5 9L2 12L5 15M19 9L22 12L19 15',
@@ -1747,10 +1430,10 @@ let navMode='select',styleMode='solid',walking=false
 const layers={room:true,wall:true,f:true,measure:true,labels:false},keys=new Set()
 function choose(k){
  if(walking&&k!=='walk')view('reset')
- navMode=k;panTool=k==='pan';vp.dataset.cursor=k
+ navMode=k;panTool=k==='pan'
  for(let b of tools.children)b.classList.toggle('on',b.id===(k==='pan'?'panTool':k))
 }
-tool(tools,'select','select','Move furniture · Shift for grid · Alt for wall','Move',()=>choose('select'))
+tool(tools,'select','select','Select or move furniture','Move',()=>choose('select'))
 tool(tools,'orbit','orbit','Orbit freely without moving objects','Orbit',()=>choose('orbit'))
 tool(tools,'panTool','pan','Drag to pan','Pan',()=>choose('pan'))
 tool(tools,'add','plus','Furniture library','Add',()=>{choose('select');$('#sideL').classList.toggle('open');side.classList.remove('open')})
@@ -1795,7 +1478,7 @@ $('#visual').onchange=e=>styleView(e.target.value)
 $('#vWire').onclick=()=>styleView(V.wire?'solid':'wire')
 function displayLayers(){
  const split=styleMode==='explode',plan=styleMode==='plan',xray=styleMode==='xray'
- $('#projectName').textContent=P.name;shelf.lastChild.disabled=!cameraMarks.has(P)
+ $('#projectName').textContent=P.name
  $('#cut').classList.toggle('on',V.cut);$('#vRoof').classList.toggle('on',V.roof)
  scene.background=plan?new T.Color(0x183751):null
  scene.overrideMaterial=plan?blueprintMat:null
@@ -1877,7 +1560,7 @@ function moveDemo(dt){
  travel(dt,person,person.yaw,true)
 }
 function advance(){
- const dt=Math.min(.05,frameDt)
+ const now=performance.now(),dt=Math.min(.05,(now-lastTick)/1000);lastTick=now
  if(!walking||C.walk<.999)return
  travel(dt,G,C.th,false);C.x=G.x;C.z=G.z
 }
@@ -1902,11 +1585,9 @@ function bindHouse(){
  $('#scroll').onclick=()=>seek(current+1)
  $('#explore').onclick=()=>exploring?resume():explore(true)
  $('#enterHome').onclick=()=>preset('walk')
- $('#exitHome').onclick=()=>{resume();scrollToPose(exteriorPose)}
+ $('#exitHome').onclick=()=>seek(5)
  $$('#modes button').forEach((b,i)=>b.onclick=()=>{
- explore(true);Object.assign(aim,zero)
-  mode=i===2?0:i;manualPose=i===2?0:exteriorPose
-  homeDirty=true
+ if(i===2)resume();else{explore(true);mode=i;manualPose=finishedPose}
  $$('#modes button').forEach(q=>q.classList.toggle('active',q===b))
  })
  $$('#modes button')[2].classList.add('active')
@@ -1952,7 +1633,7 @@ function applyCam(){
  if(k==='wall'){
  const w=P.walls[m.userData.i],near=(Math.abs(sx)>.1&&w.a[0]===nearX&&w.b[0]===nearX)||(Math.abs(cz)>.1&&w.a[1]===nearZ&&w.b[1]===nearZ)
  const dest=V.cut&&near&&C.ph>.24?mix(.27,1,Math.max(C.roof,C.walk,d)):1
- m.scale.y+=(dest-m.scale.y)*(reduced?1:1-Math.exp(-14*frameDt));if(Math.abs(dest-m.scale.y)>.002)settling=true
+ m.scale.y+=(dest-m.scale.y)*(reduced?1:.2);if(Math.abs(dest-m.scale.y)>.002)settling=true
  m.position.y=d*1.3
  }else if(k==='f')m.position.y=d*4.65
  else if(m===roof)m.position.y=m.userData.home+d*4.7+(1-C.roof)*1.3
@@ -1993,9 +1674,8 @@ Object.assign(C,{ph:.87,lens:5,split:0,walk:0,roof:0,walls:1,chairs:1,dim:1,floo
 /* Optional, nonverbal effects only */
 // Independent music playback stays available as the user changes views.
 const song=$('#soundtrack'), musicButton=$('#musicToggle'), level=$('#musicLevel')
-if(!song.hasAttribute('src')){musicButton.hidden=true;musicButton.style.display='none';level.closest('label').style.display='none'}
 song.volume=Number(level.value)
-level.oninput=()=>{window.gsap?.killTweensOf(song);song.volume=Number(level.value)}
+level.oninput=()=>{song.volume=Number(level.value)}
 function syncMusic(){
  const playing=!song.paused&&!song.ended
  const label=playing?'Pause music':'Play music'
@@ -2006,13 +1686,7 @@ function syncMusic(){
 }
 for(const event of ['play','pause','ended','error'])song.addEventListener(event,syncMusic)
 musicButton.onclick=async()=>{
- if(!song.paused){
-  if(reduced||!window.gsap)song.pause()
-  else gsap.to(song,{volume:0,duration:.25,overwrite:true,onComplete:()=>song.pause()})
-  return
- }
- if(window.gsap&&!reduced)gsap.fromTo(song,{volume:0},{volume:+level.value,duration:.38,overwrite:true})
- else song.volume=+level.value
+ if(!song.paused){song.pause();return}
  try{await song.play()}catch(err){
   syncMusic()
   if(err.name!=='AbortError')toast('Music could not play. Try opening the file in Chrome or Edge.')
@@ -2065,10 +1739,6 @@ function toggleAudio(){enabled=!enabled;if(enabled)initSound();ambience();syncSo
 $('#sound').onclick=()=>$('#mix').hidden=!$('#mix').hidden
 $('#enable').onclick=toggleAudio;$('#volume').oninput=ambience
 document.addEventListener('visibilitychange',()=>{if(document.hidden){keys.clear();audioCtx?.suspend()}else if(enabled)audioCtx?.resume()})
-const quiet=document.createElement('button')
-quiet.textContent='Mute all'
-quiet.onclick=()=>{if(enabled)toggleAudio();song.pause();window.speechSynthesis?.cancel();$('#mix').hidden=true}
-$('#mix').append(quiet)
 syncSound();bindHouse();
 
 
@@ -2110,8 +1780,7 @@ syncSound();bindHouse();
 document.addEventListener('visibilitychange',()=>{workDirty=homeDirty=true});if(window.gsap)gsap.ticker.add(tick);else requestAnimationFrame(function loop(){tick();requestAnimationFrame(loop)});
 (function boot(){let list=PM.all();let p=list.find(q=>q.id===PM.cur())||list[0];if(!p){p=PM.make('Sample house')}
  try{loadProject(p)}catch(e){p=PM.make('Sample house');loadProject(p)}
-history.scrollRestoration='manual';go('home')
- try{initScroll();playIntro()}catch{introStop?.();update(0);toast('Use Explore to inspect the house.')}if(!vr)toast('WebGL unavailable · Showing the plan view')})();
+history.scrollRestoration='manual';go('home');initScroll();playIntro();if(!vr)toast('WebGL unavailable · Showing the plan view')})();
 </script></body></html>
 
 

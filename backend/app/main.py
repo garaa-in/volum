@@ -1,4 +1,4 @@
-import asyncio, gzip, json, logging, os, secrets, sys, time
+import asyncio, json, logging, os, secrets, sys, time
 from pathlib import Path
 from collections import deque
 from urllib.parse import urlsplit
@@ -67,8 +67,6 @@ async def access(req:Request, call_next):
             q.append(now)
     res=await call_next(req)
     res.headers.update({'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY'})
-    if res.status_code==200 and req.method=='GET' and req.url.path.startswith(('/sheets/','/genesis/')):
-        res.headers['Cache-Control']='public, max-age=300' if req.url.path.endswith(('.png','.pdf','.wasm')) else 'no-cache'
     if not LOCAL:
         from .cloud import URL
         res.headers['Content-Security-Policy']=f"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' {URL}; media-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
@@ -102,7 +100,6 @@ if LOCAL and soundtrack.is_file():
         return FileResponse(soundtrack,media_type='audio/mpeg')
 
 SITE=bundle()
-COMPRESSED_SITE=gzip.compress(SITE.encode(),compresslevel=5)
 
 @app.get('/settings')
 def settings():
@@ -112,10 +109,7 @@ def settings():
 
 @app.get('/')
 async def home(req:Request):
-    compressed='gzip' in [v.strip() for v in req.headers.get('accept-encoding','').split(',')]
-    response=HTMLResponse(COMPRESSED_SITE if compressed else SITE,headers={'Vary':'Accept-Encoding'})
-    if compressed:
-        response.headers['Content-Encoding']='gzip'
+    response=HTMLResponse(SITE)
     if not LOCAL:
         now=time.monotonic()
         sid=req.cookies.get('volum')

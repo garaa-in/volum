@@ -4,49 +4,16 @@ const val=id=>document.getElementById(id)
 let token='',account='',revision=0,original,scan=null,selected=-1,tool='select',anchor=null,drag=null,preview=null,names=[],known=[]
 const cm=()=>val('unit').value==='ft'?.3048:1
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])
-// Retry reads only. Reposting a blueprint or a project could create a duplicate.
-async function request(path,options={},signal){
- const read=!options.method||options.method==='GET'
- const offline='Connection interrupted. Check your network and retry.'
- for(let attempt=0;attempt<2;attempt++){
-  const controller=new AbortController()
-  const abort=()=>controller.abort()
-  if(signal?.aborted)throw Error('Scan cancelled.')
-  signal?.addEventListener('abort',abort,{once:true})
-  const timer=setTimeout(abort,read?18000:60000)
-  try{
-   const result=await fetch(path,{...options,signal:controller.signal})
-   if(![502,503,504].includes(result.status))return result
-   await result.body?.cancel()
-   if(!read||attempt)throw Error('The service is temporarily unavailable. Wait a moment and retry.')
-  }catch(e){
-   if(signal?.aborted)throw Error('Scan cancelled.')
-   if(controller.signal.aborted)throw Error('The service took too long to respond. Please retry.')
-   if(!(e instanceof TypeError))throw e
-   if(!read||attempt)throw Error(offline)
-  }finally{
-   clearTimeout(timer);signal?.removeEventListener('abort',abort)
-  }
-  await new Promise(r=>setTimeout(r,850))
- }
-}
-const api=async(url,data,method='POST',renew=true,signal,busyAttempt=0)=>{
+const api=async(url,data,method='POST',renew=true)=>{
  const file=data instanceof File
- const res=await request('/api/'+url,{method,headers:{...(token?{Authorization:'Bearer '+token}:{}),...(data?{'Content-Type':file?data.type:'application/json'}:{})},body:data?(file?data:JSON.stringify(data)):undefined},signal)
+ const res=await fetch('/api/'+url,{method,headers:{...(token?{Authorization:'Bearer '+token}:{}),...(data?{'Content-Type':file?data.type:'application/json'}:{})},body:data?(file?data:JSON.stringify(data)):undefined})
  // A sleeping or restarted instance may lose guest sessions. Never replay a signed-in save.
  if(res.status===401&&renew&&!token&&method==='POST'&&(['projects/validate','projects/generate'].includes(url)||url.startsWith('blueprints/analyze?'))){
-  const home=await request('/',{cache:'no-store'},signal)
-  if(home.ok){await home.body?.cancel();return api(url,data,method,false,signal)}
+  const home=await fetch('/',{cache:'no-store'})
+  if(home.ok){await home.body?.cancel();return api(url,data,method,false)}
  }
  if(res.status>=500)throw Error('Server interrupted. Try a smaller crop or a single page again.')
  const body=await res.json()
- // Only this explicit rejection guarantees the server did not create a job.
- if(res.status===429&&body.detail==='Another plan is processing. Retry shortly.'&&file&&signal&&busyAttempt<3){
-  if(signal.aborted)throw Error('Scan cancelled.')
-  status('Another drawing is processing. Retrying automatically…')
-  await new Promise(r=>setTimeout(r,1500*(busyAttempt+1)))
-  return api(url,data,method,renew,signal,busyAttempt+1)
- }
  if(!res.ok)throw Error(typeof body.detail==='string'?body.detail:'Could not complete this request.')
  return body
 }
@@ -170,7 +137,7 @@ async function listCloud(){
  }
 }
 async function connect(){
- config=await request('/settings').then(r=>r.json())
+ config=await fetch('/settings').then(r=>r.json())
  if(config.mode!=='cloud')return
  val('cards').insertAdjacentHTML('beforebegin',`
  <div style="margin-bottom:24px">
@@ -250,7 +217,7 @@ function reset(){
 source=(img,sample=false)=>{
  if(window.Building?.current)return status('Finish or cancel your building before switching drawing modes.')
  retry.hidden=restore.hidden=true
- stopScan();revision++;scan=preview=original=null;val('review').hidden=val('morePlan').hidden=true
+ revision++;scan=preview=original=null;val('review').hidden=val('morePlan').hidden=true
  val('trace').hidden=val('undoTr').hidden=false;val('gen').disabled=false
  if(!+val('ss').value)val('ss').value=50
  busy='';reviewId++;status('');oldSource(img,sample);progress()
@@ -261,21 +228,21 @@ function invalidate(){
  progress();drawBP()
 }
 function mode(t){
- tool=t;anchor=null;bp.dataset.mode=t
+ tool=t;anchor=null
  for(const b of $$('#reviewTools [data-tool]'))b.classList.toggle('on',b.dataset.tool===tool)
  drawBP()
 }
 function guide(){
  val('bpHelp').textContent=({select:'Select a wall. Drag its endpoints to adjust connected lines. Drag empty space to pan.',wall:'Click two endpoints. Nearby corners snap together.',scale:'Enter the distance, then click both ends of the known length.',d:'Select the wall at the centre of the doorway. Adjust width below.',w:'Select the wall at the centre of the window. Adjust width below.'})[tool]+'   Olive walls · amber doors · blue windows.'
 }
-async function analyzeFile(file,query,current=()=>true,signal){
+async function analyzeFile(file,query,current=()=>true){
  const start=performance.now()
- const {job_id}=await api('blueprints/analyze?'+query,file,'POST',true,signal)
+ const {job_id}=await api('blueprints/analyze?'+query,file)
  const sent=performance.now()
  for(let n=0;n<160;n++){
   await new Promise(resolve=>setTimeout(resolve,n<3?350:config?.mode==='cloud'?1150:500))
   if(!current())return
-  const job=await api('jobs/'+job_id,null,'GET',true,signal)
+  const job=await api('jobs/'+job_id,null,'GET')
   if(!current())return
   if(job.stage==='failed')throw Error(job.detail)
   if(job.stage==='review'){
@@ -290,17 +257,7 @@ const retry=document.createElement('button')
 retry.textContent='Retry with detailed scan'
 retry.hidden=true
 val('analysisStatus').after(retry)
-let previous,failed,activeScan
-const cancelScan=document.createElement('button')
-cancelScan.textContent='Stop waiting'
-cancelScan.hidden=true
-retry.before(cancelScan)
-function stopScan(){
- activeScan?.abort();activeScan=null
- cancelScan.hidden=true
- val('analysisStatus').removeAttribute('aria-busy')
-}
-cancelScan.onclick=()=>{activeScan?.abort();status('Stopping…')}
+let previous,failed
 function restoreReview(){
  if(!previous)return
  revision++
@@ -328,7 +285,6 @@ window.planService={
  pages:file=>analyzeFile(file,'engine=pages'),
  validate:body=>api('projects/validate',body),
  cancel:()=>{
-  stopScan()
   revision++;reviewId++;busy='';scan=preview=original=previous=failed=null
   Object.assign(S,{img:null,tr:[],src:'pending',pend:null})
   val('review').hidden=val('morePlan').hidden=retry.hidden=restore.hidden=true
@@ -341,16 +297,11 @@ window.planService={
 takeFile=async (file,level=null)=>{
  if(!level&&window.Building?.current)return status('Finish or cancel the current building first.')
  if(!file)return
- stopScan()
  if(!level&&/\.(json|glb)$/i.test(file.name)){revision++;return window.Envelope.openFile(file)}
  if(scan&&original&&!level)previous={scan,original,names,scale:val('ss').value,title:val('planName').value,distance:val('distance').value,unit:val('unit').value,state:{img:S.img,tr:S.tr,src:S.src}}
  if(level)previous=null
  restore.hidden=retry.hidden=true;failed=null
  const id=++revision
- activeScan=new AbortController()
- const signal=activeScan.signal
- cancelScan.hidden=false
- val('analysisStatus').setAttribute('aria-busy','true')
  scan=preview=original=null
  val('review').hidden=val('morePlan').hidden=true
  Object.assign(S,{img:null,tr:[],pend:null,trace:false,src:'pending'})
@@ -365,8 +316,7 @@ takeFile=async (file,level=null)=>{
   if(!/^(image\/(png|jpeg|webp)|application\/pdf)$/.test(file.type))throw Error('Select PNG, JPEG, WebP or PDF.')
   const page=level?.page??(file.type==='application/pdf'?Number(val('sheetPage').value):1)
   const scanMode=val('scanMode').value
-  const result=await analyzeFile(file,'page='+page+'&quick='+(scanMode==='1')+'&engine='+(!level&&scanMode==='3'?'envelope':scanMode==='2'?'lines':'architecture'),()=>id===revision,signal)
-  if(signal.aborted)throw Error('Stopped waiting. Processing may finish on the server.')
+  const result=await analyzeFile(file,'page='+page+'&quick='+(scanMode==='1')+'&engine='+(!level&&scanMode==='3'?'envelope':scanMode==='2'?'lines':'architecture'),()=>id===revision)
   if(!result)return
   if(result.engine==='envelope'){
    if(level)throw Error('This is an exterior reference sheet. Use a single floor plan for this level.')
@@ -386,11 +336,9 @@ takeFile=async (file,level=null)=>{
   generate.after(sampleTitle,val('samples'))
   val('morePlan').querySelector('details').open=false
   suggestWidth();mode('select');progress()
-  if(!reduced)bp.animate([{opacity:.48},{opacity:1}],{duration:320,easing:'ease-out'})
   if(val('v-studio').classList.contains('on'))jump('review')
   return true
- }catch(e){if(id===revision){failed=file;retry.hidden=false;restore.hidden=!previous;status(e.message+' File retained for retry.');val('gen').disabled=true}}
- finally{if(id===revision)stopScan()}
+ }catch(e){if(id===revision){failed=file;retry.hidden=false;restore.hidden=!previous;status(e.message+' Retry or choose another file.');val('gen').disabled=true}}
 }
 document.addEventListener('paste',e=>{
  if(!val('v-studio').classList.contains('on'))return

@@ -253,14 +253,8 @@ function render(){
  if(!w||!h)return
  const aspect=w/h,half=radius/2
  if(Math.abs(canvas.width-w*gl.getPixelRatio())>1||Math.abs(canvas.height-h*gl.getPixelRatio())>1)gl.setSize(w,h,false)
- if(ortho){
-  if(!cam?.isOrthographicCamera)cam=new T.OrthographicCamera()
-  Object.assign(cam,{left:-half*aspect,right:half*aspect,top:half,bottom:-half})
- }else{
-  if(!cam?.isPerspectiveCamera)cam=new T.PerspectiveCamera(42)
-  cam.aspect=aspect
- }
- cam.near=span*.0001;cam.far=span*150;cam.updateProjectionMatrix()
+ cam=ortho?new T.OrthographicCamera(-half*aspect,half*aspect,half,-half,span*.0001,span*150):
+  new T.PerspectiveCamera(42,aspect,span*.0001,span*150)
  cam.position.set(Math.sin(theta)*Math.cos(phi),Math.sin(phi),Math.cos(theta)*Math.cos(phi)).multiplyScalar(ortho?span*40:radius*1.3).add(target)
  cam.lookAt(target);cam.updateMatrixWorld()
  gl.clippingPlanes=clip?[plane]:[]
@@ -385,8 +379,8 @@ canvas.onpointerdown=e=>{
  canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY])
  drag={x:e.clientX,y:e.clientY,pan:e.shiftKey||e.button!==0,moved:pointers.size>1}
 }
-const zoom=k=>{radius=Math.min(span*20,Math.max(span*.012,radius*k));nextPaint(render)}
-canvas.onwheel=e=>{e.preventDefault();zoom(Math.exp(Math.min(.55,Math.max(-.55,e.deltaY*(e.deltaMode===1?.025:.0011)))))}
+const zoom=k=>{radius=Math.min(span*20,Math.max(span*.012,radius*k));render()}
+canvas.onwheel=e=>{e.preventDefault();zoom(Math.exp(Math.sign(e.deltaY)*.11))}
 canvas.onpointermove=e=>{
  if(!drag||!pointers.has(e.pointerId))return
  const dx=e.clientX-drag.x,dy=e.clientY-drag.y
@@ -397,7 +391,7 @@ canvas.onpointermove=e=>{
  drag.moved=true;drag.x=e.clientX;drag.y=e.clientY
  if(drag.pan)target.add(new T.Vector3(-dx,dy,0).applyQuaternion(cam.quaternion).multiplyScalar(radius/canvas.clientHeight))
  else{theta-=dx*.01;phi=Math.min(1.57,Math.max(-1.57,phi+dy*.01))}
- nextPaint(render)
+ render()
 }
 canvas.onpointerup=e=>{
  pointers.delete(e.pointerId);const click=drag&&!drag.moved;drag=null
