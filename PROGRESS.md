@@ -59,3 +59,4 @@ Rollback 60a1f94 live and verified.
 ## Pearl interface
 The hosted app now opens on the interactive Courtyard House example. The VØLUM logo opens Overview. Genesis, review, workspace, room climate and projects share the new shell. The preview uses the existing demonstration renderer. Imported drawings use their original separate engines. Project view and room climate share the active project renderer. Offline HTML, storage and private audio were left in place. Local rollback branch codex/pre-pearl-87a122d. Deployment pending.
 Render 45707e0 live. Corrected fallback initialization for devices without WebGL and retained the metrics and project JSON actions.
+Pearl release 0fc2167 live and verified at https://volum-residential.onrender.com/ on the existing free service. No schema, audio distribution or plan changes.

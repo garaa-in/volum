@@ -40,3 +40,4 @@ Verify production after rollback. Check the cloud HTML against the pre-motion bu
 Rollback complete. Preserve current design. Run python -m pytest -q tests/test_cloud.py tests/test_geometry.py before future changes.
 Pearl release pending. Deploy the verified main revision to volum-residential manually. Compare its revision to origin/main, then run tests/pearl_browser.py with VOLUM_TEST_URL set to the HTTPS service URL and verify /health. Keep test-plans/ local.
 Deploy the WebGL fallback fix and run tests/pearl_browser.py against production, then verify a generated synthetic blueprint.
+Pearl deployment verified. For future UI changes run python -X utf8 tests/pearl_browser.py with VOLUM_TEST_URL set to the local development service. Next optional check is physical phone testing of touch controls.
