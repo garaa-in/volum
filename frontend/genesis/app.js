@@ -184,7 +184,7 @@ async function loadFiles(files){
  check(files.length>0&&files.length<=4,'Select one to four views.')
  if(files.length===1&&/\.(json|glb)$/i.test(files[0].name))return window.Envelope.openFile(files[0])
  if(q('Engine').value==='architecture')return architecture(files[0])
- loading=true;q('Previous').hidden=true;controls()
+ document.getElementById('gx').classList.add('importing');loading=true;q('Previous').hidden=true;controls()
  try{
   const out=[]
   for(const f of files){

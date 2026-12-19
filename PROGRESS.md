@@ -56,3 +56,5 @@ Motion 3. Desktop wheel damping outside the pinned timeline, view history, contr
 Motion release 7e9990f live and tested on volum-residential. No database, billing or hosting plan change.
 Rolled back the motion overhaul at user request. Restored the 6d24f17 offline HTML and pre-motion frontend. Private track stays local.
 Rollback 60a1f94 live and verified.
+## Pearl interface
+The hosted app now opens on the interactive Courtyard House example. The VØLUM logo opens Overview. Genesis, review, workspace, room climate and projects share the new shell. The preview uses the existing demonstration renderer. Imported drawings use their original separate engines. Project view and room climate share the active project renderer. Offline HTML, storage and private audio were left in place. Local rollback branch codex/pre-pearl-87a122d. Deployment pending.

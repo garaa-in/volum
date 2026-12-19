@@ -1,0 +1,434 @@
+/* VØLUM · Pearl. Shared hosted palette, typography and interaction states. */
+:root,body #v-work.on{
+ --iv:#f4f5f8;--gr:#15181c;--ink:#15181c;--muted:#545e6a;--cg:#2a8469;--soft:#dbf5ea;--mint:#c9f3e2;
+ --line:#58637923;--ln:var(--line);--wh:#ffffffcd;--ol:#5bb894;
+ --mist:radial-gradient(ellipse at 48% 36%,#fafbfc 0%,transparent 64%),radial-gradient(ellipse at 96% 85%,#cfd6e0 0%,transparent 61%),linear-gradient(125deg,#e8eaf0,#eff1f6 44%,#dcdfe9);
+ --glass:linear-gradient(135deg,#ffffffdb,#ffffff82);--lift:0 20px 48px -18px #49557335,0 3px 10px #34436408,inset 0 1px #ffffff8c;
+ --font:'Segoe UI Variable Text','Segoe UI',Arial,sans-serif;--round:25px;
+ font-family:var(--font);color:var(--ink)
+}
+html:root{--bar:72px;--edge:4vw}
+body:not(.work),body.work,body #v-genesis,body #v-work .mid,body #stage,body #v-work.on{background:var(--mist);background-attachment:fixed;color:var(--ink)}
+body #stage,body #v-work .mid{background-attachment:scroll}
+body #stage:before,body.work header:after{display:none}
+body:not(.work) header,body.work header{height:var(--bar);color:var(--ink);padding:0 2.8vw;background:#eff1f66b;backdrop-filter:blur(24px);border:0;box-shadow:0 1px #fff4}
+header .logo{font-family:Arial,sans-serif;font-size:clamp(22px,1.85vw,32px);letter-spacing:-.065em;font-weight:700;gap:9px}
+header .logo svg{width:1.12em;height:1.12em}
+body header .headerActions{gap:9px}
+header .roundAction{display:grid;place-items:center;background:#ffffffa8;border:1px solid #fffe;height:38px;width:38px;border-radius:50%}
+header .roundAction[hidden]{display:none}
+body #create,body #stage #copy .pri,body #stage #enterHome:not([hidden]),.charcoal,body #gx .charcoal,body #gx #gBuild,body #v-studio #gen{
+ display:inline-flex;gap:14px;align-items:center;justify-content:center;padding:0 20px;height:42px;font-size:14px;
+ border:0;border-radius:50px;background:linear-gradient(140deg,#303337,#16171a);color:white;font-weight:550;box-shadow:inset 0 1px #fff3,0 5px 10px #15171d1a
+}
+body.work header #create{display:none}
+body #create i,#stage #copy button i,body #stage #enterHome i{width:17px;height:17px;background:none;border:0;color:white}
+body #create i:after,#stage #copy button i:after{font-size:16px}
+body header #nav button,body.work #nav button{color:#343943;font:500 clamp(12px,1vw,17px) var(--font);background:transparent;padding:11px 3px}
+body header #nav button.on{color:#080d0f;font-weight:650}
+body header #nav button:after{height:3px;background:#60d1a3;border-radius:6px;bottom:0}
+body :is(button,summary,a,input,select){-webkit-tap-highlight-color:transparent}
+body button,body #gx button{transition:transform .22s cubic-bezier(.2,.7,.3,1),background-color .22s,box-shadow .24s,color .2s,filter .2s}
+body button:enabled:hover{filter:brightness(1.035);box-shadow:0 4px 14px #3d516519}
+body button:enabled:active{transform:scale(.966)}
+body :is(button,summary,input,select,textarea,a):focus-visible,body #v-work :focus-visible{outline:3px solid #218566;outline-offset:3px}
+body :is(input,select,textarea){accent-color:var(--cg);font-family:inherit}
+body :is(.pearlDock,.pearlGuide,#mix,#inspect,#gObjects,#rail,#gSheet,#gTools,.gbar,#gStatus),
+body #gx aside,body #v-work :is(#tb,#bb,#sideR,#tools,#sideL,#walkPad),body #v-studio .panel,body .card,body .climateStage #climatePanel,body #v-work #climatePanel{
+ background:var(--glass)!important;border:1px solid #ffffffdf;border-radius:var(--round);box-shadow:var(--lift)!important;backdrop-filter:blur(19px);color:var(--ink)
+}
+body :is(.pearlGuide,#gSheet){margin:auto;border:1px solid white;background:#f7f9fcf5!important;padding:26px}
+.pearlGuide{width:min(440px,92vw);line-height:1.6}
+.pearlGuide form{float:right}.pearlGuide form button{font:24px Arial;border:0;background:none}
+.pearlGuide h2{font-size:27px;margin:.4em 0}.pearlGuide p{margin:12px 0}
+.pearlGuide::backdrop,#gSheet::backdrop{background:#19222f40;backdrop-filter:blur(6px)}
+body :is(.pearlTitle small,#eyebrow,#number,.pearlGuide small,#gx .gsub,#v-studio h4){font:600 11px/1.4 var(--font);text-transform:uppercase;letter-spacing:.16em;color:#58616f}
+.pearlTitle h2,body .view .wrap>h2,body #v-studio h2{font:600 clamp(30px,2.65vw,50px)/1.14 var(--font);letter-spacing:-.052em;margin:4px 0}
+body #vora #voOrb{border:1px solid #fff;background:#ffffff9e;color:#14191a;box-shadow:var(--lift);backdrop-filter:blur(20px)}
+body #vora #voOrb i{background:radial-gradient(circle at 29% 24%,#fff 2%,#b9fce4 22%,#68bd9d 54%,#28816f 74%,#d4fff2);box-shadow:0 0 0 4px #ffffffcc,0 0 22px #72eabbad}
+body #vora #voOrb i:before,body #vora #voOrb i:after{max-width:90%}
+body #vora #voPanel{background:#f9fbfdfc;color:var(--ink);border:1px solid white;box-shadow:var(--lift);border-radius:24px}
+body #vora #voPanel :is(button,input,select,textarea){border-radius:12px}
+body:has(:is(#v-home,#v-genesis,#v-work,#v-intel).on) #vora{bottom:22px;left:2.2vw;right:auto}
+/* Overview */
+body #stage h1{font:550 min(6.35vw,10.5svh)/.98 var(--font);letter-spacing:-.082em;margin:3svh 0}
+body #stage h1 em{font:italic 1.08em/.96 Georgia,serif;letter-spacing:-.08em;color:#266654}
+body #stage #copy p{color:var(--muted);line-height:1.52;max-width:29em;font-family:var(--font)}
+body #stage #copy .pri,body #stage #enterHome:not([hidden]){height:52px;padding:0 23px;gap:22px;font-size:16px}
+body #stage #heroLinks button{color:#3a4a51;border-color:#829d96}
+body #eyebrow:before,body #number:before{background:#67d6ae;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 5px #8ae2be35}
+body #gObjects{padding:5px;gap:1px;right:4vw;border-radius:40px}
+body #gObjects button{color:#313842;border-radius:30px;padding:9px clamp(10px,1.1vw,22px);font-size:13px}
+body #gObjects button.active,body #gObjects button:hover{box-shadow:none;background:var(--mint);color:#0d3025}
+body #stage #rail{border-radius:50px;height:auto;bottom:22px;padding:7px 12px;gap:18px;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100% - 300px)}
+body #stage #rail button{border-radius:32px;white-space:nowrap;font:500 13px var(--font);letter-spacing:0;text-transform:none}
+body #stage #rail #scroll b{background:#fff9;width:33px;height:33px;border-color:var(--ln)}
+body #stage #rail #modes button{width:38px;height:38px}
+body #stage #rail #modes button.active,body #stage #rail #resolution[aria-pressed=true]{background:var(--mint);color:var(--ink)}
+body #caption{font:500 11px var(--font);letter-spacing:.06em;color:var(--muted);padding-left:18px;border-left:1px solid var(--line)}
+#model .facadeLines,.facade>*,#gx .facade svg,.facadeLines svg{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;margin:0;z-index:1}
+#model .facadeLines[hidden],.facade [hidden]{display:none}
+body #stage #inspect{border-radius:20px}
+body #stage #mix{bottom:115%;background-color:#fff!important}
+body #handoff{background:#eef8f4;color:#12241c}
+/* Genesis */
+body #gx{grid-template-columns:clamp(194px,15vw,262px) minmax(0,1fr) clamp(248px,20vw,334px);gap:12px;padding:18px 2vw 26px;position:relative;font-size:13px}
+body #gx:not(.showcase){grid-template-columns:clamp(226px,19vw,306px) minmax(0,1fr) clamp(270px,23vw,356px)}
+body #gx aside{padding:16px;align-self:start;max-height:100%;scrollbar-width:thin;scrollbar-color:#6b869133 transparent;overscroll-behavior:contain}
+body #gx #gSource{max-height:calc(100% - 70px)}
+body #gx #gMain{background:none;min-width:0}
+body #gx h2{font-size:26px;letter-spacing:-.045em}
+#gx .pearlTitle{position:absolute;left:3.5vw;top:2.4vh;z-index:3;pointer-events:none}
+body #gx .pearlTitle h2{font-size:clamp(29px,2.55vw,50px);font-weight:600}
+body #gx :is(button,select,input){border:1px solid var(--line);background:#ffffffb8;border-radius:12px;line-height:1.38;padding:9px;color:var(--ink)}
+body #gx button:hover{background:var(--soft)}
+body #gx #gPick{display:flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(135deg,#e1f8ee,#bfead9);color:#11281f;padding:14px 7px;margin:14px 0 10px;border-radius:16px;font-weight:600;border:0}
+body #gx #gPick:hover{background:#a8efd2}
+body #gx #gBuild,body #gx .charcoal{border-radius:15px;width:100%;margin:12px 0 0;height:49px}
+body #gx summary{padding:13px 2px;font-weight:550}
+body #gx #gStatus{border-radius:18px;margin-top:10px;align-self:center;text-align:center}
+body #gx .gbar,body #gx #gTools{padding:5px;align-self:center}
+body #gx .gbar button,body #gx #gTools button{border:0;border-radius:25px;background:none;padding:8px}
+body #gx #gTools button.active,body #gx .gbar button:hover,body #gx #gTools button:hover{background:var(--mint)}
+body #gx #gLibrary button{padding:8px 9px;margin:3px 0;border:0}
+body #gx #gLibrary{max-height:28vh;overflow:auto;scrollbar-width:thin}
+body #gx #gOptions .spec h3{font-size:18px;letter-spacing:-.03em;font-weight:600;display:flex;align-items:center;gap:10px;padding:8px 0}
+body #gx #gOptions .spec p{display:flex;align-items:center;justify-content:space-between;color:#272c34;margin:13px 0;font-size:14px}
+body #gx .spec p b{font-weight:600;background:#ffffff78;min-width:42%;border-radius:12px;padding:10px 12px;border:1px solid #2f364014}
+body #gx .spec p:last-of-type{padding-bottom:20px;border-bottom:1px solid var(--ln)}
+body #gx.showcase #gOptions{align-self:center;padding:clamp(16px,1.48vw,28px);margin-bottom:5vh}
+body #gx.showcase #gSource{align-self:center;margin-top:2vh;max-height:calc(100% - 166px);padding:12px}
+body #gx.showcase #gPick{margin:0 0 10px}
+#gx.showcase :is(#gSource h2,.gsub,#gInfo,#gHouse,.gbar,#gStatus),#gx:not(.showcase) :is(.pearlTitle,.facade,.elevations,.spec,.pearlDock),#gx.showcase #gEmpty>:not(.facade){display:none!important}
+#gx.showcase #gSource{display:flex;flex-direction:column}
+#gx.showcase #gSource>*{flex:none}
+#gx.showcase #gSource .fileSettings{order:2}
+#gx.showcase #gSource details{order:1}
+#gx.showcase #gSource details[open]{order:0}
+#gx.showcase #gEmpty{display:block}
+#gx.showcase #gViewport{margin:0 -10px}
+#gx.showcase .facade{position:absolute;inset:0;cursor:grab;touch-action:none}
+.facade:active{cursor:grabbing}
+#gx .facade .dimLines{font:500 12px var(--font);fill:#373e46}
+body #gx .elevations{display:grid;gap:9px;padding-bottom:12px}
+body #gx .elevations button{font:500 12px var(--font);position:relative;text-align:left;padding:8px 12px;border-radius:16px;border:1px solid white;background:linear-gradient(155deg,#fffe,#ffffff44);box-shadow:0 5px 20px -8px #46546622}
+body #gx .elevations button:after{position:absolute;right:8px;top:8px;content:'↗';border-radius:50%;background:#edf0f4;width:20px;height:20px;display:grid;place-items:center}
+body #gx .elevations button[aria-pressed=true]:after{background:var(--mint);content:'✓'}
+.elevations svg{display:block;width:100%;height:clamp(40px,7.8vh,105px);padding:0 8%}
+.finishes{display:flex;justify-content:space-between;gap:5px;padding:14px 0 20px;margin-bottom:9px;border-bottom:1px solid var(--line)}
+body #gx .finishes button,#v-work #sideR .finishes button{background:none;font-size:12px;padding:0;border:0;flex:1;display:grid;justify-items:center;gap:12px}
+.finish i{display:block;width:clamp(42px,4vw,76px);aspect-ratio:1;border-radius:50%;box-shadow:inset -7px -8px 11px #141b2247,inset 5px 6px 11px #fff9,0 10px 12px -6px #151b2566;background:radial-gradient(circle at 30% 22%,#ffffff70,transparent 45%),var(--swatch,#d8d4ce);transition:transform .28s}
+#gx .finish:nth-child(2) i{background:repeating-linear-gradient(83deg,#ad7848,#e4b883 2px,#a56f40 3px,#e4ba91 5px)}
+#gx .finish:nth-child(3) i{background:radial-gradient(circle at 27% 28%,white 4%,#fff3 14%,#fff0 45%,#fff8),linear-gradient(145deg,#a6aebd,#f4f6fc 65%,#9aa5b8);box-shadow:inset 1px 2px 5px #51596899,inset -3px -2px 4px white,0 9px 9px -5px #151b254d}
+.finish:hover i{transform:translateY(-4px)}
+.finish[aria-pressed=true] i{outline:3px solid #57b894;outline-offset:3px}
+.pearlDock{display:flex;justify-content:center;align-items:center;gap:4px;max-width:100%;width:max-content;align-self:center;padding:6px}
+body .pearlDock button,body #gx .pearlDock button{display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 14px;border-radius:30px;background:none;color:#191f24;font:500 13px var(--font);border:0}
+body .pearlDock button:hover,body #gx .pearlDock button[aria-pressed=true],body #gx .pearlDock button:hover{background:var(--mint);box-shadow:0 3px 7px #2864591a}
+
+/* Model editor and analysis */
+body #v-work.on{--inspector:clamp(248px,19.4vw,318px);height:100dvh;min-height:0}
+body #v-work #tb{left:2vw;right:2vw;padding:6px 10px;gap:5px;border-radius:32px;scrollbar-width:none}
+body #v-work #projectName{font-size:16px;letter-spacing:-.03em;font-weight:600}
+body #v-work :is(#tb,#bb,#tools) button{border-radius:30px;min-width:39px;padding:0 9px;white-space:nowrap;color:var(--ink)}
+body #v-work #tools{left:2vw;top:48%;transform:translateY(-50%);max-height:calc(100% - 168px);gap:6px;border-radius:36px;padding:7px;scrollbar-width:none}
+body #v-work #tools button{width:55px;height:58px;flex:none;border-radius:21px;align-content:center}
+body #v-work #tools .ico{width:21px;height:21px}
+body #v-work :is(#walk,#liveButton){background:var(--ink);color:#fff!important}
+body #v-work #bb{border-radius:34px;padding:7px;scrollbar-width:none;bottom:22px}
+body #v-work #bb button{width:43px;height:40px}
+body #v-work :is(#tb,#bb,#tools,#sideR) button:is(.on,:hover,[aria-pressed=true]):not(#walk):not(#liveButton){color:#12271e;background:var(--mint)}
+body #v-work #sideR{display:flex;flex-direction:column;gap:0;padding:6px 0;scrollbar-color:#40556629 transparent;top:80px;max-height:calc(100% - 102px);right:2vw}
+body #v-work #sideR.picked #properties{order:-1}
+body #v-work #sideR details{padding:11px 18px}
+body #v-work #sideR summary{font:600 15px var(--font);letter-spacing:-.02em}
+body #v-work #sideR h4{font:600 14px var(--font);color:#242936}
+body #v-work #sideR #layers button{background:none;color:var(--ink);font-size:13px;margin:3px 0;padding:8px 0}
+#sideR #layers button .ico:last-child{display:none}
+#sideR #layers button:after{content:'';margin-left:auto;width:31px;height:18px;border-radius:10px;background:radial-gradient(circle 7px at 9px 50%,white 94%,transparent 100%),#959ea7;transition:background-color .25s}
+#sideR #layers button[aria-pressed=true]:after{background:radial-gradient(circle 7px at 22px 50%,white 94%,transparent 100%),#5cc79f}
+body #v-work :is(input,select),body #v-work #sideR .row input[type=range],body #v-work #sideR button:not(#layers button),body :is(#climatePanel,.studio,.wrap) :is(button,select,input,textarea):not([type=range]):not([type=checkbox]):not(.pri){
+ background:#ffffffa8;border:1px solid var(--line);border-radius:11px;accent-color:#349978;padding:8px 10px;color:#191f26;font-family:var(--font)
+}
+body #v-work #sideR .row input[type=range]{padding:0}
+body #v-work #sideR .finishes button{border:0;background:none;justify-content:center;padding:0}
+body #v-work #quick button{justify-content:center}
+body #v-work #props h4:first-child{font-size:19px;letter-spacing:-.03em}
+body #v-work #props input[type=color]{padding:2px;height:32px}
+body #v-work .side h4+ p{line-height:1.5;color:var(--muted)}
+body #v-work #vp,body .climateStage #vp{background:radial-gradient(ellipse at 52% 63%,#64748739,transparent 54%);cursor:grab}
+body #v-work #vp:active,body .climateStage #vp:active{cursor:grabbing}
+body .climateStage{height:calc(100dvh - var(--bar));min-height:510px;position:relative;--right:clamp(280px,22vw,330px)}
+body .climateStage .pearlTitle{position:absolute;top:4%;left:3.6%;pointer-events:none;z-index:2}
+body .climateStage #vp{position:absolute;inset:0 calc(var(--right) + 2vw) 0 2vw}
+.climateStage #dims{opacity:.64}
+body .climateStage #climatePanel{top:4%!important;right:2.4vw!important;width:var(--right);max-height:92%!important;padding:21px!important;scrollbar-width:thin;scrollbar-color:#52617430 transparent}
+body #v-work #climatePanel{top:80px!important;max-height:calc(100% - 110px)!important;border-radius:24px;scrollbar-width:thin}
+body #climatePanel strong{font:600 19px var(--font);letter-spacing:-.03em}
+body #climatePanel :is(p,label,summary){font-family:var(--font)}
+body #climatePanel button[data-close]{border-radius:50%!important;padding:1px 9px!important;font-size:19px!important}
+body #climatePanel button[data-replay]{background:var(--mint)!important;border:0!important;font-weight:600;width:100%;max-width:100%;margin:6px 0}
+body #climatePanel [type=checkbox]{width:17px;height:17px}
+#v-work .thermometer,.climateStage .thermometer[hidden]{display:none}
+.climateStage .thermometer{margin:14px 0}
+.dial{position:relative;display:grid;align-content:center;justify-items:center;height:141px;padding-top:15px}
+.dial:before{content:'';position:absolute;top:0;height:158px;width:158px;border-radius:50%;background:conic-gradient(from 225deg,var(--tone) var(--angle),#dce3e9 var(--angle) 270deg,transparent 270deg);mask:radial-gradient(closest-side,transparent 87%,black 89%)}
+body #climatePanel .dial strong{font:600 36px/1.35 var(--font);letter-spacing:-.06em}
+.dial small{color:var(--muted)}
+.thermometer svg{width:100%;fill:#65707b;font-size:11px;overflow:visible}
+.thermometer .plot{fill:none;stroke:var(--tone);stroke-width:2.5}
+.thermometer circle{fill:#172423;stroke:white;stroke-width:2}
+.anchors{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+body .anchors .pin{position:absolute;top:0;left:0;padding:10px 14px;pointer-events:auto;display:flex;align-items:center;gap:6px;background:#fffffff5;color:var(--ink);border:2px solid white;border-radius:30px;box-shadow:0 10px 30px #13243533;font:500 13px var(--font);white-space:nowrap}
+.anchors .pin span{overflow:hidden;text-overflow:ellipsis;max-width:85px}
+body .anchors .pin[hidden]{display:none}
+body .anchors .pin.selected{border-color:var(--tone)}
+.pin:after{position:absolute;left:50%;top:100%;content:'';height:19px;width:1px;background:white}
+.pin:before{position:absolute;left:calc(50% - 5px);top:calc(100% + 17px);content:'';height:7px;width:7px;background:var(--tone);border:2px solid white;border-radius:50%}
+.pin .ico{stroke:var(--tone);stroke-width:2}
+.climateStage .pearlDock{position:absolute;bottom:22px;left:calc(50% - var(--right)/2);transform:translateX(-50%);z-index:4;border-radius:50px}
+/* Project surfaces and drawing review */
+body #v-studio .studio{padding:30px 2.8vw 120px;gap:2.2vw;grid-template-columns:minmax(0,1fr) clamp(304px,25vw,390px)}
+body #v-studio .panel{padding:18px 20px}
+body #v-studio .stack{gap:13px}
+body #v-studio h2{margin-bottom:18px}
+body #v-studio #bp{border-radius:22px;border:1px solid white;box-shadow:var(--lift);background:#fbfcfd}
+body #v-studio #drop{background:#e0f8ef;border:1px dashed #64ad97;padding:26px 12px;font-size:15px;border-radius:19px}
+body #v-studio #drop:hover,body #v-studio #drop.over,body #v-studio #samples button.on,body #v-studio #review button.on{background:var(--mint);color:#112a20}
+body #v-studio #srcTag,body .wrap .tag{background:var(--mint);border:0;border-radius:24px;padding:6px 12px}
+body #v-studio #samples img{border-radius:12px}
+body #v-studio #gen{height:52px}
+body #v-studio #env,body #v-studio #eSide{background:#f2f5f8;border-color:#fff;border-radius:18px}
+body #v-studio #env :is(button,input,select,textarea){border-radius:12px}
+body #v-studio .panel :is(input,select,textarea){min-width:0;max-width:100%}
+body #v-studio #review{border-radius:16px}
+body .wrap .kpi{background:none;gap:12px;border:0}
+body .wrap .kpi div,body .wrap table{background:#ffffffaa;border-radius:18px;overflow:hidden;border:1px solid white}
+body .wrap .kpi div b{letter-spacing:-.045em}
+body .wrap{padding-bottom:120px}
+body .wrap table :is(td,th){padding:12px}
+body .wrap table th{background:#d9f2e9}
+body .wrap .cards{gap:22px;margin-top:28px}
+body .wrap .card{padding:10px;overflow:hidden}
+body .card :is(img,.ph){border-radius:17px;background:var(--mist)}
+body .wrap .card button:hover{background:var(--mint)}
+body #vora #voOrb i:before{background:transparent;transform-origin:center;left:10px;top:4px;width:15px;height:26px;transform:rotate(-35deg)}
+body #vora #voOrb i{border:none}
+body .finish i{border:0;height:clamp(42px,4vw,76px)}
+body .finish i:before{content:none}
+body #sideR .finish i{height:37px;width:37px}
+@keyframes floatIn{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+@keyframes glow{50%{box-shadow:0 0 0 5px #fff9,0 0 26px 6px #72eabb88}}
+@keyframes appear{from{opacity:0;clip-path:inset(0 0 96% 0)}to{opacity:1;clip-path:inset(0)}}
+@media(prefers-reduced-motion:no-preference){
+ .view.on :is(#gSource,#gOptions,#tools,#sideR,#tb,#bb,.pearlDock,.panel,.card,#climatePanel,.pearlTitle){animation:floatIn .58s cubic-bezier(.16,.83,.22,1) backwards}
+ .view.on :is(#gOptions,#sideR,#climatePanel){animation-delay:.085s}
+ .view.on :is(#bb,.pearlDock){animation-delay:.15s}
+ .view.on :is(.pearlTitle h2,.wrap h2){animation:appear .6s ease-out}
+ body #vora #voOrb i{animation:glow 4.5s ease-in-out infinite}
+ .view.on details[open]>:not(summary){animation:floatIn .27s ease-out}
+}
+@media(prefers-reduced-motion:reduce){body *,body *:before,body *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Shell actions and narrow screens */
+body.work{--bar:72px}
+body #nav{gap:clamp(15px,3.2vw,68px);background:none}
+body header #nav button{font-size:clamp(14px,1.1vw,19px);letter-spacing:-.025em;font-weight:450}
+body #nav [data-v=home],body .headerActions [title="Toggle fullscreen"],body .headerActions #create,body #gx:not(.showcase) .previewZoom{display:none}
+body header .logo:after{content:'';height:26px;width:1px;background:#46515d42;margin-left:2vw}
+body .headerActions{gap:13px}
+header .headExport{border:0;display:flex;align-items:center;gap:10px;font-size:15px;border-radius:40px;background:#1a1c1d;color:white;padding:12px 22px}
+header .guideIcon{font:600 19px var(--font)}
+header .roundAction{width:42px;height:42px;background:#ffffff87}
+.viewMenu .option{display:flex;align-items:center;width:100%;padding:13px;border:0;background:#ebeef2;margin-top:6px;border-radius:13px}
+.viewMenu .option:hover{background:var(--mint)}
+body #gx{padding-left:1.15vw;padding-right:1.15vw;grid-template-columns:clamp(189px,13.55vw,260px) minmax(0,1fr) clamp(254px,19.5vw,350px)}
+body #gx.showcase #gSource{padding:13px;max-height:calc(100% - 131px);margin-top:4vh}
+body #gx .spec p .ico{margin-right:12px;width:17px}
+body #gx .spec p b{margin-left:auto}
+body #gx .spec h3{font-size:clamp(17px,1.26vw,23px)}
+body #gx .spec p{font-size:clamp(14px,1vw,18px);margin:17px 0}
+body #gx .spec .charcoal{height:clamp(49px,6.5svh,68px);font-size:16px}
+body #gx #gPick{height:clamp(48px,6.9svh,75px);font-size:14px}
+body #gx .elevations button{font-size:14px}
+body #gx .elevations svg{height:clamp(40px,8.3vh,112px)}
+body #gx.showcase #gSource details:not([open]) summary{font-size:12px;padding:9px 2px;color:#44525b}
+body #gx.showcase #gSource details[open]{order:0}
+body #gx.showcase #gSource:has(details[open]) .elevations{display:none}
+body #gx .pearlDock{border-radius:50px;padding:7px 12px}
+body #gx .pearlDock button{padding:12px 18px;font-size:14px}
+body #gx .pearlDock button:nth-child(4){margin-left:6px}
+body #gx .pearlDock .ico{width:21px;height:21px}
+.previewZoom{display:flex;gap:5px;position:absolute;bottom:12px;right:3%;opacity:0;transition:opacity .24s}
+#gx #gViewport:hover .previewZoom,.previewZoom:focus-within{opacity:1}
+body #gx .previewZoom button{display:grid;place-items:center;border-radius:50%;background:#fff9}
+body #gx.showcase #gViewport{margin:0 -18px}
+body #gx.showcase #gSource,body #gx.showcase #gOptions{z-index:2}
+body #vora #voOrb{gap:14px;padding:8px 20px 8px 8px;border-radius:38px}
+body #vora #voOrb i{height:42px;width:42px}
+body #vora #voOrb i:before{left:13px;top:6px}
+body.still *,body.still *:before,body.still *:after{animation:none!important;transition:none!important}
+@media(max-width:1350px){
+ body #nav{gap:1.5vw}
+ body #stage #rail{gap:10px}
+ body #gx .pearlDock button{padding:10px 12px}
+}
+@media(min-width:901px) and (max-width:1170px){
+ body #nav{gap:.7vw}
+ body header #nav button{font-size:13px}
+ body header .logo:after,body .headerActions .guideIcon,body #musicToggle span{display:none}
+ body .headerActions{gap:5px}
+ body header .headExport{padding:10px 14px;font-size:13px}
+ body #gx .pearlDock button{padding:10px}
+ body #gx .pearlDock button span{font-size:12px}
+}
+@media(max-width:1100px){
+ body #stage #rail #caption{display:none}
+ body #gx .pearlDock button{gap:5px;padding:10px}
+ body #gx .pearlDock button span{font-size:12px}
+}
+@media(max-width:1000px){
+ body #v-work #sideR{transform:translateX(120%);background-color:#f5f6f9ee!important}
+ body #v-work #sideR.open{transform:none}
+ body #v-work #bb{left:50%;max-width:calc(100% - 170px)}
+ body #v-work #vp{right:0}
+ body #v-work #sideL{background-color:#f5f6f9f5!important}
+}
+@media(max-width:940px){
+ body #gx{display:flex;height:auto;gap:13px;padding:16px 4vw 94px;min-height:0}
+ body #gx aside,body #gx.showcase #gSource,body #gx.showcase #gOptions,body #gx #gSource{width:100%;overflow:visible;max-height:none;margin:0}
+ body #gx.showcase .pearlTitle{position:static;order:-3}
+ body #gx.showcase #gMain{order:-2;height:clamp(350px,53svh,610px);min-height:0}
+ body #gx.showcase #gViewport{margin:0 -3vw}
+ body #gx.showcase .elevations{grid-template-columns:repeat(3,minmax(0,1fr))}
+ body #gx .elevations button{padding:5px;font-size:12px;text-align:center}
+ body #gx .elevations button:after{display:none}
+ body #gx .elevations button[aria-pressed=true]{background:var(--mint)}
+ body #gx .elevations svg{height:6.2svh;padding:0}
+ body #gx #gTools{border-radius:16px}
+ body #gx #gLibrary{max-height:235px}
+ body #gx.showcase #gOptions .spec p{margin:8px 0}
+ body #gx .previewZoom{opacity:1;right:4vw;bottom:5px}
+ body #gx:not(.showcase) #gMain{height:58dvh;min-height:395px}
+}
+@media(max-width:900px){
+ html:root,body.work{--bar:62px;--round:21px}
+ body header .logo:after,body .headerActions .guideIcon,body #musicToggle span{display:none}
+ body header .headerActions{margin-left:auto;gap:6px}
+ body header #nav{top:var(--bar);padding:12px;gap:3px;box-shadow:var(--lift);background:#f9fafd;max-height:calc(100dvh - var(--bar));overflow:auto}
+ body header #nav [data-v=home]{display:block}
+ body header #nav button{padding:13px}
+ body #v-studio .studio{grid-template-columns:1fr}
+ body #stage #copy{width:91%;max-width:91%;left:4.5vw}
+ body #stage h1{font-size:min(8.8vw,6svh);margin:1.15svh 0}
+ body #stage #copy p{margin:1.5svh 0;max-width:36em;font-size:clamp(12px,1.66svh,15px)}
+ body #stage #copy .pri{height:40px;font-size:14px}
+ body #stage #heroLinks{gap:14px}
+ body #stage #heroLinks button{font-size:12px}
+ body #stage:not(.inside) #model,body #stage #gHero{top:43%;bottom:16%}
+ body #stage #gObjects{bottom:9%;left:3vw;right:3vw;top:auto;justify-content:space-evenly}
+ body #gObjects button{font-size:clamp(10px,2.65vw,13px);padding:7px}
+ body #stage #rail{bottom:10px;max-width:95%;gap:9px;padding:5px 8px}
+ body #stage #rail #scroll{font-size:0;gap:0}
+ body #stage #rail button{font-size:12px}
+ body #vora #voOrb{font-size:0;gap:0;padding:5px;border-radius:40px}
+ body #vora #voOrb i{width:34px;height:34px}
+ body #vora #voOrb i:before{height:20px;left:9px}
+ body:has(#v-home.on) #vora{bottom:16%;right:3vw;left:auto}
+ body:has(#v-work.on) #vora{bottom:88px;left:2vw}
+ body #v-work #bb{max-width:96%;padding:5px;bottom:12px}
+ body #v-work #bb button{min-width:36px;width:38px}
+ body .climateStage{display:flex;flex-direction:column;gap:14px;min-height:0;height:auto;padding:20px 4vw}
+ body .climateStage .pearlTitle,body .climateStage .pearlDock,body .climateStage #vp,body .climateStage #climatePanel{position:relative!important;inset:auto!important;width:100%;transform:none;max-width:100%!important}
+ body .climateStage #vp{height:52svh;min-height:280px;order:1}
+ body .climateStage .pearlDock{order:2;gap:1px}
+ body .climateStage #climatePanel{order:3;max-height:none!important}
+ body .climateStage #climatePanel .thermometer svg{max-height:82px}
+ body .climateStage .pearlDock button{padding:9px}
+ body .anchors .pin{font-size:11px;padding:7px 9px}
+ body .anchors .pin span{max-width:60px}
+ body .wrap .kpi{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body .wrap .kpi input{max-width:100%}
+}
+@media(max-width:600px){
+ body header .roundAction:first-of-type,body header .roundAction[title="Activity"],body #musicToggle{display:none}
+ body header .roundAction{width:34px;height:34px}
+ body header .headExport{font-size:12px;padding:9px 12px;gap:6px}
+ body header .logo{font-size:20px;gap:5px}
+ body #burger{margin:0;padding:6px}
+ body #gx .pearlDock{gap:1px;padding:5px 7px}
+ body #gx .pearlDock button{padding:10px}
+ body #gx .pearlDock button span,body .climateStage .pearlDock button span,.anchors .pin span{display:none}
+ body #v-work #tools{left:6px;gap:2px;padding:4px;top:45%;max-height:calc(100% - 240px)}
+ body #v-work #tools button{width:40px;height:48px;font-size:10px;gap:4px}
+ body #v-work #tb{top:calc(var(--bar) + 8px);padding:4px;gap:2px}
+ body #v-work #vp{left:42px}
+ body #v-work #sideR{top:61px;max-height:calc(100% - 135px)}
+ body #v-work #climatePanel{top:auto!important;max-height:35dvh!important;bottom:68px}
+ body #v-studio .studio{padding:15px 3.5vw 115px}
+ body #v-studio .panel{padding:14px}
+ body #v-studio .row{flex-wrap:wrap}
+ body #v-studio #review{font-size:13px}
+ body .wrap table :is(td,th){padding:7px 4px;font-size:12px}
+ body #stage #rail #modes button{width:31px;height:31px;padding:5px}
+ body #stage #rail #explore,body #stage #rail #sound{font-size:0;gap:0;width:26px;justify-content:center}
+ body #stage #rail #explore svg{display:block}
+ body #stage #rail #resolution{width:32px;height:32px}
+ body #stage #rail #mix{position:fixed;right:0;width:260px}
+}
+@media(max-height:690px) and (max-width:900px){body #stage #copy p{display:none}body #stage #copy h1{font-size:min(7.6vw,5.6svh)}}
+@media(max-height:500px){body #stage #heroLinks{display:none}body #stage #gObjects{bottom:16%}body #stage #model{bottom:23%}}
+
+/* Keep the editor controls reachable above the climate inspector. */
+body #v-work #climatePanel{top:calc(var(--bar) + 80px)!important;max-height:calc(100% - var(--bar) - 110px)!important}
+body #v-work:fullscreen #climatePanel{top:78px!important}
+body #v-work #sideR #layers button[aria-pressed=true]:not(:hover){background:transparent}
+body #v-work #tb #liveButton,body #v-studio #tryDuplex,body #v-studio button[id^=eOpen],body #v-proj .card button.pri{background:#202326!important;color:#fff!important;border:0;border-radius:18px;padding:8px 15px}
+body #v-proj .card .ph{background:radial-gradient(ellipse at 65% 30%,#f5fffb,#cbece2);font-size:58px;color:#488574}
+body #v-proj .card .b{padding:15px 8px}
+body #v-proj .card .a{gap:6px}
+body #v-proj .card .b>b{font-size:17px}
+body #v-studio .studio .panel button[style*="background: rgb(229"]{background:#def4ec!important}
+body #v-studio #review button.active,body #v-studio #trace.on{background:#18362c!important;color:white!important}
+body #v-studio #drop{order:-1}
+body #v-studio .studio .panel :is(button,select){line-height:1.4}
+body #gx .pearlDock button span{font-weight:500}
+body #gx .pearlDock button:nth-child(4):before{content:'';height:22px;border-left:1px solid var(--line);margin-right:8px}
+body #gx #gMain .pearlDock{margin-top:10px}
+body #gx .spec h3{padding:12px 0;font-size:clamp(16px,1.3vw,24px)}
+body #gx .spec p{font-size:clamp(14px,1.04vw,18px)}
+body #gx .finishes{padding:18px 0 26px}
+body #gx .finishes button{font-size:14px}
+body #gx.showcase #gOptions{margin-bottom:7vh}
+body #gx.showcase #gSource{margin-top:0}
+body #gx .pearlTitle h2{font-size:clamp(32px,2.85vw,55px)}
+body #gx .pearlTitle small{font-size:clamp(11px,.88vw,15px)}
+body .view #gEmpty .dimLines{overflow:visible}
+body #v-work #tb{scrollbar-width:thin}
+body header .headExport{cursor:pointer}
+body #v-studio #review select{max-width:100%}
+@media(min-width:1100px){body:has(#v-studio.on) #vora{left:24px;right:auto;bottom:16px}}
+@media(min-width:1400px){
+ body #gx.showcase #gOptions{padding:1.55vw}
+ body #gx .spec p{margin:19px 0}
+ body #gx .finishes{padding:17px 0 32px;margin-bottom:15px}
+ body #gx #gMain .pearlDock{padding:9px 15px}
+ body #gx .pearlDock button{font-size:15px;padding:12px 22px}
+ body #gx .pearlTitle{top:3.35vh}
+ body header .logo{font-size:32px}
+ body #gx.showcase #gSource{margin-top:0}
+}
+@media(max-width:900px){
+ body #gx .pearlTitle h2{font-size:29px}
+ body:has(#v-genesis.on) #vora,body:has(#v-intel.on) #vora{right:2vw;left:auto;bottom:10px}
+ body #v-work #climatePanel{top:auto!important;max-height:34dvh!important;bottom:68px}
+ body #gx.showcase #gOptions{margin:0}
+ body header #burger{border:0;background:#fff9;border-radius:50%;height:34px;width:34px}
+}
+@media(max-width:600px){
+ body #gx.showcase #gMain{height:clamp(303px,44svh,410px)}
+ body #gx .pearlDock button:nth-child(4):before{margin-right:0}
+ body #gx .pearlDock button{padding:9px}
+ body #gx #gMain .pearlDock{margin-top:0}
+ body #gx .previewZoom button{min-height:32px}
+}

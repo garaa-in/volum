@@ -192,7 +192,7 @@
    label.material.dispose()
    texture.dispose()
   }
-  layers=[];workDirty=true
+  layers=[];window.roomOverlay?.clear();workDirty=true
  }
  function update(){
   clear()
@@ -214,6 +214,9 @@
    stops[i]=measured?lines.at(-1):r.n+' (example at '+get('output').value+' · unshaded '+base.toFixed(1)+' / shaded '+shaded.toFixed(1)+' °C)'
    const {x,z,width}=placement(r)
    if(!width)continue
+   if($('#v-intel').classList.contains('on')&&window.roomOverlay){
+    window.roomOverlay.add({mesh,i,r,x,z,temp,measured,time,shade,selected:i===+room.value})
+   }else{
    const c=document.createElement('canvas');c.width=512;c.height=192
    const ctx=c.getContext('2d')
    ctx.fillStyle=temp==null?'#43483e':temp<22?'#235c79':temp<27?'#425a37':'#993a20'
@@ -228,6 +231,7 @@
    label.position.set(x-mesh.position.x,mesh.position.z-z,.018)
    label.raycast=()=>{}
    mesh.add(label);layers.push({mesh,label,texture})
+   }
    if(i===+room.value){
     const person=get('[data-person]').value,active=person==='Active'
     const comfort=temp==null?'Enter a reading to preview comfort.':temp<(active?18:21)?'Cool':temp>(active?24:person==='resident'?25:26)?'Warm':'Comfortable'
@@ -242,11 +246,11 @@
  function sync(){
   if(panel.hidden)return
   if(walking){toggle(false);return}
-  if(!$('#v-work').classList.contains('on')){toggle(false);return}
+  if(!$('#v-work').classList.contains('on')&&!$('#v-intel').classList.contains('on')){toggle(false);return}
   const current=root.children.filter(m=>m.userData.k==='room')
   if(tracked!==P||current.length!==meshes.length||current.some((m,i)=>m!==meshes[i])){
    clearInterval(replayTimer)
-   if(tracked!==P&&!walking)view('top')
+   if(tracked!==P&&!walking)view($('#v-intel').classList.contains('on')?'reset':'top')
    tracked=P;meshes=current
    room.replaceChildren(...meshes.map(m=>new Option(P.rooms[m.userData.i].n,m.userData.i)))
    const study=P.rooms.findIndex(r=>/study|office/i.test(r.n))
@@ -268,7 +272,7 @@
  }
  window.closeClimate=()=>{if(!panel.hidden)toggle(false)}
  trigger.onclick=()=>toggle(panel.hidden)
- get('[data-close]').onclick=()=>toggle(false)
+ get('[data-close]').onclick=()=>$('#v-intel').classList.contains('on')?go('work'):toggle(false)
  get('[data-replay]').onclick=()=>{
   clearInterval(replayTimer)
   const hour=get('[type=range]')

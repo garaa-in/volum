@@ -1,12 +1,14 @@
 from playwright.sync_api import sync_playwright
 from pathlib import Path
+import os
 with sync_playwright() as pw:
     b=pw.chromium.launch(channel='chrome',args=['--enable-unsafe-swiftshader'])
     p=b.new_page(viewport={'width':1360,'height':800},reduced_motion='reduce')
     p.set_default_timeout(7000)
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)[:140]))
-    p.goto('http://127.0.0.1:8916')
+    p.goto(os.getenv('VOLUM_TEST_URL','http://127.0.0.1:8916'))
+    p.click('header .logo')
     Path('.cache').mkdir(exist_ok=True)
     assert p.locator('#stage').evaluate('e=>getComputedStyle(e).backgroundColor===getComputedStyle(document.body).backgroundColor')
     for i in [1,2,3,4,5,0]:
@@ -16,6 +18,7 @@ with sync_playwright() as pw:
     p.wait_for_timeout(400);p.screenshot(path='.cache/mobile.png')
     p.locator('#gObjects button').last.click()
     p.click('#heroLinks [data-v=genesis]')
+    p.click('#gSource details:has(#gLibrary) summary')
     p.click('#gLibrary button:has-text("Flange")')
     p.wait_for_selector('#gBuild')
     p.click('#gBuild')

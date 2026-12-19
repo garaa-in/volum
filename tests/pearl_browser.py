@@ -1,0 +1,73 @@
+"""Hosted VØLUM UI smoke. Only the built-in example and synthetic session are used."""
+import os
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+url = os.getenv("VOLUM_TEST_URL", "http://127.0.0.1:8919")
+out = Path(".cache")
+out.mkdir(exist_ok=True)
+with sync_playwright() as pl:
+    browser = pl.chromium.launch(channel="chrome", args=["--enable-unsafe-swiftshader"])
+    p = browser.new_page(viewport={"width": 1440, "height": 850}, reduced_motion="no-preference")
+    errors = []
+    p.on("pageerror", lambda exc: errors.append(str(exc)[:160]))
+    p.on("response", lambda r: errors.append((r.status, r.url.split("/")[-1][:48])) if r.status >= 400 else None)
+    p.goto(url, timeout=110000)
+    p.set_default_timeout(11000)
+    ev = p.evaluate
+    p.wait_for_selector("#gx.showcase #villa")
+    p.wait_for_timeout(1900)
+    assert ev("vr.info.render.calls>0 && document.querySelector('.facadeLines:not([hidden]) svg path')!=null")
+    p.screenshot(path=out / "genesis-live.jpg", quality=90)
+    p.click(".elevations button:nth-child(2)")
+    p.wait_for_timeout(920)
+    p.click("#gx .pearlDock [aria-label='Wireframe']")
+    p.wait_for_timeout(960)
+    assert ev("document.querySelector('#villa').style.maskImage.includes('123%')")
+    p.click("#gx .pearlDock [aria-label='Section']")
+    p.wait_for_timeout(950)
+    assert ev("!cap.visible")
+    p.click("#gx .pearlDock [aria-label='Isometric']")
+    p.click(".spec .charcoal")
+    p.wait_for_timeout(1350)
+    assert ev("!cap.visible && !walls.visible")
+    p.locator(".spec .charcoal:enabled").wait_for(timeout=12500)
+    p.wait_for_timeout(350)
+    assert ev("cap.visible && walls.visible")
+    p.click("header .headExport")
+    with p.expect_download() as saved:
+        p.click(".viewMenu .option")
+    assert saved.value.path().read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+    print("Example camera, section, wireframe, build stages and PNG passed", flush=True)
+    p.click("nav [data-v=work]")
+    p.wait_for_selector("#v-work.on #vp canvas")
+    p.click("#vTop")
+    p.wait_for_timeout(420)
+    assert ev("G.ph<.01")
+    p.click("nav [data-v=intel]")
+    p.wait_for_selector(".pin")
+    p.locator(".pin:visible").last.click()
+    p.select_option("[data-source]", "Measured")
+    p.fill("[data-reading] input", "28.5")
+    assert p.inner_text(".dial strong") == "28.5°C"
+    p.click("nav [data-v=work]")
+    assert ev("document.querySelector('#v-work #vp canvas') && !document.querySelector('.pin')")
+    p.click("header .logo")
+    p.wait_for_timeout(650)
+    p.mouse.move(100, 400)
+    p.mouse.wheel(0, 2600)
+    p.wait_for_timeout(1750)
+    assert ev("progress>.1 && document.querySelector('#model #villa')!==null")
+    print("Workspace, room readings, overview scroll and canvas restoration passed", flush=True)
+    p.click("nav [data-v=genesis]")
+    for w,h in [(1024,768),(390,844)]:
+        p.set_viewport_size({"width":w,"height":h})
+        p.wait_for_timeout(620)
+        assert ev("document.documentElement.scrollWidth<=innerWidth && document.querySelector('#gPick').getBoundingClientRect().bottom<innerHeight")
+    p.click("#burger")
+    p.click("nav [data-v=studio]")
+    p.wait_for_selector("#drop")
+    assert ev("document.documentElement.scrollWidth<=innerWidth")
+    assert not errors, errors
+    print("Tablet, mobile navigation, upload access and page errors checked", flush=True)
+    browser.close()

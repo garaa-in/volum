@@ -583,7 +583,11 @@ function hist(d){const n=hi+d;if(n<0||n>=H.length)return toast(d<0?'Nothing to u
 function loadProject(p,anim){P=p;styleMode='solid';$('#visual').value=styleMode;V.wire=V.roof=false;V.cut=true;$('#vWire').classList.remove('on');Object.assign(G,{split:0,walk:0,xray:0,roof:0,ph:.87,th:Math.PI/4,lens:5});H=[snap()];hi=0;sel=null;PM.setCur(p.id);fitCam();Object.assign(C,G);build();$('#light').value=P.light||1;if(anim)extrude()}
 
 function extrude(){if(P.footprint&&window.replayBuild)return window.replayBuild();if(window.gsap&&!reduced)gsap.from(root.scale,{y:.001,duration:.78,ease:'power3.out',onUpdate:()=>workDirty=true})}
-function snapThumb(){try{if(hostEl!==$('#vp')||!hostEl.clientWidth)return;renderer.render(scene,camera);const c=document.createElement('canvas');c.width=320;c.height=200;c.getContext('2d').drawImage(cv,0,0,320,200);PM.setThumb(P.id,c.toDataURL('image/jpeg',.6))}catch(e){}}
+function snapThumb(){try{if(hostEl!==$('#vp')||!hostEl.clientWidth)return;renderer.render(scene,camera);const c=document.createElement('canvas');c.width=480;c.height=300
+ const ctx=c.getContext('2d'),scale=Math.min(c.width/cv.width,c.height/cv.height)
+ ctx.fillStyle='#e6eaf0';ctx.fillRect(0,0,c.width,c.height)
+ ctx.translate(c.width/2,c.height/2);ctx.scale(scale,scale);ctx.drawImage(cv,-cv.width/2,-cv.height/2)
+ PM.setThumb(P.id,c.toDataURL('image/jpeg',.85))}catch(e){}}
 
 /* ---------- Properties panel ---------- */
 const row=(l,h)=>`<div class="row"><span>${l}</span>${h}</div>`;
@@ -1195,9 +1199,9 @@ function clearDetail(){
  clearTimeout(detailTimer);detailJob=null
  detailCanvas.hidden=true;detailButton.removeAttribute('aria-busy')
 }
-function scheduleDetail(w,h){
+function scheduleDetail(w,h,pose=progress){
  clearDetail()
- if(!fine||walkHome||mode===2||+vr.domElement.style.opacity<1||progress<.1)return
+ if(!fine||walkHome||mode===2||+vr.domElement.style.opacity<1||pose<.1)return
  detailTimer=setTimeout(()=>{
  if(!model.clientWidth||document.hidden||!fine)return
  const width=7680,height=Math.round(width*h/w)
@@ -1241,13 +1245,13 @@ detailButton.onclick=()=>{
  detailButton.title=fine?'8K detail on · Select to turn off':'8K detail when stationary'
  homeDirty=true
 }
-function renderHouse(cameraMoving=false){
+function renderHouse(cameraMoving=false,pose=progress){
  vr?.domElement.style.removeProperty('visibility')
  if(progress!==lastP||cameraMoving){
  lastP=progress;lastMotion=performance.now();sharpen=true
  }
  const w=model.clientWidth,h=model.clientHeight;if(!w||!h)return
- const small=w<580,p=progress
+ const small=w<580,p=pose
  const planMode=mode===2||!vr
  const tilt=ramp(p,.072,.288)
  const plan=planMode?1:1-ramp(p,.126,.247)
@@ -1297,7 +1301,7 @@ function renderHouse(cameraMoving=false){
  if(!moving||shadowKey!==lastShadow){vr.shadowMap.needsUpdate=true;lastShadow=shadowKey}
  vr.render(villa,eye)
  }
- if(!moving)scheduleDetail(w,h);else clearDetail()
+ if(!moving)scheduleDetail(w,h,p);else clearDetail()
  }
  if(!plan&&!iso&&!(p>.23&&p<.38)){
  if(draft.firstChild)draft.replaceChildren()
@@ -1389,7 +1393,7 @@ function tick(){
  const movingCamera=homeDirty&&(exploring||returning||!!walkOut)
   if(sharpen&&performance.now()-lastMotion>=210){homeDirty=true;sharpen=false}
  if(homeDirty){homeDirty=false;renderHouse(movingCamera)}else if(detailJob)detailTile()
- }else if(hostEl&&renderer&&root&&$('#v-work').classList.contains('on')){advance();
+ }else if(hostEl&&renderer&&root&&($('#v-work').classList.contains('on')||$('#v-intel').classList.contains('on'))){advance();
  for(const k in C)if(Math.abs(G[k]-C[k])>.0001){C[k]+=(G[k]-C[k])*(reduced?1:.15);workDirty=true}
  if(workDirty||settling){workDirty=settling=false;applyCam();renderer.render(scene,camera)}
  }
@@ -1650,6 +1654,7 @@ function applyCam(){
  camera.position.set(C.x+radius*sn*sx,y+radius*Math.cos(C.ph),C.z+radius*sn*cz)
  if(C.walk>.999)camera.position.set(G.x,1.65,G.z);camera.lookAt(C.x-sn*sx,y-Math.cos(C.ph),C.z-sn*cz);camera.updateMatrixWorld()
  drawMeasures(b)
+ window.projectRoomPins?.()
 }
 function drawMeasures(b){
  const svg=$('#dims'),w=vp.clientWidth,h=vp.clientHeight
