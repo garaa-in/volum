@@ -32,3 +32,4 @@ If extending automation, test scanned tables independently before allowing their
 Check cloud guest furniture with synthetic drawing. Keep college model private.
 If interior drawings become available, register them to each floor before adding classroom partitions and room-specific constraints.
 If unavailable again, check https://status.render.com/incidents/lylmjyylqr15 and curl.exe -i https://volum-residential.onrender.com/health before further deploys. Start-VOLUM.cmd for local fallback.
+Next implement reversible nine-stage timeline in index.html and verify with tests/motion_bench.py.

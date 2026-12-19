@@ -1,4 +1,4 @@
-import asyncio, json, logging, os, secrets, sys, time
+import asyncio, gzip, json, logging, os, secrets, sys, time
 from pathlib import Path
 from collections import deque
 from urllib.parse import urlsplit
@@ -67,6 +67,8 @@ async def access(req:Request, call_next):
             q.append(now)
     res=await call_next(req)
     res.headers.update({'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY'})
+    if res.status_code==200 and req.method=='GET' and req.url.path.startswith(('/sheets/','/genesis/')):
+        res.headers['Cache-Control']='public, max-age=300' if req.url.path.endswith(('.png','.pdf','.wasm')) else 'no-cache'
     if not LOCAL:
         from .cloud import URL
         res.headers['Content-Security-Policy']=f"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' {URL}; media-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
@@ -78,6 +80,8 @@ async def access(req:Request, call_next):
 def bundle():
     import re
     html=(ROOT/'index.html').read_text('utf8')
+    if LOCAL and soundtrack.is_file():
+        html=html.replace('id="soundtrack"', 'id="soundtrack" src="/local-track.mp3"')
     if not LOCAL:
         from .cloud import URL,KEY
         html=re.sub(r' src="data:audio/mpeg;base64,[^"]+"','',html)
@@ -91,7 +95,14 @@ def bundle():
     html=html.replace('</body>',(ROOT/'frontend/genesis/page.html').read_text('utf8')+'</body>')
     return html.replace('</body>', '<script src="/studio.js"></script><script src="/build.js"></script><script src="/GLTFExporter.js"></script><script src="/exports.js"></script><script src="/vora.js"></script><script src="/genesis/exports.js"></script><script src="/genesis/app.js"></script><script src="/genesis/hero.js"></script></body>')
 
+soundtrack=ROOT/'.cache/volum-private.mp3'
+if LOCAL and soundtrack.is_file():
+    @app.get('/local-track.mp3')
+    def local_track():
+        return FileResponse(soundtrack,media_type='audio/mpeg')
+
 SITE=bundle()
+COMPRESSED_SITE=gzip.compress(SITE.encode(),compresslevel=5)
 
 @app.get('/settings')
 def settings():
@@ -101,7 +112,10 @@ def settings():
 
 @app.get('/')
 async def home(req:Request):
-    response=HTMLResponse(SITE)
+    compressed='gzip' in [v.strip() for v in req.headers.get('accept-encoding','').split(',')]
+    response=HTMLResponse(COMPRESSED_SITE if compressed else SITE,headers={'Vary':'Accept-Encoding'})
+    if compressed:
+        response.headers['Content-Encoding']='gzip'
     if not LOCAL:
         now=time.monotonic()
         sid=req.cookies.get('volum')
